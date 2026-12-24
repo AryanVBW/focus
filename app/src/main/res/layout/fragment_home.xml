@@ -1,31 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
-    android:fillViewport="true"
-    android:scrollbars="none">
+    android:clipToPadding="false"
+    android:fillViewport="true">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
+        android:id="@+id/content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="24dp"
-        android:paddingTop="32dp"
-        android:paddingBottom="40dp">
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp">
 
-        <!-- Minimalist Header Section -->
+        <!-- Header -->
         <LinearLayout
-            android:id="@+id/layout_header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="40dp"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -34,336 +30,288 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/tv_welcome_message"
+                    android:id="@+id/tv_date"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Good Morning!"
-                    android:textColor="@color/text_primary"
-                    android:textSize="28sp"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/poppins_regular"
-                    android:layout_marginBottom="4dp" />
+                    android:textAppearance="@style/TextAppearance.Focus.Label" />
 
                 <TextView
+                    android:id="@+id/tv_greeting"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Ready to focus today?"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="16sp"
-                    android:fontFamily="@font/poppins_regular" />
-
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="@style/TextAppearance.Focus.Headline" />
             </LinearLayout>
 
-            <!-- Profile Avatar -->
-            <androidx.cardview.widget.CardView
-                android:id="@+id/card_profile"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                app:cardCornerRadius="28dp"
-                app:cardElevation="8dp"
-                app:cardBackgroundColor="@color/primary"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?android:attr/selectableItemBackgroundBorderless">
+            <TextView
+                android:id="@+id/chip_status"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:background="@drawable/bg_mode_pill"
+                android:drawablePadding="6dp"
+                android:fontFamily="@font/inter_semibold"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="12dp"
+                android:textColor="@color/text_2"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Protection off -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_protection_off"
+            style="@style/Widget.Focus.Card.Brand"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
 
                 <ImageView
-                    android:id="@+id/iv_profile_avatar"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:src="@drawable/ic_person"
-                    android:layout_gravity="center"
-                    app:tint="@color/white" />
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_icon_tile_strong"
+                    android:contentDescription="@null"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_shield"
+                    app:tint="@color/iris_100" />
 
-            </androidx.cardview.widget.CardView>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-        </LinearLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_protection_off_title"
+                        android:textAppearance="@style/TextAppearance.Focus.Subtitle" />
 
-        <!-- Animated Focus Button Section -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/home_protection_off_body"
+                        android:textAppearance="@style/TextAppearance.Focus.BodySmall"
+                        android:textColor="@color/iris_200" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_protection_on"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:minHeight="44dp"
+                    android:paddingHorizontal="16dp"
+                    android:text="@string/guard_turn_on" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Hero -->
         <LinearLayout
-            android:id="@+id/layout_focus_section"
+            android:id="@+id/hero"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_card_hero"
+            android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:gravity="center"
-            android:layout_marginBottom="40dp"
-            app:layout_constraintTop_toBottomOf="@id/layout_header"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            android:paddingHorizontal="20dp"
+            android:paddingTop="24dp"
+            android:paddingBottom="20dp">
 
-            <!-- Focus Status Text -->
+            <com.aryanvbw.focus.ui.components.FocusLogoView
+                android:id="@+id/logo"
+                android:layout_width="172dp"
+                android:layout_height="172dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:contentDescription="@string/home_logo_desc"
+                android:focusable="true" />
+
             <TextView
-                android:id="@+id/tv_focus_status"
+                android:id="@+id/tv_focus_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tap to activate Focus Mode"
-                android:textColor="@color/text_secondary"
-                android:textSize="16sp"
-                android:fontFamily="@font/poppins_regular"
-                android:layout_marginBottom="24dp"
-                android:gravity="center" />
-
-            <!-- Animated Focus Button -->
-            <FrameLayout
-                android:layout_width="200dp"
-                android:layout_height="200dp"
-                android:layout_gravity="center">
-
-                <com.aryanvbw.focus.ui.components.AnimatedFocusButton
-                    android:id="@+id/btn_animated_focus"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_gravity="center" />
-
-            </FrameLayout>
-
-            <!-- Mode Description -->
-            <TextView
-                android:id="@+id/tv_mode_description"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Block distractions and stay focused"
-                android:textColor="@color/text_tertiary"
-                android:textSize="14sp"
-                android:fontFamily="@font/poppins_regular"
                 android:layout_marginTop="16dp"
-                android:gravity="center" />
+                android:textAppearance="@style/TextAppearance.Focus.Title" />
 
+            <TextView
+                android:id="@+id/tv_focus_subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:minLines="2"
+                android:textAppearance="@style/TextAppearance.Focus.BodySmall"
+                android:textColor="@color/iris_200" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_session"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:text="@string/home_start_session" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_focus_toggle"
+                    style="@style/Widget.Focus.Button.Tonal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/iris_950"
+                    android:maxLines="1"
+                    android:text="@string/home_focus_on" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- Today's Progress Section -->
+        <!-- Today -->
         <TextView
-            android:id="@+id/tv_progress_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Today's Progress"
-            android:textColor="@color/text_primary"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:fontFamily="@font/poppins_regular"
-            android:layout_marginBottom="24dp"
-            app:layout_constraintTop_toBottomOf="@id/layout_focus_section"
-            app:layout_constraintStart_toStartOf="parent" />
+            android:layout_marginTop="28dp"
+            android:layout_marginBottom="10dp"
+            android:text="@string/home_today"
+            android:textAppearance="@style/TextAppearance.Focus.Label" />
 
-        <!-- Blocking Status Widget -->
-        <include
-            android:id="@+id/widget_blocking_status"
-            layout="@layout/widget_blocking_status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:layout_constraintTop_toBottomOf="@id/tv_progress_title"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-        <!-- Simplified Stats Grid -->
         <LinearLayout
-            android:id="@+id/layout_stats_grid"
+            android:id="@+id/stats"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginBottom="40dp"
-            app:layout_constraintTop_toBottomOf="@id/widget_blocking_status"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-            <!-- Primary Stats Row -->
-            <LinearLayout
-                android:layout_width="match_parent"
+            <include
+                android:id="@+id/stat_blocked"
+                layout="@layout/item_stat"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:weightSum="2"
-                android:layout_marginBottom="20dp">
+                android:layout_weight="1" />
 
-                <!-- Focus Time Card -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/card_focus_time"
-                    android:layout_width="0dp"
-                    android:layout_height="120dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="12dp"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="8dp"
-                    app:cardBackgroundColor="@color/primary"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackground">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:orientation="vertical"
-                        android:padding="24dp"
-                        android:gravity="center">
-
-                        <TextView
-                            android:id="@+id/tv_focus_time_value"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="2h 45m"
-                            android:textColor="@color/white"
-                            android:textSize="24sp"
-                            android:textStyle="bold"
-                            android:fontFamily="@font/poppins_regular"
-                            android:layout_marginBottom="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Focus Time"
-                            android:textColor="@color/white_alpha_80"
-                            android:textSize="14sp"
-                            android:fontFamily="@font/poppins_regular" />
-
-                    </LinearLayout>
-
-                </androidx.cardview.widget.CardView>
-
-                <!-- Blocked Count Card -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/card_blocked_count"
-                    android:layout_width="0dp"
-                    android:layout_height="120dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="12dp"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="8dp"
-                    app:cardBackgroundColor="@color/surface"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackground">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:orientation="vertical"
-                        android:padding="24dp"
-                        android:gravity="center">
-
-                        <TextView
-                            android:id="@+id/tv_blocked_count_value"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="127"
-                            android:textColor="@color/text_primary"
-                            android:textSize="24sp"
-                            android:textStyle="bold"
-                            android:fontFamily="@font/poppins_regular"
-                            android:layout_marginBottom="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Blocked Today"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="14sp"
-                            android:fontFamily="@font/poppins_regular" />
-
-                    </LinearLayout>
-
-                </androidx.cardview.widget.CardView>
-
-            </LinearLayout>
-
-            <!-- Secondary Stats Row -->
-            <LinearLayout
-                android:layout_width="match_parent"
+            <include
+                android:id="@+id/stat_focus"
+                layout="@layout/item_stat"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:weightSum="2">
+                android:layout_marginHorizontal="10dp"
+                android:layout_weight="1" />
 
-                <!-- Streak Card -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/card_streak"
-                    android:layout_width="0dp"
-                    android:layout_height="100dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="12dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="4dp"
-                    app:cardBackgroundColor="@color/surface"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackground">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:orientation="horizontal"
-                        android:padding="20dp"
-                        android:gravity="center_vertical">
-
-                        <TextView
-                            android:id="@+id/tv_streak_value"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="7"
-                            android:textColor="@color/warning"
-                            android:textSize="20sp"
-                            android:textStyle="bold"
-                            android:fontFamily="@font/poppins_regular"
-                            android:layout_marginEnd="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Day Streak"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="14sp"
-                            android:fontFamily="@font/poppins_regular" />
-
-                    </LinearLayout>
-
-                </androidx.cardview.widget.CardView>
-
-                <!-- Productivity Card -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/card_productivity"
-                    android:layout_width="0dp"
-                    android:layout_height="100dp"
-                    android:layout_weight="1"
-                    android:layout_marginStart="12dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="4dp"
-                    app:cardBackgroundColor="@color/surface"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackground">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:orientation="horizontal"
-                        android:padding="20dp"
-                        android:gravity="center_vertical">
-
-                        <TextView
-                            android:id="@+id/tv_productivity_score"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="85%"
-                            android:textColor="@color/success"
-                            android:textSize="20sp"
-                            android:textStyle="bold"
-                            android:fontFamily="@font/poppins_regular"
-                            android:layout_marginEnd="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Productive"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="14sp"
-                            android:fontFamily="@font/poppins_regular" />
-
-                    </LinearLayout>
-
-                </androidx.cardview.widget.CardView>
-
-            </LinearLayout>
-
+            <include
+                android:id="@+id/stat_streak"
+                layout="@layout/item_stat"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
         </LinearLayout>
 
+        <!-- Last block -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_last"
+            style="@style/Widget.Focus.Card.Pressable"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_icon_tile"
+                    android:contentDescription="@null"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_block"
+                    app:tint="@color/iris_300" />
 
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_last_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Focus.Subtitle" />
+
+                    <TextView
+                        android:id="@+id/tv_last_detail"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="@style/TextAppearance.Focus.BodySmall" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- What is blocked -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_blocking"
+            style="@style/Widget.Focus.Card.Pressable"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/home_blocking_title"
+                        android:textAppearance="@style/TextAppearance.Focus.Subtitle" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:drawableEnd="@drawable/ic_chevron_right_small"
+                        android:drawablePadding="2dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:gravity="center_vertical"
+                        android:text="@string/home_manage"
+                        android:textColor="@color/brand_text"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chips_blocking"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    app:chipSpacingHorizontal="6dp"
+                    app:chipSpacingVertical="2dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
 </androidx.core.widget.NestedScrollView>

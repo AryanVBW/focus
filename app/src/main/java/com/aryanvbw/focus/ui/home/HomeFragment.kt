@@ -1,239 +1,287 @@
 package com.aryanvbw.focus.ui.home
 
-import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.navigation.fragment.findNavController
 import com.aryanvbw.focus.R
+import com.aryanvbw.focus.data.BlockStats
 import com.aryanvbw.focus.databinding.FragmentHomeBinding
-import com.aryanvbw.focus.service.UsageAnalyticsService
-import com.aryanvbw.focus.util.AppSettings
-import com.aryanvbw.focus.ui.analytics.UsageAnalyticsActivity
-import com.aryanvbw.focus.ui.limits.AppLimitsActivity
-import com.aryanvbw.focus.ui.blocking.ContentBlockingActivity
-import com.aryanvbw.focus.ui.insights.SmartInsightsActivity
-import com.aryanvbw.focus.ui.components.AnimatedFocusButton
+import com.aryanvbw.focus.guard.GuardRules
+import com.aryanvbw.focus.guard.GuardSettings
+import com.aryanvbw.focus.guard.Protection
+import com.aryanvbw.focus.guard.rules.GuardMode
+import com.aryanvbw.focus.session.FocusMath
+import com.aryanvbw.focus.session.FocusNotifications
+import com.aryanvbw.focus.session.FocusState
+import com.aryanvbw.focus.ui.common.confirm
+import com.aryanvbw.focus.ui.common.countUp
+import com.aryanvbw.focus.ui.common.snack
+import com.aryanvbw.focus.ui.common.staggerIn
+import com.aryanvbw.focus.ui.common.tick
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.transition.MaterialFadeThrough
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.*
+import java.text.DateFormat
+import java.time.LocalTime
+import java.util.Date
 
+/** Home: Focus Mode at a glance, today's numbers, and what is being blocked. */
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
-    
-    private val homeViewModel: HomeViewModel by lazy {
-        HomeViewModel(requireActivity().application)
-    }
-    
-    private lateinit var settings: AppSettings
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
+    private lateinit var focus: FocusState
+    private lateinit var guard: GuardSettings
+    private val ticker = Handler(Looper.getMainLooper())
+    private val tick = object : Runnable {
+        override fun run() {
+            renderFocus(animate = true)
+            if (focus.isSessionRunning()) ticker.postDelayed(this, 1000)
+        }
+    }
+    private var firstShow = true
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialFadeThrough()
+        exitTransition = MaterialFadeThrough()
+    }
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        
-        settings = AppSettings(requireContext())
-        
-        setupUI()
-        setupObservers()
-        updateTimeDisplay()
-        
-        // Load initial mode
-        val currentMode = settings.getCurrentAppMode()
-        updateModeUI(currentMode)
-        binding.btnAnimatedFocus.setActive(currentMode == AppSettings.APP_MODE_FOCUS)
+        focus = FocusState(requireContext())
+        guard = GuardSettings(requireContext())
+
+        binding.statBlocked.tvLabel.setText(R.string.home_stat_blocked)
+        binding.statFocus.tvLabel.setText(R.string.home_stat_focus)
+        binding.statStreak.tvLabel.setText(R.string.home_stat_streak)
+
+        binding.logo.setOnClickListener { toggleFocusMode() }
+        binding.btnFocusToggle.setOnClickListener { toggleFocusMode() }
+        binding.btnSession.setOnClickListener { openTab(R.id.navigation_timer) }
+        binding.btnProtectionOn.setOnClickListener { findNavController().navigate(R.id.navigation_permission_accessibility) }
+        binding.cardBlocking.setOnClickListener { openTab(R.id.navigation_block) }
+        binding.cardLast.setOnClickListener { openTab(R.id.navigation_progress) }
+
+        binding.logo.setIdle(true)
+        binding.logo.setActive(focus.isActive(), animate = false)
+        if (savedInstanceState == null) staggerIn(binding.content)
     }
 
-    private fun setupUI() {
-        // Setup animated focus button
-        binding.btnAnimatedFocus.onClickListener = { isActive ->
-            val newMode = if (isActive) AppSettings.APP_MODE_FOCUS else AppSettings.APP_MODE_NORMAL
-            onModeChanged(newMode)
-        }
-        
-        // Setup blocking status widget
-        setupBlockingStatusWidget()
-        
-        // Set up click listeners for remaining components
-        // Focus mode toggle is handled by the animated button
-    }
-    
-    private fun setupBlockingStatusWidget() {
-        try {
-            // Get blocking mode status
-            val blockingAction = settings.getBlockingAction()
-            val blockingModeText = when (blockingAction) {
-                AppSettings.BLOCKING_ACTION_CLOSE_PLAYER -> "Player Only Mode (Active)"
-                AppSettings.BLOCKING_ACTION_CLOSE_APP -> "Full App Close Mode"
-                AppSettings.BLOCKING_ACTION_LOCK_SCREEN -> "Screen Lock Mode"
-                else -> "Player Only Mode (Active)"
-            }
-            
-            val blockingDescription = when (blockingAction) {
-                AppSettings.BLOCKING_ACTION_CLOSE_PLAYER -> "Short videos close automatically, apps stay open"
-                AppSettings.BLOCKING_ACTION_CLOSE_APP -> "Blocked apps close completely"
-                AppSettings.BLOCKING_ACTION_LOCK_SCREEN -> "Screen locks when content is blocked"
-                else -> "Short videos close automatically, apps stay open"
-            }
-            
-            // Find the widget views
-            val widgetView = binding.root.findViewById<View>(R.id.widget_blocking_status)
-            if (widgetView != null) {
-                widgetView.findViewById<android.widget.TextView>(R.id.tv_blocking_mode_status)?.text = blockingModeText
-                widgetView.findViewById<android.widget.TextView>(R.id.tv_blocking_mode_description)?.text = blockingDescription
-                
-                // Set monitored apps
-                val monitoredApps = mutableListOf<String>()
-                if (settings.isAppMonitored(AppSettings.PACKAGE_INSTAGRAM)) monitoredApps.add("Instagram")
-                if (settings.isAppMonitored(AppSettings.PACKAGE_YOUTUBE)) monitoredApps.add("YouTube")
-                if (settings.isAppMonitored(AppSettings.PACKAGE_SNAPCHAT)) monitoredApps.add("Snapchat")
-                if (settings.isAppMonitored(AppSettings.PACKAGE_TIKTOK)) monitoredApps.add("TikTok")
-                if (settings.isAppMonitored(AppSettings.PACKAGE_FACEBOOK)) monitoredApps.add("Facebook")
-                
-                val monitoredAppsText = if (monitoredApps.isEmpty()) {
-                    "No apps monitored"
-                } else {
-                    monitoredApps.joinToString(", ")
-                }
-                widgetView.findViewById<android.widget.TextView>(R.id.tv_monitored_apps)?.text = monitoredAppsText
-                
-                // Setup settings button click listener
-                widgetView.findViewById<android.widget.ImageView>(R.id.btn_blocking_settings)?.setOnClickListener {
-                    // Navigate to settings - you can implement this based on your navigation setup
-                    Toast.makeText(requireContext(), "Opening blocking settings...", Toast.LENGTH_SHORT).show()
-                    // TODO: Navigate to settings fragment or activity
-                }
-            }
-        } catch (e: Exception) {
-            // Log error but don't crash
-            android.util.Log.e("HomeFragment", "Error setting up blocking status widget: ${e.message}")
-        }
-    }
-
-    private fun setupObservers() {
-        // Observe blocked content events for statistics
-        homeViewModel.todayBlockedCount.observe(viewLifecycleOwner) { count ->
-            binding.tvBlockedCountValue.text = count.toString()
-        }
-        
-        // Observe usage analytics data
-        lifecycleScope.launch {
-            homeViewModel.estimatedTimeSavedMinutes.observe(viewLifecycleOwner) { focusTimeMinutes ->
-                val hours = focusTimeMinutes / 60
-                val minutes = focusTimeMinutes % 60
-                binding.tvFocusTimeValue.text = if (hours > 0) {
-                    "${hours}h ${minutes}m"
-                } else {
-                    "${minutes}m"
-                }
-            }
-        }
-    }
-
-    private fun onModeChanged(mode: String) {
-        settings.setCurrentAppMode(mode)
-        homeViewModel.setAppMode(mode)
-        updateModeUI(mode)
-        
-        when (mode) {
-            AppSettings.APP_MODE_NORMAL -> {
-                // Start usage analytics service
-                startUsageAnalyticsService()
-                showModeChangeMessage("Normal Mode", "Monitor your digital habits and get insights")
-            }
-            AppSettings.APP_MODE_FOCUS -> {
-                // Enable focus mode blocking
-                settings.setServiceEnabled(true)
-                showModeChangeMessage("Focus Mode", "Block distracting content and stay focused")
-            }
-        }
-    }
-    
-    private fun updateModeUI(mode: String) {
-        val isActive = mode == AppSettings.APP_MODE_FOCUS
-        binding.btnAnimatedFocus.setActive(isActive)
-        
-        // Update focus status text
-        binding.tvFocusStatus.text = if (isActive) {
-            "Focus Mode is Active"
-        } else {
-            "Tap to activate Focus Mode"
-        }
-        
-        // Update mode description
-        binding.tvModeDescription.text = if (isActive) {
-            "Blocking distractions • Stay focused"
-        } else {
-            "Block distractions and stay focused"
-        }
-        
-        // Update stats with placeholder values
-        binding.tvBlockedCountValue.text = "127"
-        binding.tvFocusTimeValue.text = "2h 45m"
-        binding.tvStreakValue.text = "7"
-        binding.tvProductivityScore.text = "85%"
-        
-        // Update time display with current time
-        updateTimeDisplay()
-    }
-    
-    private fun updateTimeDisplay() {
-        val calendar = Calendar.getInstance()
-        val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-        
-        val hour = calendar.get(Calendar.HOUR_OF_DAY)
-        val greeting = when {
-            hour < 12 -> "Good morning!"
-            hour < 17 -> "Good afternoon!"
-            else -> "Good evening!"
-        }
-        binding.tvWelcomeMessage.text = greeting
-    }
-    
-    private fun startUsageAnalyticsService() {
-        if (settings.isUsageAnalyticsEnabled()) {
-            val intent = Intent(requireContext(), UsageAnalyticsService::class.java)
-            requireContext().startService(intent)
-        }
-    }
-    
-    private fun showModeChangeMessage(modeTitle: String, description: String) {
-        Toast.makeText(
-            requireContext(),
-            "$modeTitle activated! $description",
-            Toast.LENGTH_LONG
-        ).show()
-    }
-    
     override fun onResume() {
         super.onResume()
-        // Update time display when fragment resumes
-        updateTimeDisplay()
-        
-        // Refresh statistics
-        val currentMode = settings.getCurrentAppMode()
-        updateModeUI(currentMode)
-        
-        // Refresh blocking status widget (in case settings changed)
-        setupBlockingStatusWidget()
+        focus.finalizeIfEnded()
+        renderHeader()
+        renderFocus(animate = false)
+        renderStats()
+        renderBlocking()
+        ticker.removeCallbacks(tick)
+        if (focus.isSessionRunning()) ticker.post(tick)
+        firstShow = false
+    }
+
+    override fun onPause() {
+        ticker.removeCallbacks(tick)
+        super.onPause()
+    }
+
+    private fun renderHeader() {
+        val hour = LocalTime.now().hour
+        binding.tvGreeting.setText(
+            when {
+                hour < 5 -> R.string.home_greeting_night
+                hour < 12 -> R.string.home_greeting_morning
+                hour < 17 -> R.string.home_greeting_afternoon
+                else -> R.string.home_greeting_evening
+            }
+        )
+        binding.tvDate.text = DateUtils.formatDateTime(
+            requireContext(), System.currentTimeMillis(),
+            DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_YEAR,
+        )
+
+        val serviceOn = Protection.isServiceEnabled(requireContext())
+        binding.cardProtectionOff.visibility = if (serviceOn) View.GONE else View.VISIBLE
+        val (label, dot) = when {
+            !serviceOn -> R.string.home_chip_off to R.drawable.ic_dot_muted
+            !guard.guardEnabled && !focus.isActive() -> R.string.home_chip_paused to R.drawable.ic_dot_muted
+            else -> R.string.home_chip_on to R.drawable.ic_dot_brand
+        }
+        binding.chipStatus.setText(label)
+        binding.chipStatus.setCompoundDrawablesRelativeWithIntrinsicBounds(dot, 0, 0, 0)
+    }
+
+    private fun renderFocus(animate: Boolean) {
+        val b = _binding ?: return
+        val now = System.currentTimeMillis()
+        val completed = focus.finalizeIfEnded(now)
+        if (completed > 0) {
+            FocusNotifications.cancelSession(requireContext())
+            ticker.removeCallbacks(tick)
+        }
+        val active = focus.isActive(now)
+        val session = focus.isSessionRunning(now)
+        if (completed > 0) {
+            // The session ran out while Home was open: strike again, then release.
+            b.logo.celebrate(rest = !active)
+            b.root.confirm()
+            snack(getString(R.string.timer_done, completed))
+            renderStats()
+        } else {
+            b.logo.setActive(active, animate = animate)
+        }
+        b.logo.progress = if (session) 1f - focus.sessionProgress(now) else -1f
+        b.tvFocusTitle.setText(if (active) R.string.home_focus_on_title else R.string.home_focus_off_title)
+        b.tvFocusSubtitle.text = when {
+            session -> getString(
+                R.string.home_focus_session_left,
+                FocusMath.clock(focus.remainingMs(now)),
+                DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(focus.sessionEnd)),
+            )
+            active -> getString(R.string.home_focus_manual)
+            else -> getString(R.string.home_focus_off_body)
+        }
+        b.btnFocusToggle.setText(
+            when {
+                session -> R.string.home_end_session
+                active -> R.string.home_focus_off
+                else -> R.string.home_focus_on
+            }
+        )
+        b.btnSession.visibility = if (session) View.GONE else View.VISIBLE
+    }
+
+    private fun toggleFocusMode() {
+        val ctx = requireContext()
+        if (!Protection.isServiceEnabled(ctx)) {
+            findNavController().navigate(R.id.navigation_permission_accessibility)
+            return
+        }
+        when {
+            focus.isSessionRunning() -> MaterialAlertDialogBuilder(ctx)
+                .setTitle(R.string.timer_end_title)
+                .setMessage(R.string.timer_end_body)
+                .setPositiveButton(R.string.timer_end_confirm) { _, _ ->
+                    focus.cancelSession()
+                    FocusNotifications.cancelSession(ctx)
+                    binding.root.tick()
+                    renderFocus(animate = true)
+                    renderHeader()
+                }
+                .setNegativeButton(R.string.timer_keep_going, null)
+                .show()
+            focus.manualOn -> {
+                focus.manualOn = false
+                binding.root.tick()
+                renderFocus(animate = true)
+                renderHeader()
+            }
+            else -> {
+                focus.manualOn = true
+                binding.root.confirm()
+                renderFocus(animate = true)
+                renderHeader()
+            }
+        }
+    }
+
+    private fun renderStats() {
+        val ctx = requireContext()
+        val now = System.currentTimeMillis()
+        val today = FocusState.date(now)
+        val blocked = guard.blockedToday(now)
+        val focusMin = focus.minutesOn(today)
+        val streak = focus.streak(now)
+        if (firstShow) {
+            binding.statBlocked.tvValue.countUp(blocked)
+            binding.statFocus.tvValue.countUp(focusMin) { FocusMath.duration(it) }
+            binding.statStreak.tvValue.countUp(streak) { resources.getQuantityString(R.plurals.days, it, it) }
+        } else {
+            binding.statBlocked.tvValue.text = blocked.toString()
+            binding.statFocus.tvValue.text = FocusMath.duration(focusMin)
+            binding.statStreak.tvValue.text = resources.getQuantityString(R.plurals.days, streak, streak)
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val last = runCatching { BlockStats(ctx).latest() }.getOrNull()
+            val b = _binding ?: return@launch
+            if (last == null) {
+                b.tvLastTitle.setText(R.string.home_last_none_title)
+                b.tvLastDetail.setText(R.string.home_last_none_body)
+            } else {
+                b.tvLastTitle.text = getString(
+                    R.string.home_last_title, BlockStats.kindLabel(last.contentType), Protection.appLabel(ctx, last.appPackage)
+                )
+                b.tvLastDetail.text = DateUtils.getRelativeTimeSpanString(
+                    last.timestamp.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS
+                )
+            }
+        }
+    }
+
+    private fun renderBlocking() {
+        val rules = GuardRules.get(requireContext())
+        val pm = requireContext().packageManager
+        val focusOn = focus.isActive()
+        val active = rules.apps
+            .filter { Protection.isInstalled(pm, it.packageName) }
+            .flatMap { app -> app.surfaces.filter { focusOn || guard.mode(it) != GuardMode.OFF } }
+        val group = binding.chipsBlocking
+        group.removeAllViews()
+        val shown = if (active.isEmpty()) emptyList() else active.take(6)
+        shown.forEach { rule ->
+            group.addView(Chip(requireContext()).apply {
+                text = getString(R.string.home_chip_surface, rule.appName, rule.title)
+                isClickable = false
+                isCheckable = false
+                setChipBackgroundColorResource(R.color.surface_3)
+                setTextColor(requireContext().getColor(R.color.text_1))
+                chipStrokeWidth = 0f
+                setEnsureMinTouchTargetSize(false)
+            })
+        }
+        if (active.size > shown.size) {
+            group.addView(Chip(requireContext()).apply {
+                text = getString(R.string.home_more, active.size - shown.size)
+                isClickable = false
+                setChipBackgroundColorResource(R.color.brand_container)
+                setTextColor(requireContext().getColor(R.color.iris_200))
+                chipStrokeWidth = 0f
+                setEnsureMinTouchTargetSize(false)
+            })
+        }
+        if (active.isEmpty()) {
+            group.addView(Chip(requireContext()).apply {
+                setText(R.string.home_blocking_none)
+                isClickable = false
+                setChipBackgroundColorResource(R.color.surface_3)
+                setTextColor(requireContext().getColor(R.color.text_2))
+                chipStrokeWidth = 0f
+            })
+        }
+    }
+
+    private fun openTab(id: Int) {
+        requireActivity().findViewById<BottomNavigationView>(R.id.nav_view)?.selectedItemId = id
     }
 
     override fun onDestroyView() {
+        ticker.removeCallbacks(tick)
         super.onDestroyView()
         _binding = null
     }

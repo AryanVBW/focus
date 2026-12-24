@@ -320,6 +320,19 @@
       "exit": [ { "action": "back" } ]
     },
     {
+      "id": "web.adult",
+      "title": "Adult sites",
+      "kind": "web",
+      "description": "Common adult video sites in any supported browser. Off unless you turn it on.",
+      "default": "off",
+      "detect": { "url": [
+        "pornhub.com", "xvideos.com", "xnxx.com", "xhamster.com", "redtube.com", "youporn.com",
+        "spankbang.com", "eporner.com", "tube8.com", "beeg.com", "txxx.com", "hqporner.com",
+        "onlyfans.com", "chaturbate.com", "stripchat.com", "livejasmin.com", "bongacams.com", "cam4.com"
+      ]},
+      "exit": [ { "action": "back" } ]
+    },
+    {
       "id": "web.tiktok",
       "title": "TikTok",
       "kind": "web",

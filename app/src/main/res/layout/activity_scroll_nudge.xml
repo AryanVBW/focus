@@ -1,60 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/dark_background"
+    android:background="@drawable/bg_screen_glow"
     android:gravity="center"
     android:orientation="vertical"
-    android:padding="32dp">
+    android:paddingHorizontal="28dp">
 
-    <ImageView
-        android:layout_width="96dp"
-        android:layout_height="96dp"
-        android:layout_marginBottom="32dp"
-        android:contentDescription="@null"
-        android:src="@mipmap/ic_launcher_round" />
+    <com.aryanvbw.focus.ui.components.FocusLogoView
+        android:id="@+id/logo"
+        android:layout_width="200dp"
+        android:layout_height="200dp" />
+
+    <TextView
+        android:id="@+id/tv_breath"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:textAppearance="@style/TextAppearance.Focus.Label" />
 
     <TextView
         android:id="@+id/tv_nudge_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/poppins"
+        android:layout_marginTop="28dp"
         android:gravity="center"
-        android:textColor="@color/white"
-        android:textSize="22sp"
-        android:textStyle="bold" />
+        android:textAppearance="@style/TextAppearance.Focus.Headline"
+        android:textSize="24sp" />
 
     <TextView
         android:id="@+id/tv_nudge_body"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:alpha="0.8"
-        android:fontFamily="@font/poppins"
+        android:layout_marginTop="12dp"
         android:gravity="center"
-        android:lineSpacingMultiplier="1.2"
-        android:textColor="@color/white"
-        android:textSize="15sp" />
+        android:textAppearance="@style/TextAppearance.Focus.Body" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_nudge_close"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginTop="40dp"
-        android:backgroundTint="@color/primary"
-        android:textAllCaps="false"
-        android:textSize="16sp"
-        app:cornerRadius="16dp"
-        xmlns:app="http://schemas.android.com/apk/res-auto" />
+        android:layout_height="wrap_content"
+        android:layout_marginTop="36dp" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_nudge_continue"
-        style="@style/Widget.MaterialComponents.Button.TextButton"
+        style="@style/Widget.Focus.Button.Text.Muted"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginTop="8dp"
-        android:text="Keep scrolling for 5 min"
-        android:textAllCaps="false"
-        android:textColor="@color/white_alpha_70"
-        android:textSize="15sp" />
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/nudge_continue" />
 </LinearLayout>

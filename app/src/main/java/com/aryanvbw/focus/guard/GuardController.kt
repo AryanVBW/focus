@@ -14,10 +14,13 @@ import com.aryanvbw.focus.guard.engine.GuardPolicy
 import com.aryanvbw.focus.guard.engine.RuleEvaluator
 import com.aryanvbw.focus.guard.engine.ScrollSessionTracker
 import com.aryanvbw.focus.guard.rules.ExitAction
+import com.aryanvbw.focus.guard.rules.ExitStep
+import com.aryanvbw.focus.guard.rules.Matcher
 import com.aryanvbw.focus.guard.rules.GuardMode
 import com.aryanvbw.focus.guard.rules.GuardRuleSet
 import com.aryanvbw.focus.guard.rules.SurfaceRule
 import com.aryanvbw.focus.guard.tree.A11yUiTree
+import com.aryanvbw.focus.session.FocusState
 import kotlin.math.max
 
 /**
@@ -29,7 +32,7 @@ class GuardController(
     private val service: AccessibilityService,
     private val rules: GuardRuleSet,
     private val settings: GuardSettings,
-    private val isFocusModeActive: () -> Boolean,
+    private val focusState: FocusState,
     private val onBlocked: (packageName: String, rule: SurfaceRule, reason: ExitReason) -> Unit,
 ) {
     private val ownPackage = service.packageName
@@ -55,6 +58,18 @@ class GuardController(
     private var incident: Incident? = null
     private var lastUsageFlush = 0L
 
+    /** Apps closed as a whole; read on the main thread by [handles]. */
+    @Volatile
+    private var blockedApps: Set<String> = settings.blockedApps
+    private val appRules = HashMap<String, SurfaceRule>()
+    private val prefsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == GuardSettings.KEY_BLOCKED_APPS) blockedApps = settings.blockedApps
+    }
+
+    init {
+        settings.prefs.registerOnSharedPreferenceChangeListener(prefsListener)
+    }
+
     /** Packages with an allowed "from chat" visit; read on the main thread for swipe detection. */
     @Volatile
     private var chatVisitPackages: Set<String> = emptySet()
@@ -73,7 +88,7 @@ class GuardController(
         var escalated = false
     }
 
-    fun handles(packageName: String): Boolean = rules.watches(packageName)
+    fun handles(packageName: String): Boolean = rules.watches(packageName) || packageName in blockedApps
 
     /** Main thread. Copies what it needs out of [event], which is recycled after this returns. */
     fun onEvent(event: AccessibilityEvent, packageName: String) {
@@ -122,6 +137,7 @@ class GuardController(
     }
 
     fun shutdown() {
+        settings.prefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
         worker.post { flushUsage(now(), force = true) }
         thread.quitSafely()
         main.post { feedback.dismiss() }
@@ -154,7 +170,8 @@ class GuardController(
         lastEvalAt[pkg] = now
         if (incident != null || now < (suppressUntil[pkg] ?: 0L)) return
 
-        val focus = isFocusModeActive()
+        focusState.finalizeIfEnded(now)
+        val focus = focusState.isActive(now)
         if (!settings.guardEnabled && !focus) {
             if (visits.isNotEmpty()) {
                 visits.clear()
@@ -173,7 +190,16 @@ class GuardController(
         if (fg == ownPackage) return
         // Only one app is in front: visits in any other app are over.
         if (visits.keys.any { it != fg }) visits.keys.filter { it != fg }.forEach { endVisit(it, now, force = true) }
-        if (fg != pkg && !rules.watches(fg)) return
+        if (fg != pkg && !handles(fg)) return
+
+        // Whole apps on the Apps list: always, or only during Focus Mode.
+        if (fg in blockedApps && (focus || !settings.blockAppsOnlyInFocus)) {
+            if (focus || !settings.isPassActive(fg, now)) {
+                visits.remove(fg)
+                startIncident(fg, appRule(fg), if (focus) ExitReason.FOCUS_MODE else ExitReason.BLOCKED)
+            }
+            return
+        }
 
         val app = rules.appsByPackage[fg]
         val candidates = app?.surfaces ?: if (fg in rules.browsersByPackage) rules.webRules else return
@@ -343,16 +369,20 @@ class GuardController(
         if (settings.showFeedback) {
             val passesLeft = settings.passesLeftToday(now)
             val offerPass = reason != ExitReason.FOCUS_MODE && passesLeft > 0
-            val title = when (reason) {
-                ExitReason.LIMIT_REACHED -> "Daily ${rule.title} limit reached"
-                ExitReason.SWIPED_FROM_CHAT -> "Only the one from your chat"
-                ExitReason.FOCUS_MODE -> "${rule.title} blocked · Focus Mode"
-                ExitReason.BLOCKED -> "${rule.title} blocked"
+            val wholeApp = rule.kind == KIND_APP
+            val title = when {
+                reason == ExitReason.LIMIT_REACHED -> "Daily ${rule.title} limit reached"
+                reason == ExitReason.SWIPED_FROM_CHAT -> "Only the one from your chat"
+                wholeApp && reason == ExitReason.FOCUS_MODE -> "${rule.appName} is paused for Focus Mode"
+                wholeApp -> "${rule.appName} is blocked"
+                reason == ExitReason.FOCUS_MODE -> "${rule.title} blocked · Focus Mode"
+                else -> "${rule.title} blocked"
             }
             val subtitle = "${rule.appName} · ${settings.blockedToday(now)} blocked today"
             val action = if (offerPass) "${settings.passMinutes}-min pass ($passesLeft left)" else null
             main.post { feedback.showBlocked(title, subtitle, action) { grantPass(pkg) } }
         }
+        if (settings.haptics) main.post { feedback.tick() }
         advance(inc)
     }
 
@@ -398,6 +428,19 @@ class GuardController(
         suppressUntil[inc.pkg] = max(suppressUntil[inc.pkg] ?: 0L, now() + POST_EXIT_COOLDOWN_MS)
     }
 
+    /** A rule for closing [pkg] as a whole; its label comes from the package manager. */
+    private fun appRule(pkg: String): SurfaceRule = appRules.getOrPut(pkg) {
+        val label = runCatching {
+            val pm = service.packageManager
+            pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+        }.getOrDefault(pkg.substringAfterLast('.'))
+        SurfaceRule(
+            id = "app:$pkg", packageName = pkg, appName = label, title = label, kind = KIND_APP,
+            description = "", defaultMode = GuardMode.BLOCK, supportsChats = false, beta = false,
+            detect = Matcher.Always, exit = listOf(ExitStep(ExitAction.HOME)),
+        )
+    }
+
     private fun sourceIsLarge(event: AccessibilityEvent): Boolean = runCatching {
         val src = event.source ?: return false
         val r = Rect()
@@ -422,6 +465,7 @@ class GuardController(
 
     companion object {
         private const val TAG = "FocusGuard"
+        const val KIND_APP = "app"
         private const val INTERACTION_DELAY_MS = 50L
         private const val CONTENT_CHANGE_DELAY_MS = 100L
         private const val MIN_EVAL_INTERVAL_MS = 150L

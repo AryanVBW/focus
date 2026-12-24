@@ -1,98 +1,70 @@
 package com.aryanvbw.focus.ui
 
-import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.View
-import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.animation.doOnEnd
-import com.aryanvbw.focus.R
+import androidx.core.view.WindowCompat
 import com.aryanvbw.focus.databinding.ActivitySplashBinding
-import com.aryanvbw.focus.util.AppSettings
+import com.aryanvbw.focus.ui.common.Motion
 import com.aryanvbw.focus.ui.onboarding.OnboardingActivity
-import com.aryanvbw.focus.ui.MainActivity
+import com.aryanvbw.focus.util.AppSettings
 
+/** Plays the logo intro, then hands off to onboarding (first run) or the app. Tap to skip. */
 class SplashActivity : AppCompatActivity() {
-    
+
     private lateinit var binding: ActivitySplashBinding
-    private lateinit var appSettings: AppSettings
-    
+    private val handler = Handler(Looper.getMainLooper())
+    private val next = Runnable { goNext() }
+    private var left = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        
-        appSettings = AppSettings(this)
-        
-        setupUI()
-        startAnimations()
-    }
-    
-    private fun setupUI() {
-        // Hide system UI for immersive experience
-        window.decorView.systemUiVisibility = (
-            View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-            or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-            or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-        )
-        
-        // Set initial alpha for animations
-        binding.logoIcon.alpha = 0f
+        // A tap skips the intro; Back leaves the app as usual.
+        binding.root.setOnClickListener {
+            handler.removeCallbacks(next)
+            goNext()
+        }
+
+        binding.logo.hapticsOnImpact = false
         binding.appName.alpha = 0f
         binding.tagline.alpha = 0f
+        binding.appName.letterSpacing = 0.32f
+
+        binding.logo.playIntro(onImpact = { revealWordmark() }, onEnd = { handler.postDelayed(next, 380) })
     }
-    
-    private fun startAnimations() {
-        // Logo fade in
-        ObjectAnimator.ofFloat(binding.logoIcon, "alpha", 0f, 1f).apply {
-            duration = 800
-            interpolator = AccelerateDecelerateInterpolator()
+
+    private fun revealWordmark() {
+        binding.appName.translationY = 24f
+        binding.appName.animate().alpha(1f).translationY(0f).setDuration(560).setInterpolator(Motion.enter).start()
+        ValueAnimator.ofFloat(0.32f, -0.02f).apply {
+            duration = 720
+            interpolator = Motion.enter
+            addUpdateListener { binding.appName.letterSpacing = it.animatedValue as Float }
             start()
         }
-        
-        // App name fade in with delay
-        ObjectAnimator.ofFloat(binding.appName, "alpha", 0f, 1f).apply {
-            duration = 600
-            startDelay = 400
-            interpolator = AccelerateDecelerateInterpolator()
-            start()
-        }
-        
-        // Tagline fade in with delay
-        ObjectAnimator.ofFloat(binding.tagline, "alpha", 0f, 1f).apply {
-            duration = 600
-            startDelay = 800
-            interpolator = AccelerateDecelerateInterpolator()
-            doOnEnd {
-                // Navigate after animations complete
-                Handler(Looper.getMainLooper()).postDelayed({
-                    navigateToNextScreen()
-                }, 1200)
-            }
-            start()
-        }
+        binding.tagline.translationY = 16f
+        binding.tagline.animate().alpha(1f).translationY(0f).setStartDelay(220).setDuration(520)
+            .setInterpolator(Motion.enter).start()
     }
-    
-    private fun navigateToNextScreen() {
-        val intent = if (appSettings.isFirstTimeUser()) {
-            Intent(this, OnboardingActivity::class.java)
-        } else {
-            Intent(this, MainActivity::class.java)
-        }
-        
-        startActivity(intent)
-        
-        // Custom transition
+
+    private fun goNext() {
+        if (left || isFinishing) return
+        left = true
+        val target = if (AppSettings(this).isFirstTimeUser()) OnboardingActivity::class.java else MainActivity::class.java
+        startActivity(Intent(this, target))
+        @Suppress("DEPRECATION")
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-        
         finish()
     }
-    
-    override fun onBackPressed() {
-        // Disable back button on splash screen
-        super.onBackPressed()
+
+    override fun onDestroy() {
+        handler.removeCallbacks(next)
+        super.onDestroy()
     }
 }

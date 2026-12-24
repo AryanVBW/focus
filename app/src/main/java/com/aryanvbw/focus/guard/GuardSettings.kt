@@ -80,6 +80,28 @@ class GuardSettings(context: Context) {
         return until
     }
 
+    // --- Whole apps ---
+
+    /** Apps that Focus closes as a whole (the "Apps" list). */
+    val blockedApps: Set<String>
+        get() = prefs.getStringSet(KEY_BLOCKED_APPS, null)?.toSet() ?: emptySet()
+
+    fun setAppBlocked(packageName: String, blocked: Boolean) {
+        val next = blockedApps.toMutableSet().apply { if (blocked) add(packageName) else remove(packageName) }
+        prefs.edit().putStringSet(KEY_BLOCKED_APPS, next).apply()
+    }
+
+    /** True: listed apps are closed only during Focus Mode. False: always. */
+    var blockAppsOnlyInFocus: Boolean
+        get() = prefs.getBoolean(KEY_APPS_ONLY_IN_FOCUS, true)
+        set(v) = prefs.edit().putBoolean(KEY_APPS_ONLY_IN_FOCUS, v).apply()
+
+    // --- Haptics ---
+
+    var haptics: Boolean
+        get() = prefs.getBoolean(KEY_HAPTICS, true)
+        set(v) = prefs.edit().putBoolean(KEY_HAPTICS, v).apply()
+
     // --- Doom-scroll nudge ---
 
     /** Minutes of continuous scrolling before the nudge; 0 turns it off. */
@@ -100,6 +122,17 @@ class GuardSettings(context: Context) {
     fun blockedToday(now: Long): Int = prefs.getInt("blocked_${day(now)}", 0)
 
     fun blockedTotal(): Int = prefs.getInt(KEY_BLOCKED_TOTAL, 0)
+
+    /** One-time copy of the blocked-apps list from the old default preferences. */
+    fun migrateLegacy(context: Context) {
+        if (prefs.getBoolean(KEY_MIGRATED, false)) return
+        val legacy = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        val apps = legacy.getStringSet("blocked_apps_set", null)?.toSet()
+        prefs.edit().apply {
+            if (apps != null && !prefs.contains(KEY_BLOCKED_APPS)) putStringSet(KEY_BLOCKED_APPS, apps)
+            putBoolean(KEY_MIGRATED, true)
+        }.apply()
+    }
 
     /** Drops per-day keys older than [keepDays]. */
     fun pruneOldDays(now: Long, keepDays: Long = 14) {
@@ -122,6 +155,10 @@ class GuardSettings(context: Context) {
         private const val KEY_PASS_MINUTES = "pass_minutes"
         private const val KEY_NUDGE_MIN = "nudge_minutes"
         private const val KEY_BLOCKED_TOTAL = "blocked_total"
+        const val KEY_BLOCKED_APPS = "blocked_apps"
+        private const val KEY_APPS_ONLY_IN_FOCUS = "apps_only_in_focus"
+        private const val KEY_HAPTICS = "haptics"
+        private const val KEY_MIGRATED = "migrated_v1"
         private val DAY_KEY = Regex("^(?:used|passes|blocked)_(\\d{4}-\\d{2}-\\d{2}).*")
 
         fun date(now: Long): LocalDate = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate()

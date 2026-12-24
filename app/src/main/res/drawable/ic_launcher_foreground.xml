@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher foreground: the Focus mark in Iris. Geometry matches FocusLogoView (100-unit box). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="18" android:translateY="18" android:scaleX="0.72" android:scaleY="0.72">
+        <path android:pathData="M14.00,50.00a36.00,36.00 0 1,0 72.00,0a36.00,36.00 0 1,0 -72.00,0" android:strokeWidth="9">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear" android:startX="12" android:startY="12" android:endX="88" android:endY="88"
+                    android:startColor="@color/iris_300" android:endColor="@color/iris_600" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M31.00,50.00a19.00,19.00 0 1,0 38.00,0a19.00,19.00 0 1,0 -38.00,0" android:strokeWidth="8">
+            <aapt:attr name="android:strokeColor">
+                <gradient android:type="linear" android:startX="12" android:startY="12" android:endX="88" android:endY="88"
+                    android:startColor="@color/iris_300" android:endColor="@color/iris_600" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M46.40,18.30 L53.60,18.30 L50.00,25.60ZM81.70,46.40 L81.70,53.60 L74.40,50.00ZM53.60,81.70 L46.40,81.70 L50.00,74.40ZM18.30,53.60 L18.30,46.40 L25.60,50.00Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="12" android:startY="12" android:endX="88" android:endY="88"
+                    android:startColor="@color/iris_300" android:endColor="@color/iris_600" />
+            </aapt:attr>
+        </path>
+        <!-- channel so the arrow reads as passing in front of the rings -->
+        <path android:pathData="M44.34,44.34L21.01,21.01"
+            android:strokeColor="#18153A" android:strokeWidth="9.6" android:strokeLineCap="round" />
+        <path android:pathData="M44.50,50.00a5.50,5.50 0 1,0 11.00,0a5.50,5.50 0 1,0 -11.00,0" android:fillColor="@color/iris_50" />
+        <path android:pathData="M48.94,48.94L21.01,21.01" android:strokeColor="@color/iris_50" android:strokeWidth="4.6" android:strokeLineCap="round" />
+        <path android:pathData="M28.79,28.79 L29.49,19.59 L26.67,16.77 L25.96,25.96ZM28.79,28.79 L19.59,29.49 L16.77,26.67 L25.96,25.96Z" android:fillColor="@color/iris_50" />
+    </group>
+</vector>

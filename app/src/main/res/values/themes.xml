@@ -1,72 +1,314 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base application theme. -->
-    <style name="Theme.Focus" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryVariant">@color/primary_dark</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/secondary</item>
-        <item name="colorSecondaryVariant">@color/secondary_dark</item>
-        <item name="colorOnSecondary">@color/black</item>
-        <!-- Background colors -->
-        <item name="android:colorBackground">@color/background_light</item>
-        <item name="colorSurface">@color/card_background</item>
-        <item name="colorOnSurface">@color/text_dark</item>
-        <item name="colorOnBackground">@color/text_primary</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <!-- Customize your theme here. -->
-        <item name="android:fontFamily">@font/poppins</item>
-        <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="android:textColorSecondary">@color/text_secondary</item>
-    </style>
-    
-    <style name="Theme.Focus.NoActionBar">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-    </style>
-    
-    <style name="Theme.Focus.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
-    
-    <style name="Theme.Focus.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
-    
-    <!-- Circular Progress Bar Style -->
-    <style name="CircularProgressBar" parent="Widget.AppCompat.ProgressBar">
-        <item name="android:indeterminateDrawable">@drawable/circular_progress_drawable</item>
-        <item name="android:progressDrawable">@drawable/circular_progress_drawable</item>
-    </style>
-    
-    <!-- Premium Card Style -->
-    <style name="PremiumCard" parent="Widget.MaterialComponents.CardView">
-        <item name="cardCornerRadius">20dp</item>
-        <item name="cardElevation">12dp</item>
-        <item name="cardBackgroundColor">@android:color/white</item>
-    </style>
-    
-    <!-- Glass Card Style -->
-    <style name="GlassCard" parent="Widget.MaterialComponents.CardView">
-        <item name="cardCornerRadius">24dp</item>
-        <item name="cardElevation">8dp</item>
-        <item name="cardBackgroundColor">@android:color/transparent</item>
-    </style>
-    
-    <!-- Splash Screen Theme -->
-    <style name="Theme.Focus.Splash" parent="Theme.Focus.NoActionBar">
+    <!--
+      Focus theme: dark only, one hue (Iris, see colors.xml), one typeface (Inter).
+      Material 3 roles are all mapped to Iris tones or Ink neutrals.
+    -->
+    <style name="Theme.Focus" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/iris_500</item>
+        <item name="colorOnPrimary">@color/on_brand</item>
+        <item name="colorPrimaryContainer">@color/iris_900</item>
+        <item name="colorOnPrimaryContainer">@color/iris_100</item>
+        <item name="colorPrimaryInverse">@color/iris_600</item>
+        <item name="colorPrimaryVariant">@color/iris_600</item>
+        <item name="colorSecondary">@color/iris_300</item>
+        <item name="colorOnSecondary">@color/iris_950</item>
+        <item name="colorSecondaryContainer">@color/iris_900</item>
+        <item name="colorOnSecondaryContainer">@color/iris_100</item>
+        <item name="colorSecondaryVariant">@color/iris_400</item>
+        <item name="colorTertiary">@color/iris_200</item>
+        <item name="colorOnTertiary">@color/iris_950</item>
+        <item name="colorTertiaryContainer">@color/iris_800</item>
+        <item name="colorOnTertiaryContainer">@color/iris_100</item>
+        <item name="colorError">@color/error</item>
+        <item name="colorOnError">@color/ink_950</item>
+
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="colorOnBackground">@color/text_1</item>
+        <item name="colorSurface">@color/bg</item>
+        <item name="colorOnSurface">@color/text_1</item>
+        <item name="colorSurfaceVariant">@color/surface_3</item>
+        <item name="colorOnSurfaceVariant">@color/text_2</item>
+        <item name="colorSurfaceInverse">@color/ink_100</item>
+        <item name="colorOnSurfaceInverse">@color/ink_950</item>
+        <item name="colorSurfaceContainerLowest">@color/ink_950</item>
+        <item name="colorSurfaceContainerLow">@color/ink_900</item>
+        <item name="colorSurfaceContainer">@color/ink_900</item>
+        <item name="colorSurfaceContainerHigh">@color/ink_850</item>
+        <item name="colorSurfaceContainerHighest">@color/ink_800</item>
+        <item name="colorSurfaceBright">@color/ink_800</item>
+        <item name="colorSurfaceDim">@color/ink_950</item>
+        <item name="colorOutline">@color/stroke_strong</item>
+        <item name="colorOutlineVariant">@color/stroke</item>
+        <item name="colorControlHighlight">@color/ripple_light</item>
+
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowTranslucentStatus">true</item>
-        <item name="android:windowTranslucentNavigation">true</item>
-        <item name="android:windowFullscreen">true</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/bg</item>
+
+        <!-- Fonts come from text appearances; a theme-level fontFamily would override them. -->
+        <item name="android:textViewStyle">@style/Widget.Focus.TextView</item>
+        <item name="android:textColorPrimary">@color/text_1</item>
+        <item name="android:textColorSecondary">@color/text_2</item>
+        <item name="android:textColorHint">@color/text_3</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.Focus.Display</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Focus.Headline</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Focus.Title</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Focus.Subtitle</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Focus.Body</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Focus.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Focus.Button</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Focus.Label</item>
+
+        <item name="shapeAppearanceCornerSmall">@style/Shape.Focus.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/Shape.Focus.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/Shape.Focus.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/Shape.Focus.ExtraLarge</item>
+
+        <item name="materialButtonStyle">@style/Widget.Focus.Button</item>
+        <item name="materialCardViewStyle">@style/Widget.Focus.Card</item>
+        <item name="bottomNavigationStyle">@style/Widget.Focus.BottomNav</item>
+        <item name="materialSwitchStyle">@style/Widget.Focus.Switch</item>
+        <item name="switchStyle">@style/Widget.Focus.Switch.Legacy</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Focus.Dialog</item>
+        <item name="snackbarStyle">@style/Widget.Focus.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/Widget.Focus.Snackbar.Text</item>
+        <item name="snackbarButtonStyle">@style/Widget.Focus.Snackbar.Action</item>
+        <item name="toolbarStyle">@style/Widget.Focus.Toolbar</item>
+        <item name="circularProgressIndicatorStyle">@style/Widget.Focus.CircularProgress</item>
+        <item name="linearProgressIndicatorStyle">@style/Widget.Focus.LinearProgress</item>
+        <item name="textInputStyle">@style/Widget.Focus.TextInput</item>
     </style>
-    
-    <!-- Onboarding Theme -->
-    <style name="Theme.Focus.Onboarding" parent="Theme.Focus.NoActionBar">
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowTranslucentStatus">true</item>
-        <item name="android:windowTranslucentNavigation">true</item>
+
+    <style name="Theme.Focus.Onboarding" />
+    <style name="Theme.Focus.Nudge" />
+
+    <!-- In-app splash. Android 12+ also shows a system splash, styled in values-v31. -->
+    <style name="Theme.Focus.Splash">
+        <item name="android:navigationBarColor">@color/bg</item>
+    </style>
+
+    <style name="Widget.Focus.TextView" parent="android:Widget.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.Focus.Body</item>
+    </style>
+
+    <!-- ===== Type scale (Inter) ===== -->
+    <style name="TextAppearance.Focus.Display" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/inter_bold</item>
+        <item name="android:fontFamily">@font/inter_bold</item>
+        <item name="android:textSize">40sp</item>
+        <item name="android:letterSpacing">-0.03</item>
+        <item name="android:textColor">@color/text_1</item>
+    </style>
+    <style name="TextAppearance.Focus.Headline" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/inter_bold</item>
+        <item name="android:fontFamily">@font/inter_bold</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_1</item>
+    </style>
+    <style name="TextAppearance.Focus.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:textColor">@color/text_1</item>
+    </style>
+    <style name="TextAppearance.Focus.Subtitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/text_1</item>
+    </style>
+    <style name="TextAppearance.Focus.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/inter_regular</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingMultiplier">1.25</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/text_2</item>
+    </style>
+    <style name="TextAppearance.Focus.BodySmall" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/inter_regular</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/text_2</item>
+    </style>
+    <style name="TextAppearance.Focus.Label" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/brand_text</item>
+    </style>
+    <style name="TextAppearance.Focus.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <!-- ===== Shapes ===== -->
+    <style name="Shape.Focus.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">10dp</item>
+    </style>
+    <style name="Shape.Focus.Medium" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+    <style name="Shape.Focus.Large" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">22dp</item>
+    </style>
+    <style name="Shape.Focus.ExtraLarge" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+
+    <!-- ===== Components ===== -->
+    <style name="Widget.Focus.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Focus.Button</item>
+        <item name="backgroundTint">@color/selector_button_brand</item>
+        <item name="android:textColor">@color/on_brand</item>
+        <item name="shapeAppearance">@style/Shape.Focus.Medium</item>
+        <item name="rippleColor">@color/ripple_light</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
+    </style>
+    <style name="Widget.Focus.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Focus.Button</item>
+        <item name="backgroundTint">@color/surface_3</item>
+        <item name="android:textColor">@color/text_1</item>
+        <item name="shapeAppearance">@style/Shape.Focus.Medium</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
+    </style>
+    <style name="Widget.Focus.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Focus.Button</item>
+        <item name="android:textColor">@color/brand_text</item>
+        <item name="shapeAppearance">@style/Shape.Focus.Medium</item>
+    </style>
+    <style name="Widget.Focus.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/surface_1</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="shapeAppearance">@style/Shape.Focus.Large</item>
+    </style>
+    <style name="Widget.Focus.Card.Pressable">
+        <item name="android:stateListAnimator">@animator/press_scale</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="rippleColor">@color/ripple_light</item>
+    </style>
+    <style name="Widget.Focus.Card.Brand">
+        <item name="cardBackgroundColor">@color/brand_container</item>
+        <item name="strokeColor">@color/brand_container_strong</item>
+    </style>
+    <style name="Widget.Focus.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@color/bg</item>
+        <item name="backgroundTint">@color/bg</item>
+        <item name="elevation">0dp</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.Focus.BottomNav.Indicator</item>
+        <item name="itemIconTint">@color/selector_nav_item</item>
+        <item name="itemTextColor">@color/selector_nav_item</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.Focus.NavLabel.Active</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.Focus.NavLabel</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemRippleColor">@color/ripple_light</item>
+    </style>
+    <style name="Widget.Focus.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/brand_container</item>
+    </style>
+    <style name="TextAppearance.Focus.NavLabel" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/inter_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="TextAppearance.Focus.NavLabel.Active">
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+    </style>
+    <style name="Widget.Focus.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="thumbTint">@color/selector_switch_thumb</item>
+        <item name="trackTint">@color/selector_switch_track</item>
+        <item name="trackDecorationTint">@color/selector_switch_track_outline</item>
+    </style>
+    <style name="Widget.Focus.Switch.Legacy" parent="Widget.MaterialComponents.CompoundButton.Switch">
+        <item name="thumbTint">@color/selector_switch_thumb_legacy</item>
+        <item name="trackTint">@color/selector_switch_track_legacy</item>
+    </style>
+    <style name="ThemeOverlay.Focus.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/surface_2</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_2</item>
+        <item name="colorPrimary">@color/iris_300</item>
+        <item name="shapeAppearanceOverlay">@style/Shape.Focus.ExtraLarge</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/Focus.DialogTitle</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Focus.Button.Text</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Focus.Button.Text.Muted</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Focus.Button.Text.Muted</item>
+    </style>
+    <style name="Focus.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.Focus.Title</item>
+    </style>
+    <style name="Widget.Focus.Segment" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Focus.Button</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/selector_chip_text</item>
+        <item name="backgroundTint">@color/selector_chip_bg</item>
+        <item name="strokeColor">@color/selector_chip_stroke</item>
+        <item name="shapeAppearance">@style/Shape.Focus.Medium</item>
+        <item name="rippleColor">@color/ripple_light</item>
+    </style>
+    <style name="Widget.Focus.Button.Text.Muted">
+        <item name="android:textColor">@color/text_2</item>
+    </style>
+    <!-- Dark snackbar, so its text and action use light tokens instead of the inverse ones -->
+    <style name="Widget.Focus.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="backgroundTint">@color/surface_3</item>
+        <item name="shapeAppearance">@style/Shape.Focus.Medium</item>
+    </style>
+    <style name="Widget.Focus.Snackbar.Text" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.Focus.BodySmall</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/text_1</item>
+    </style>
+    <style name="Widget.Focus.Snackbar.Action" parent="Widget.Material3.Button.TextButton.Snackbar">
+        <item name="android:textColor">@color/brand_text</item>
+    </style>
+    <style name="Widget.Focus.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@color/bg</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Focus.Title</item>
+        <item name="titleTextColor">@color/text_1</item>
+        <item name="navigationIconTint">@color/text_1</item>
+    </style>
+    <style name="Widget.Focus.CircularProgress" parent="Widget.Material3.CircularProgressIndicator">
+        <item name="indicatorColor">@color/brand</item>
+        <item name="trackColor">@color/surface_3</item>
+    </style>
+    <style name="Widget.Focus.LinearProgress" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="indicatorColor">@color/brand</item>
+        <item name="trackColor">@color/surface_3</item>
+        <item name="trackCornerRadius">4dp</item>
+    </style>
+    <style name="Widget.Focus.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/selector_input_stroke</item>
+        <item name="hintTextColor">@color/brand_text</item>
+        <item name="shapeAppearance">@style/Shape.Focus.Medium</item>
     </style>
 </resources>

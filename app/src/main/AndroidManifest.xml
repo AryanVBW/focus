@@ -1,27 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    tools:targetApi="34">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Permissions required for accessibility service -->
-    <uses-permission android:name="android.permission.BIND_ACCESSIBILITY_SERVICE"
-        tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- Request legacy permission for usage stats -->
-    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
-        tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <!-- Required for Android 14+ foreground service type 'specialUse' -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <!-- Required on Android 11+ to query all installed packages -->
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
-    <!-- Required for killing background processes -->
-    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
-    <!-- Android 13+: needed to show block and service notifications -->
+    <!-- Android 13+: the focus-session countdown notification -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The light tick when something is blocked -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
-    <!-- Package visibility for the apps the distraction guard supports -->
+    <!-- Package visibility: the apps the guard supports, and launcher apps for the Apps list -->
     <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <package android:name="com.instagram.android" />
         <package android:name="com.google.android.youtube" />
         <package android:name="com.whatsapp" />
@@ -46,7 +36,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Focus">
 
-        <!-- Splash Activity -->
         <activity
             android:name=".ui.SplashActivity"
             android:exported="true"
@@ -57,23 +46,29 @@
             </intent-filter>
         </activity>
 
-        <!-- Onboarding Activity -->
         <activity
             android:name=".ui.onboarding.OnboardingActivity"
             android:exported="false"
             android:theme="@style/Theme.Focus.Onboarding" />
 
-        <!-- Main Activity -->
         <activity
             android:name=".ui.MainActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
+        <!-- Pause screen after a long scrolling session (started by the accessibility service) -->
+        <activity
+            android:name=".ui.guard.ScrollNudgeActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.aryanvbw.focus.nudge"
+            android:theme="@style/Theme.Focus.Nudge" />
 
-
-        <!-- Accessibility Service -->
         <service
             android:name=".service.FocusAccessibilityService"
             android:exported="false"
+            android:label="@string/app_name"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
@@ -82,66 +77,6 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
-
-        <!-- Foreground Service for monitoring -->
-        <service
-            android:name=".service.FocusMonitorService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse" >
-            <!-- Required declaration for foregroundServiceType="specialUse" -->
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Focus mode requires constant monitoring of running applications to prevent distractions. This monitoring runs as a foreground service to ensure reliability even when the app is not in the foreground." />
-        </service>
-
-        <!-- Usage Analytics Service for Normal Mode -->
-        <service
-            android:name=".service.UsageAnalyticsService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse" >
-            <!-- Required declaration for foregroundServiceType="specialUse" -->
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Usage analytics service tracks app usage patterns to provide insights and enforce limits in Normal Mode. This monitoring runs as a foreground service to ensure continuous data collection." />
-        </service>
-
-        <!-- Blocked Content Page Activity -->
-        <activity
-            android:name=".ui.blocker.BlockedPageActivity"
-            android:label="Content Blocked"
-            android:theme="@style/Theme.Focus"
-            android:exported="false" />
-            
-        <!-- Focus Disrupt Activity -->
-        <activity
-            android:name=".ui.blocker.FocusDisruptActivity"
-            android:label="Stay Focused"
-            android:theme="@style/Theme.Focus"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:excludeFromRecents="true" />
-            
-        <!-- Pause screen after a long scrolling session (started by the accessibility service) -->
-        <activity
-            android:name=".ui.guard.ScrollNudgeActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask"
-            android:taskAffinity="com.aryanvbw.focus.nudge"
-            android:theme="@style/Theme.Focus.Nudge" />
-
-        <!-- Device Admin Receiver -->
-        <receiver
-            android:name=".receiver.FocusDeviceAdminReceiver"
-            android:exported="true"
-            android:permission="android.permission.BIND_DEVICE_ADMIN">
-            <meta-data
-                android:name="android.app.device_admin"
-                android:resource="@xml/device_admin" />
-            <intent-filter>
-                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
-            </intent-filter>
-        </receiver>
     </application>
 
 </manifest>

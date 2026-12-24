@@ -1,252 +1,207 @@
 package com.aryanvbw.focus.ui.onboarding
 
-import android.animation.AnimatorSet
-import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.os.Bundle
+import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.View
-import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.aryanvbw.focus.R
 import com.aryanvbw.focus.databinding.ActivityOnboardingBinding
+import com.aryanvbw.focus.databinding.ItemOnboardingPageBinding
 import com.aryanvbw.focus.ui.MainActivity
-import com.aryanvbw.focus.ui.components.ColorBendsBackgroundView
+import com.aryanvbw.focus.ui.common.Motion
+import com.aryanvbw.focus.ui.common.dp
+import com.aryanvbw.focus.ui.common.padForSystemBars
+import com.aryanvbw.focus.ui.common.tick
+import com.aryanvbw.focus.ui.components.FocusLogoView
 import com.aryanvbw.focus.util.AppSettings
-import com.google.android.material.tabs.TabLayoutMediator
 
+/** Three short pages, each with its own moving illustration, then the protection set-up. */
 class OnboardingActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityOnboardingBinding
-    private lateinit var settings: AppSettings
-    private lateinit var onboardingAdapter: OnboardingPagerAdapter
-    private lateinit var colorBendsBackground: ColorBendsBackgroundView
-    
-    private val onboardingPages = listOf(
-        OnboardingPage(
-            title = "Welcome to Focus",
-            subtitle = "Regain control of your digital life",
-            description = "Focus helps you break free from digital distractions and build healthier technology habits.",
-            imageRes = R.drawable.ic_onboarding_welcome,
-            backgroundColor = R.color.onboarding_bg_1
-        ),
-        OnboardingPage(
-            title = "Two Powerful Modes",
-            subtitle = "Monitor & Focus for digital wellness",
-            description = "Switch between monitoring your habits and actively blocking distractions when you need to focus.",
-            imageRes = R.drawable.ic_onboarding_modes,
-            backgroundColor = R.color.onboarding_bg_2
-        ),
-        OnboardingPage(
-            title = "Smart Content Blocking",
-            subtitle = "Block what matters, when it matters",
-            description = "Intelligently blocks reels, shorts, and other addictive content across popular social media apps.",
-            imageRes = R.drawable.ic_onboarding_blocking,
-            backgroundColor = R.color.onboarding_bg_3
-        ),
-        OnboardingPage(
-            title = "Privacy First",
-            subtitle = "Your data stays on your device",
-            description = "All monitoring happens locally. We never see, store, or transmit your personal data.",
-            imageRes = R.drawable.ic_onboarding_privacy,
-            backgroundColor = R.color.onboarding_bg_4
-        )
-    )
+    private val pages = listOf(Page.WELCOME, Page.FEEDS, Page.SESSIONS)
+    private val dots = mutableListOf<View>()
+
+    private enum class Page(val eyebrow: Int, val title: Int, val body: Int) {
+        WELCOME(R.string.onb1_eyebrow, R.string.onb1_title, R.string.onb1_body),
+        FEEDS(R.string.onb2_eyebrow, R.string.onb2_title, R.string.onb2_body),
+        SESSIONS(R.string.onb3_eyebrow, R.string.onb3_title, R.string.onb3_body),
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        
-        settings = AppSettings(this)
+        binding.root.padForSystemBars(top = true, bottom = true)
 
-        // Initialize color bends background
-        colorBendsBackground = binding.colorBendsBackground
-        setupViewPager()
-        setupClickListeners()
-        setupInitialState()
-    }
-    
-    private fun setupViewPager() {
-        onboardingAdapter = OnboardingPagerAdapter(onboardingPages)
-        binding.viewPager.adapter = onboardingAdapter
-        
-        // Setup page indicator
-        TabLayoutMediator(binding.tabLayout, binding.viewPager) { _, _ -> }.attach()
-        
-        // Page change listener for smooth transitions
+        binding.viewPager.adapter = PagesAdapter()
+        binding.viewPager.offscreenPageLimit = 1
+        // Depth transition: the page leaving slides away; the page arriving rises out of the
+        // background (slower, fading and scaling in), so neighbours never peek at rest.
+        binding.viewPager.setPageTransformer { page, position ->
+            when {
+                position <= -1f || position >= 1f -> page.alpha = 0f
+                position <= 0f -> {
+                    page.alpha = 1f
+                    page.translationX = 0f
+                    page.scaleX = 1f
+                    page.scaleY = 1f
+                }
+                else -> {
+                    page.alpha = 1f - position
+                    page.translationX = page.width * -position
+                    val s = 0.88f + 0.12f * (1f - position)
+                    page.scaleX = s
+                    page.scaleY = s
+                }
+            }
+        }
+        buildDots()
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                super.onPageSelected(position)
-                updateUIForPage(position)
-                animatePageTransition()
-            }
+            override fun onPageSelected(position: Int) = onPage(position)
         })
-    }
-    
-    private fun setupClickListeners() {
+
         binding.btnNext.setOnClickListener {
-            val currentItem = binding.viewPager.currentItem
-            if (currentItem < onboardingPages.size - 1) {
-                binding.viewPager.currentItem = currentItem + 1
-            } else {
-                completeOnboarding()
+            it.tick()
+            val p = binding.viewPager.currentItem
+            if (p < pages.lastIndex) binding.viewPager.currentItem = p + 1 else finishOnboarding()
+        }
+        binding.btnSkip.setOnClickListener { finishOnboarding() }
+        onPage(0)
+    }
+
+    private fun buildDots() {
+        repeat(pages.size) {
+            val dot = View(this).apply {
+                background = ContextCompat.getDrawable(this@OnboardingActivity, R.drawable.bg_mode_pill)
+                layoutParams = LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginStart = dp(4); marginEnd = dp(4) }
+            }
+            dots += dot
+            binding.indicator.addView(dot)
+        }
+    }
+
+    private fun onPage(position: Int) {
+        dots.forEachIndexed { i, dot ->
+            val active = i == position
+            val target = dp(if (active) 26 else 8)
+            val start = dot.layoutParams.width
+            ValueAnimator.ofInt(start, target).apply {
+                duration = 280
+                interpolator = Motion.standard
+                addUpdateListener { a ->
+                    dot.layoutParams = dot.layoutParams.apply { width = a.animatedValue as Int }
+                }
+                start()
+            }
+            dot.background = ContextCompat.getDrawable(this, if (active) R.drawable.bg_dot_active else R.drawable.bg_mode_pill)
+        }
+        val last = position == pages.lastIndex
+        binding.btnNext.setText(if (last) R.string.onboarding_set_up else R.string.onboarding_next)
+        binding.btnSkip.animate().alpha(if (last) 0f else 1f).setDuration(200).start()
+        binding.btnSkip.isEnabled = !last
+    }
+
+    private fun finishOnboarding() {
+        AppSettings(this).apply {
+            setOnboardingCompleted(true)
+            setFirstTimeUser(false)
+        }
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .putExtra(MainActivity.EXTRA_SETUP, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        )
+        @Suppress("DEPRECATION")
+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        finish()
+    }
+
+    // ------------------------------------------------------------------ pages
+
+    private inner class PagesAdapter : RecyclerView.Adapter<PageHolder>() {
+        override fun getItemCount() = pages.size
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+            PageHolder(ItemOnboardingPageBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+        override fun onBindViewHolder(holder: PageHolder, position: Int) = holder.bind(pages[position])
+        override fun onViewAttachedToWindow(holder: PageHolder) = holder.play()
+    }
+
+    private inner class PageHolder(val b: ItemOnboardingPageBinding) : RecyclerView.ViewHolder(b.root) {
+        private var page: Page? = null
+        private var logo: FocusLogoView? = null
+        private val chips = mutableListOf<TextView>()
+
+        fun bind(p: Page) {
+            page = p
+            b.tvEyebrow.setText(p.eyebrow)
+            b.tvTitle.setText(p.title)
+            b.tvBody.setText(p.body)
+            b.art.removeAllViews()
+            chips.clear()
+            when (p) {
+                Page.WELCOME, Page.SESSIONS -> {
+                    logo = FocusLogoView(this@OnboardingActivity).apply {
+                        hapticsOnImpact = false
+                        layoutParams = FrameLayout.LayoutParams(dp(200), dp(200), Gravity.CENTER)
+                    }
+                    b.art.addView(logo)
+                }
+                Page.FEEDS -> b.art.addView(feedChips())
             }
         }
-        
-        binding.btnSkip.setOnClickListener {
-            completeOnboarding()
-        }
-        
-        binding.btnGetStarted.setOnClickListener {
-            completeOnboarding()
-        }
-    }
-    
-    private fun setupInitialState() {
-        updateUIForPage(0)
-        
-        // Initial entrance animation
-        binding.root.alpha = 0f
-        binding.root.animate()
-            .alpha(1f)
-            .setDuration(800)
-            .setInterpolator(AccelerateDecelerateInterpolator())
-            .start()
-    }
-    
-    private fun updateUIForPage(position: Int) {
-        val isLastPage = position == onboardingPages.size - 1
-        
-        // Update button visibility and text
-        if (isLastPage) {
-            binding.btnNext.visibility = View.GONE
-            binding.btnSkip.visibility = View.GONE
-            binding.btnGetStarted.visibility = View.VISIBLE
-        } else {
-            binding.btnNext.visibility = View.VISIBLE
-            binding.btnSkip.visibility = View.VISIBLE
-            binding.btnGetStarted.visibility = View.GONE
-        }
 
-        // Color-bends background is already animated, no need for manual color changes
-        // The animated background provides a continuous flowing effect
-
-        // Update progress indicator with smooth animation
-        val newProgress = ((position + 1).toFloat() / onboardingPages.size.toFloat()) * 100
-        val currentProgress = binding.progressIndicator.progress
-        val progressAnimator = ObjectAnimator.ofInt(binding.progressIndicator, "progress", currentProgress, newProgress.toInt())
-        progressAnimator.duration = 300
-        progressAnimator.start()
-    }
-
-    private fun animateButtonVisibility(button: View, show: Boolean) {
-        if (show && button.visibility != View.VISIBLE) {
-            button.visibility = View.VISIBLE
-            button.alpha = 0f
-            button.animate()
-                .alpha(1f)
-                .setDuration(200)
-                .start()
-        } else if (!show && button.visibility == View.VISIBLE) {
-            button.animate()
-                .alpha(0f)
-                .setDuration(200)
-                .withEndAction { button.visibility = View.GONE }
-                .start()
-        }
-    }
-    
-    private fun animatePageTransition() {
-        // Animate buttons with subtle bounce effect
-        val scaleX = ObjectAnimator.ofFloat(binding.btnNext, "scaleX", 0.9f, 1f)
-        val scaleY = ObjectAnimator.ofFloat(binding.btnNext, "scaleY", 0.9f, 1f)
-        val alpha = ObjectAnimator.ofFloat(binding.btnNext, "alpha", 0.7f, 1f)
-        
-        val animatorSet = AnimatorSet()
-        animatorSet.playTogether(scaleX, scaleY, alpha)
-        animatorSet.duration = 300
-        animatorSet.interpolator = AccelerateDecelerateInterpolator()
-        animatorSet.start()
-    }
-    
-    private fun completeOnboarding() {
-        // Mark onboarding as completed
-        settings.setOnboardingCompleted(true)
-        settings.setFirstTimeUser(false)
-        
-        // Animate exit
-        binding.root.animate()
-            .alpha(0f)
-            .setDuration(400)
-            .withEndAction {
-                // Navigate to main activity
-                val intent = Intent(this, MainActivity::class.java)
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                startActivity(intent)
-                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-                finish()
+        private fun feedChips(): View {
+            val column = LinearLayout(this@OnboardingActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER)
             }
-            .start()
-    }
-    
-    override fun onBackPressed() {
-        val currentItem = binding.viewPager.currentItem
-        if (currentItem > 0) {
-            binding.viewPager.currentItem = currentItem - 1
-        } else {
-            super.onBackPressed()
+            resources.getStringArray(R.array.onb2_surfaces).forEach { label ->
+                val chip = LayoutInflater.from(this@OnboardingActivity).inflate(R.layout.item_onboarding_chip, column, false) as TextView
+                chip.text = label
+                chips += chip
+                column.addView(chip)
+            }
+            return column
         }
-    }
 
-    private fun showExitConfirmation() {
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle("Exit Setup?")
-            .setMessage("You can complete the setup anytime from the app settings.")
-            .setPositiveButton("Exit") { _, _ ->
-                // Mark as skipped and exit
-                settings.setOnboardingCompleted(true)
-                settings.setFirstTimeUser(false)
-                super.onBackPressed()
+        fun play() {
+            when (page) {
+                Page.WELCOME -> logo?.apply { setIdle(true); playIntro() }
+                Page.SESSIONS -> logo?.let { l ->
+                    l.setIdle(false)
+                    l.setActive(true, animate = false)
+                    ValueAnimator.ofFloat(0f, 1f).apply {
+                        duration = 2400
+                        interpolator = Motion.standard
+                        addUpdateListener { l.progress = it.animatedValue as Float }
+                        start()
+                    }
+                }
+                Page.FEEDS -> chips.forEachIndexed { i, chip ->
+                    chip.alpha = 0f
+                    chip.translationX = dp(40).toFloat()
+                    chip.isSelected = false
+                    chip.animate().alpha(1f).translationX(0f).setStartDelay(80L + i * 90).setDuration(420)
+                        .setInterpolator(Motion.enter)
+                        .withEndAction { chip.postDelayed({ chip.isSelected = true }, 260L + i * 70) }
+                        .start()
+                }
+                null -> Unit
             }
-            .setNegativeButton("Continue Setup") { dialog, _ ->
-                dialog.dismiss()
-            }
-            .show()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        // Resume color-bends background animation
-        colorBendsBackground.resumeAnimation()
-        // Resume any paused animations
-        // This would be implemented if using the enhanced adapter with Lottie
-    }
-
-    override fun onPause() {
-        super.onPause()
-        // Pause color-bends background animation to save battery
-        colorBendsBackground.pauseAnimation()
-        // Pause animations to save battery and resources
-        // This would be implemented if using the enhanced adapter with Lottie
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        // Stop color-bends background animation
-        colorBendsBackground.stopAnimation()
-        // Clean up resources
-        binding.viewPager.adapter = null
+        }
     }
 }
-
-data class OnboardingPage(
-    val title: String,
-    val subtitle: String,
-    val description: String,
-    val imageRes: Int,
-    val backgroundColor: Int
-)

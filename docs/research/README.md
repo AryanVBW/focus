@@ -43,8 +43,11 @@ FocusAccessibilityService ──events──▶ GuardController (worker thread)
 - **Websites.** Short-video URLs (YouTube Shorts, Instagram and Facebook Reels, TikTok) are
   blocked in 13 browsers by reading the address bar.
 - **Performance.** Events are coalesced per app. Right after a tap or scroll, checks run
-  every 150 ms. During passive playback they slow to every 700 ms. The legacy path no longer
-  fetches the window tree for apps it does not handle.
+  every 150 ms. During passive playback they slow to every 700 ms. Events from apps the guard
+  does not handle are dropped before the window tree is fetched.
+- **Whole apps.** The apps picked in Settings → Apps to close become synthetic rules (an
+  `always` matcher with a Home exit), by default only during Focus Mode. The older blocking
+  pipeline (overlays, gesture injection, `FocusDisruptActivity`) has been removed.
 
 Covered in this version:
 
@@ -74,8 +77,11 @@ Covered in this version:
    Short that keeps playing in YouTube's mini player after a pass is not caught.
 5. **More surfaces.** Instagram Explore and the feed's Shorts shelf (both need an overlay),
    Instagram Lite and Facebook Lite, ShareChat, Moj, JioHotstar Tadka and Netflix Clips.
-6. **Clean up the legacy detectors** (`ContentDetector`, `VideoContentDetector`,
-   `ScrollBlockingHandler`, gesture injection) once the guard has run on real devices.
-7. **Google Play readiness.** See section 7 of [03-android-platform.md](03-android-platform.md):
-   the declaration video, removing `QUERY_ALL_PACKAGES` and `KILL_BACKGROUND_PROCESSES`, and
-   the Android 17 Advanced Protection notice.
+6. **Google Play readiness.** See section 7 of [03-android-platform.md](03-android-platform.md):
+   the declaration video and the Android 17 Advanced Protection notice. `QUERY_ALL_PACKAGES`,
+   `KILL_BACKGROUND_PROCESSES` and `SYSTEM_ALERT_WINDOW` are already gone, and the in-app
+   disclosure screen comes before the system setting.
+
+Done since the first version: the legacy detectors (`ContentDetector`, `VideoContentDetector`,
+`ScrollBlockingHandler`, gesture injection) are deleted, and whole-app blocking runs through
+the guard. See [the audit](../audit/feature-audit.md) for the rest of the cleanup.

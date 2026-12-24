@@ -1,533 +1,176 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/dark_background"
-    android:fillViewport="true"
-    tools:context=".ui.progress.ProgressFragment">
+    android:fillViewport="true">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
+        android:id="@+id/content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="vertical"
         android:paddingHorizontal="20dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="20dp">
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp">
 
-        <!-- Header with Menu Icon -->
-        <ImageView
-            android:id="@+id/iv_menu"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/ic_menu"
-            app:tint="@color/white"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <!-- Progress Title -->
         <TextView
-            android:id="@+id/tv_progress_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Progress"
-            android:textColor="@color/white"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:fontFamily="@font/poppins"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:text="@string/progress_eyebrow"
+            android:textAppearance="@style/TextAppearance.Focus.Label" />
 
-        <!-- Weekly Focus Time Section -->
         <TextView
-            android:id="@+id/tv_weekly_focus_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:text="Weekly Focus Time"
-            android:textColor="@color/white"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:fontFamily="@font/poppins"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tv_progress_title" />
-
-        <!-- Weekly Focus Time Value -->
-        <TextView
-            android:id="@+id/tv_weekly_focus_time"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="25h 30m"
-            android:textColor="@color/white"
-            android:textSize="32sp"
-            android:textStyle="bold"
-            android:fontFamily="@font/poppins"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tv_weekly_focus_title" />
-
-        <!-- Last 7 Days Label -->
-        <TextView
-            android:id="@+id/tv_last_7_days"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Last 7 Days"
-            android:textColor="@color/white"
-            android:textSize="14sp"
-            android:alpha="0.7"
-            android:fontFamily="@font/poppins"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tv_weekly_focus_time" />
+            android:text="@string/progress_title"
+            android:textAppearance="@style/TextAppearance.Focus.Headline" />
 
-        <!-- Weekly Chart Container -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/card_weekly_chart"
-            android:layout_width="match_parent"
-            android:layout_height="200dp"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="@color/dark_surface"
-            app:layout_constraintTop_toBottomOf="@id/tv_last_7_days">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <!-- Chart Placeholder (Bar Chart) -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
-                    android:orientation="horizontal"
-                    android:gravity="bottom"
-                    android:baselineAligned="false">
-
-                    <!-- Monday Bar -->
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:gravity="bottom"
-                        android:layout_marginEnd="4dp">
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="60dp"
-                            android:background="@color/primary"
-                            android:layout_marginBottom="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:text="Mon"
-                            android:textColor="@color/white"
-                            android:textSize="12sp"
-                            android:alpha="0.7"
-                            android:fontFamily="@font/poppins" />
-
-                    </LinearLayout>
-
-                    <!-- Tuesday Bar -->
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:gravity="bottom"
-                        android:layout_marginHorizontal="4dp">
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="80dp"
-                            android:background="@color/primary"
-                            android:layout_marginBottom="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:text="Tue"
-                            android:textColor="@color/white"
-                            android:textSize="12sp"
-                            android:alpha="0.7"
-                            android:fontFamily="@font/poppins" />
-
-                    </LinearLayout>
-
-                    <!-- Wednesday Bar -->
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:gravity="bottom"
-                        android:layout_marginHorizontal="4dp">
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="90dp"
-                            android:background="@color/primary"
-                            android:layout_marginBottom="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:text="Wed"
-                            android:textColor="@color/white"
-                            android:textSize="12sp"
-                            android:alpha="0.7"
-                            android:fontFamily="@font/poppins" />
-
-                    </LinearLayout>
-
-                    <!-- Thursday Bar -->
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:gravity="bottom"
-                        android:layout_marginHorizontal="4dp">
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="70dp"
-                            android:background="@color/primary"
-                            android:layout_marginBottom="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:text="Thu"
-                            android:textColor="@color/white"
-                            android:textSize="12sp"
-                            android:alpha="0.7"
-                            android:fontFamily="@font/poppins" />
-
-                    </LinearLayout>
-
-                    <!-- Friday Bar -->
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:gravity="bottom"
-                        android:layout_marginHorizontal="4dp">
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="85dp"
-                            android:background="@color/primary"
-                            android:layout_marginBottom="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:text="Fri"
-                            android:textColor="@color/white"
-                            android:textSize="12sp"
-                            android:alpha="0.7"
-                            android:fontFamily="@font/poppins" />
-
-                    </LinearLayout>
-
-                    <!-- Saturday Bar -->
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:gravity="bottom"
-                        android:layout_marginHorizontal="4dp">
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="75dp"
-                            android:background="@color/primary"
-                            android:layout_marginBottom="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:text="Sat"
-                            android:textColor="@color/white"
-                            android:textSize="12sp"
-                            android:alpha="0.7"
-                            android:fontFamily="@font/poppins" />
-
-                    </LinearLayout>
-
-                    <!-- Sunday Bar -->
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:gravity="bottom"
-                        android:layout_marginStart="4dp">
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="65dp"
-                            android:background="@color/primary"
-                            android:layout_marginBottom="8dp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="center"
-                            android:text="Sun"
-                            android:textColor="@color/white"
-                            android:textSize="12sp"
-                            android:alpha="0.7"
-                            android:fontFamily="@font/poppins" />
-
-                    </LinearLayout>
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </androidx.cardview.widget.CardView>
-
-        <!-- Daily Streak Card -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/card_daily_streak"
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/toggle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="@color/dark_surface"
-            app:layout_constraintTop_toBottomOf="@id/card_weekly_chart">
+            android:layout_marginTop="18dp"
+            app:checkedButton="@id/btn_blocks"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_blocks"
+                style="@style/Widget.Focus.Segment"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/progress_tab_blocks" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_focus"
+                style="@style/Widget.Focus.Segment"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/progress_tab_focus" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Focus.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="18dp">
 
                 <TextView
+                    android:id="@+id/tv_total"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Daily Streak"
-                    android:textColor="@color/white"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/poppins"
-                    android:layout_marginBottom="8dp" />
+                    android:fontFeatureSettings="tnum"
+                    android:textAppearance="@style/TextAppearance.Focus.Display" />
 
                 <TextView
-                    android:id="@+id/tv_daily_streak_value"
+                    android:id="@+id/tv_total_caption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="5 Days"
-                    android:textColor="@color/white"
-                    android:textSize="24sp"
-                    android:textStyle="bold"
-                    android:fontFamily="@font/poppins" />
+                    android:textAppearance="@style/TextAppearance.Focus.BodySmall" />
 
+                <com.aryanvbw.focus.ui.components.BarChartView
+                    android:id="@+id/chart"
+                    android:layout_width="match_parent"
+                    android:layout_height="190dp"
+                    android:layout_marginTop="16dp" />
             </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        </androidx.cardview.widget.CardView>
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Focus.Card.Brand"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
 
-        <!-- Insights Section -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <com.aryanvbw.focus.ui.components.FocusLogoView
+                    android:id="@+id/logo_streak"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_streak"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Focus.Title" />
+
+                    <TextView
+                        android:id="@+id/tv_streak_hint"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="@style/TextAppearance.Focus.BodySmall"
+                        android:textColor="@color/iris_200" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
-            android:id="@+id/tv_insights_title"
+            android:id="@+id/tv_breakdown_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:text="Insights"
-            android:textColor="@color/white"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:fontFamily="@font/poppins"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/card_daily_streak" />
+            android:layout_marginTop="26dp"
+            android:layout_marginBottom="10dp"
+            android:text="@string/progress_what"
+            android:textAppearance="@style/TextAppearance.Focus.Label" />
 
-        <!-- Best Focus Day Card -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/card_best_focus_day"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Focus.Card"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="@color/dark_surface"
-            app:layout_constraintTop_toBottomOf="@id/tv_insights_title">
+            android:layout_height="wrap_content">
 
             <LinearLayout
+                android:id="@+id/list_kinds"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:padding="16dp">
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="10dp" />
+        </com.google.android.material.card.MaterialCardView>
 
-                <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_calendar"
-                    android:background="@drawable/circle_background_primary"
-                    android:padding="8dp"
-                    app:tint="@color/white"
-                    android:layout_marginEnd="16dp" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Best Focus Day"
-                        android:textColor="@color/white"
-                        android:textSize="14sp"
-                        android:fontFamily="@font/poppins" />
-
-                    <TextView
-                        android:id="@+id/tv_best_focus_day_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Wednesday"
-                        android:textColor="@color/white"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:fontFamily="@font/poppins" />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </androidx.cardview.widget.CardView>
-
-        <!-- Longest Session Card -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/card_longest_session"
-            android:layout_width="match_parent"
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="@color/dark_surface"
-            app:layout_constraintTop_toBottomOf="@id/card_best_focus_day">
+            android:layout_marginTop="22dp"
+            android:layout_marginBottom="10dp"
+            android:text="@string/progress_apps"
+            android:textAppearance="@style/TextAppearance.Focus.Label" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.Focus.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
             <LinearLayout
+                android:id="@+id/list_apps"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:padding="16dp">
-
-                <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_timer"
-                    android:background="@drawable/circle_background_secondary"
-                    android:padding="8dp"
-                    app:tint="@color/white"
-                    android:layout_marginEnd="16dp" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Longest Session"
-                        android:textColor="@color/white"
-                        android:textSize="14sp"
-                        android:fontFamily="@font/poppins" />
-
-                    <TextView
-                        android:id="@+id/tv_longest_session_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="2h 15m"
-                        android:textColor="@color/white"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:fontFamily="@font/poppins" />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </androidx.cardview.widget.CardView>
-
-        <!-- Distractions Blocked Card -->
-        <androidx.cardview.widget.CardView
-            android:id="@+id/card_distractions_blocked"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp"
-            app:cardBackgroundColor="@color/dark_surface"
-            app:layout_constraintTop_toBottomOf="@id/card_longest_session">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:padding="16dp">
-
-                <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/ic_shield"
-                    android:background="@drawable/circle_background_success"
-                    android:padding="8dp"
-                    app:tint="@color/white"
-                    android:layout_marginEnd="16dp" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Distractions Blocked"
-                        android:textColor="@color/white"
-                        android:textSize="14sp"
-                        android:fontFamily="@font/poppins" />
-
-                    <TextView
-                        android:id="@+id/tv_distractions_blocked_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="12"
-                        android:textColor="@color/white"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:fontFamily="@font/poppins" />
-
-                </LinearLayout>
-
-            </LinearLayout>
-
-        </androidx.cardview.widget.CardView>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="10dp" />
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
 </androidx.core.widget.NestedScrollView>

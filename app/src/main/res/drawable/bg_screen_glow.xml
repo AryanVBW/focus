@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Full-screen background: Ink with one soft Iris glow near the top. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="@color/bg" /></item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="0.18"
+                android:endColor="#000A0A10"
+                android:gradientRadius="70%p"
+                android:startColor="#3A2F7A"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

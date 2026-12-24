@@ -37,72 +37,57 @@ Modern social media apps are engineered to be addictive. Short-form video conten
 
 ## 💡 Our Solution
 
-Focus uses advanced detection algorithms and Android's Accessibility Service to identify and block distracting content, helping you maintain your attention on what truly matters. The app operates in two primary modes:
+Focus uses Android's Accessibility Service to notice the moment a distracting surface opens and back you out of it, while the rest of the app keeps working. Everything runs on your phone.
 
-### ⚙️ Normal Mode
+### ⚙️ Everyday blocking
 
-Selectively blocks the most addictive features while allowing you to use the core functionality of your apps:
+Keep the useful parts of your apps and lose the feeds:
 
 - Use Instagram, but get backed out of Reels and Stories (optionally: still watch the reel a friend sends you)
-- Use YouTube, but blocks Shorts, in the app and on youtube.com in your browser
-- Use WhatsApp, but blocks Status and Channels
-- Use Snapchat, but blocks Spotlight and Stories/Discover
-- Use Facebook, but blocks Reels and Stories (beta)
-- Daily time limits per surface, a few short passes a day, and a pause screen after long scrolling sessions
-- Use browsers, but blocks adult content
-- And more! Every surface is configurable on the **Block** tab. How it works: [docs/research](docs/research/README.md).
+- Use YouTube, but Shorts are blocked, in the app and on youtube.com in your browser
+- Use WhatsApp, but Status and Channels are blocked
+- Use Snapchat, but Spotlight and Stories/Discover are blocked
+- Use Facebook, but Reels and Stories are blocked (beta)
+- Short-video websites in 13 browsers, and an optional adult-content filter
+- On the **Block** tab each surface can be blocked, given a daily time limit, or allowed; Instagram Reels and Stories can also be allowed only when a friend sends them
+- A few short passes a day, and a breathing pause after a long scrolling session
+
+How it works: [docs/research](docs/research/README.md).
 
 ### 🚫 Focus Mode
 
-When you need to deeply concentrate, activate Focus Mode to completely block distracting apps:
+When you need to concentrate, switch on Focus Mode from Home or start a timed session on the **Focus** tab:
 
-- Completely blocks access to Instagram, TikTok, YouTube, etc.
-- Shows a branded blocking page explaining why the app is blocked
-- Set a timer or schedule for automatic activation during productive hours
+- Every Reel, Short, Story and Status is blocked, whatever the Block tab says, and passes are off
+- The apps you picked in Settings → Apps to close are closed as soon as they open
+- A countdown runs in the notification shade, and completed sessions build your streak
 
 ## ✨ Key Features
 
-### 🛑 Smart Content Blocking
-- **Selective Feature Blocking**: Block only the most distracting features while preserving app utility
-- **Intelligent Detection**: App uses advanced accessibility service to identify distracting content
-- **Custom Blocking Pages**: Explains what's being blocked and why for better user experience
-
-### 🔞 Adult Content Filter
-- **Browser Protection**: Automatically detects and blocks adult websites across major browsers
-- **Domain & Keyword Filtering**: Uses both domain and keyword matching for effective blocking
-- **Safe Browsing Redirection**: Offers option to redirect to safe sites when adult content is detected
-
-### 📱 App Management
-- **Custom App Blocking**: Choose which applications to block or monitor
-- **Usage Statistics**: Track your digital wellbeing and progress
-- **Time Limits**: Set daily time limits for specific apps
-
-### 🔔 Notification Control
-- **Distraction-Free**: Option to block notifications from distracting apps
-- **Customizable Alerts**: Get reminders when you're spending too much time on certain apps
+- **Backs out, doesn't lock you out**: Focus taps a safe tab, presses Back or goes Home, and checks again after each step
+- **Rules as data**: every supported surface is described in [`guard_rules.json`](app/src/main/assets/guard_rules.json), so a broken selector after an app update is a small JSON fix
+- **Progress**: what was blocked and your focus time over the last 7 days, by kind and by app, plus your streak
+- **Block card**: a short card says what was blocked, with a pass button when passes are allowed
+- **Premium, calm design**: one colour (Iris) across the whole app, the Inter typeface, and an animated logo that locks on when Focus Mode starts and breathes with you during a scroll pause
 
 ## 📱 How It Works
 
-Focus utilizes Android's Accessibility Services to monitor screen content in real-time without requiring root access. This allows the app to:
+Focus reads the screen of the apps it supports, and the address bar of browsers, through the Accessibility Service, without root:
 
-1. **Detect Content Types**: Identify when you're viewing distracting content like reels or stories
-2. **Recognize Apps**: Know when you're using applications that might distract you
-3. **Take Action**: Block the distraction and redirect you to productive alternatives
+1. **Recognise**: match the screen against the rules for that app (view ids, labels, window classes or URLs)
+2. **Decide**: block, allow, or count toward a limit, depending on your choices, Focus Mode and passes
+3. **Leave**: tap a safe tab, press Back or Home, and re-check; if the surface keeps coming back, leave the app instead of fighting it
 
 ## 🔐 Privacy & Permissions
 
-At Focus, we take your privacy seriously. The app:
+- **On-device only**: Focus has no account, no ads, no analytics and no internet permission
+- **No personal data**: it does not read messages or passwords; it stores only what was blocked (app, kind and time) and your focus minutes
 
-- **Operates Entirely On-Device**: No data is sent to external servers
-- **No Personal Data Collection**: We don't track or store your personal information
-- **Transparent Permissions**: We clearly explain why each permission is needed
+### Permissions
 
-### Required Permissions
-
-- **Accessibility Service**: Needed to detect and block distracting content
-- **Usage Stats Permission**: For tracking app usage time (optional)
-- **Display Over Other Apps**: To show blocking pages when distractions are detected
-- **Query All Packages**: To show list of installed apps for selection
+- **Accessibility Service** (required): to recognise distractions and press Back, Home or a tab for you
+- **Notifications** (optional, Android 13+): for the focus-session countdown
+- **Vibrate**: for the light tick when something is blocked
 
 ## 💾 Installation & Setup
 
@@ -111,10 +96,10 @@ At Focus, we take your privacy seriously. The app:
 1. **Download**: Get the APK from the [Releases](https://github.com/AryanVBW/focus/releases) page
 2. **Install**: Open the APK and follow installation prompts
 3. **Initial Setup**:
-   - Grant Accessibility Service permission
-   - Choose which apps to monitor
-   - Configure blocking preferences
-4. **Customize**: Set up Focus Mode timers, notification preferences, and blocking levels
+   - Turn on the Focus accessibility service (the app walks you through it)
+   - Choose what to block on the **Block** tab
+   - Optionally pick apps to close during Focus Mode in **Settings**
+4. **Focus**: start a session on the **Focus** tab whenever you need deep work
 
 ### For Developers
 
@@ -127,36 +112,25 @@ See [Deployment Documentation](.github/DEPLOYMENT_QUICK_REFERENCE.md) for detail
 
 ## 💻 Technical Details
 
-### Architecture
-
-Focus is built using modern Android development practices:
-
-- **Kotlin**: 100% Kotlin for type safety and modern syntax
-- **MVVM Architecture**: For clean separation of UI and business logic
-- **Room Database**: For local data persistence
-- **Coroutines**: For asynchronous operations
-- **Jetpack Libraries**: Utilizing the best of Android's official components
-
-### Accessibility Service
-
-The core of Focus relies on Android's Accessibility API to detect and respond to screen content:
-
-- **Content Detection**: Pattern matching and element identification to detect distracting content
-- **Non-Invasive**: Does not modify other apps or require root access
-- **Battery Efficient**: Optimized to minimize battery impact
+- **Kotlin**, Views with ViewBinding, Material 3 (dark theme), Navigation component
+- **Accessibility guard** (`guard/`): a rule engine over the accessibility tree, unit-tested with real UI dumps
+- **State**: small SharedPreferences stores for blocking choices and Focus Mode, Room for the block history
+- **Coroutines** for background work; no background services
+- Architecture notes for contributors: [CLAUDE.md](CLAUDE.md)
 
 ## 👏 Acknowledgments
 
-- Focus logo designed with simplicity and purpose in mind - a bullseye target symbolizing focused attention with a red background (#E94057) and white elements
+- The Focus mark is a target with an arrow in its bullseye, drawn in a single Iris violet on deep ink. In the app it is animated: the arrow strikes when Focus Mode locks on.
+- The [Inter](https://github.com/rsms/inter) typeface by The Inter Project Authors, used under the SIL Open Font License 1.1 ([licence](app/src/main/assets/licenses/Inter-OFL.txt))
 - Thanks to all the users who provided feedback and helped improve the app
 
 ## 📝 Future Roadmap
 
-- **App Time Limits**: Set specific time limits for individual apps
-- **Block Schedules**: Configure automatic blocking during specific times of day
-- **Website/Domain Blocking**: Add custom website blocking in browsers
-- **Statistics Dashboard**: Enhanced analytics about your digital habits
-- **Focus Challenges**: Complete challenges to build better digital habits
+- **Health checks**: a notification when the accessibility service stops, and a "Test now" button per app
+- **Remote rule updates**: signed rule files, so selectors can be fixed without an app update
+- **Block schedules**: Focus Mode on a timetable
+- **Custom websites**: your own list of domains to block in browsers
+- **More surfaces**: Instagram Explore, ShareChat, Moj and more
 
 ## 🎁 Contributing
 

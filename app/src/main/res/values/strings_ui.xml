@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">Your time is yours</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_focus">Focus</string>
+    <string name="nav_block">Block</string>
+    <string name="nav_progress">Progress</string>
+    <string name="nav_settings">Settings</string>
+    <string name="action_back">Back</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="minutes_short">%1$dm</string>
+
+    <plurals name="days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_set_up">Set up protection</string>
+    <string name="onb1_eyebrow">Welcome to Focus</string>
+    <string name="onb1_title">Your attention is yours</string>
+    <string name="onb1_body">Short-video feeds are built to keep you swiping. Focus steps in the moment one opens and takes you back.</string>
+    <string name="onb2_eyebrow">Blocks the feed, not the app</string>
+    <string name="onb2_title">Keep the good parts</string>
+    <string name="onb2_body">Messages, search and the people you follow stay. Reels, Shorts, Stories and Status close the moment they open.</string>
+    <string-array name="onb2_surfaces">
+        <item>Instagram Reels</item>
+        <item>YouTube Shorts</item>
+        <item>WhatsApp Status</item>
+        <item>Snapchat Spotlight</item>
+        <item>Facebook Reels</item>
+    </string-array>
+    <string name="onb3_eyebrow">Deep work</string>
+    <string name="onb3_title">Focus Mode when it matters</string>
+    <string name="onb3_body">Start a session and every distraction closes until the timer ends. No account, nothing leaves your phone.</string>
+
+    <!-- Home -->
+    <string name="home_greeting_night">Late night</string>
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_chip_on">Protected</string>
+    <string name="home_chip_paused">Paused</string>
+    <string name="home_chip_off">Off</string>
+    <string name="home_protection_off_title">Protection is off</string>
+    <string name="home_protection_off_body">Turn on the Focus service so it can block distractions.</string>
+    <string name="home_logo_desc">Focus Mode. Double-tap to switch it on or off.</string>
+    <string name="home_focus_on_title">Focus Mode is on</string>
+    <string name="home_focus_off_title">Focus Mode is off</string>
+    <string name="home_focus_off_body">Tap the mark to block every distraction.\nReels, Shorts and Stories stay blocked either way.</string>
+    <string name="home_focus_manual">Until you turn it off</string>
+    <string name="home_focus_session_left">%1$s left · ends at %2$s</string>
+    <string name="home_start_session">Start session</string>
+    <string name="home_focus_on">Focus Mode</string>
+    <string name="home_focus_off">Turn off</string>
+    <string name="home_end_session">End session</string>
+    <string name="home_today">Today</string>
+    <string name="home_stat_blocked">blocked</string>
+    <string name="home_stat_focus">focused</string>
+    <string name="home_stat_streak">streak</string>
+    <string name="home_last_title">%1$s in %2$s</string>
+    <string name="home_last_none_title">Nothing blocked yet</string>
+    <string name="home_last_none_body">When Focus steps in, it shows up here.</string>
+    <string name="home_blocking_title">Being blocked</string>
+    <string name="home_manage">Manage</string>
+    <string name="home_chip_surface">%1$s %2$s</string>
+    <string name="home_more">+%1$d more</string>
+    <string name="home_blocking_none">Nothing is set to block</string>
+
+    <!-- Focus session -->
+    <string name="timer_eyebrow">Focus session</string>
+    <string name="timer_title_idle">Pick a length</string>
+    <string name="timer_title_running">Deep focus</string>
+    <string name="timer_caption_idle">Focus Mode stays on until the timer ends</string>
+    <string name="timer_caption_running">Focus Mode ends at %1$s</string>
+    <string name="timer_start">Start focus</string>
+    <string name="timer_end_early">End early</string>
+    <string name="timer_end_title">End this session?</string>
+    <string name="timer_end_body">Sessions only count toward your streak when they run to the end.</string>
+    <string name="timer_end_confirm">End session</string>
+    <string name="timer_keep_going">Keep going</string>
+    <string name="timer_rules_title">During a session</string>
+    <string name="timer_rule_surfaces">Every Reel, Short, Story and Status is blocked</string>
+    <plurals name="timer_rule_apps">
+        <item quantity="one">%1$d app from Apps to close is closed</item>
+        <item quantity="other">%1$d apps from Apps to close are closed</item>
+    </plurals>
+    <string name="timer_rule_apps_none">Pick apps in Settings › Apps to close to shut them too</string>
+    <string name="timer_rule_passes">Passes are off until it ends</string>
+    <string name="timer_today_none">No sessions yet today</string>
+    <plurals name="timer_today">
+        <item quantity="one">%1$d session today · %2$s</item>
+        <item quantity="other">%1$d sessions today · %2$s</item>
+    </plurals>
+    <string name="timer_done">Session complete · %1$d minutes of focus</string>
+    <string name="session_notification_title">Focus session · %1$d min</string>
+    <string name="session_notification_text">Distractions are blocked until the timer ends</string>
+    <string name="session_channel_name">Focus sessions</string>
+    <string name="session_channel_description">A quiet countdown while a focus session runs</string>
+
+    <!-- Progress -->
+    <string name="progress_eyebrow">Last 7 days</string>
+    <string name="progress_title">Progress</string>
+    <string name="progress_tab_blocks">Blocked</string>
+    <string name="progress_tab_focus">Focus time</string>
+    <string name="progress_blocks_caption">distractions blocked this week</string>
+    <string name="progress_focus_caption">of completed focus sessions this week</string>
+    <string name="progress_streak_none">No streak yet</string>
+    <plurals name="progress_streak">
+        <item quantity="one">%1$d-day streak</item>
+        <item quantity="other">%1$d-day streak</item>
+    </plurals>
+    <string name="progress_streak_hint_start">Finish one focus session today to start one.</string>
+    <string name="progress_streak_hint">Finish a focus session each day to keep it going.</string>
+    <string name="progress_what">What was blocked</string>
+    <string name="progress_apps">Where</string>
+    <string name="progress_empty_kinds">Nothing blocked this week yet</string>
+    <string name="progress_empty_apps">No apps yet</string>
+
+    <!-- Settings -->
+    <string name="settings_eyebrow">Focus</string>
+    <string name="settings_section_protection">Protection</string>
+    <string name="settings_section_focus">Focus Mode</string>
+    <string name="settings_section_habits">Habits</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_service">Accessibility service</string>
+    <string name="settings_service_off">Off · tap to turn on</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_on">Session countdown in the shade</string>
+    <string name="settings_notifications_off">Off · tap to allow</string>
+    <string name="settings_session_length">Session length</string>
+    <string name="settings_minutes">%1$d min</string>
+    <string name="settings_apps">Apps to close</string>
+    <plurals name="settings_apps_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="settings_apps_when">Close those apps</string>
+    <string name="settings_apps_when_focus">In Focus Mode</string>
+    <string name="settings_apps_when_always">Always</string>
+    <string name="settings_passes">Passes</string>
+    <string name="settings_passes_none">No passes</string>
+    <plurals name="settings_passes_option">
+        <item quantity="one">%1$d a day · %2$d min</item>
+        <item quantity="other">%1$d a day · %2$d min</item>
+    </plurals>
+    <string name="settings_nudge">Scroll pause</string>
+    <string name="settings_nudge_option">After %1$d min</string>
+    <string name="settings_card">Block card</string>
+    <string name="settings_card_summary">A short card after Focus steps in</string>
+    <string name="settings_haptics">Haptics</string>
+    <string name="settings_haptics_summary">A light tick when something is blocked</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_summary">Everything stays on your phone</string>
+    <string name="settings_privacy_body">Focus has no account, no ads and no analytics, and it does not have internet access.\n\nIts accessibility service reads the screen of the apps it supports, and the address bar of browsers, only to recognise distractions. It presses Back, Home or a tab for you to leave them. Counts of what was blocked are stored on this phone and nowhere else.</string>
+    <string name="settings_source">Open source</string>
+    <string name="settings_source_summary">github.com/AryanVBW/focus</string>
+    <string name="settings_footer">Focus %1$s · detection rules v%2$d · %3$d surfaces</string>
+
+    <!-- Apps list -->
+    <string name="apps_title">Apps to close</string>
+    <string name="apps_subtitle_focus">Focus closes these apps while Focus Mode is on. Change this in Settings.</string>
+    <string name="apps_subtitle_always">Focus closes these apps whenever they open. Change this in Settings.</string>
+    <string name="apps_search">Search apps</string>
+    <string name="apps_empty">No matching apps</string>
+
+    <!-- Permission -->
+    <string name="perm_title">Turn on protection</string>
+    <string name="perm_body">Focus uses Android\'s Accessibility Service to notice distractions and step in. Here is exactly what that means:</string>
+    <string name="perm_reads">It reads what is on screen in supported apps (Instagram, YouTube, WhatsApp, Snapchat, Facebook, TikTok, X, LinkedIn) and the address bar of browsers.</string>
+    <string name="perm_acts">It presses Back, Home or a tab for you to leave a Reel, Short, Story or Status, and counts how long you scroll.</string>
+    <string name="perm_private">It never reads your messages or passwords, and nothing you see leaves your phone.</string>
+    <string name="perm_steps">In Settings, open Focus and switch it on.</string>
+    <string name="perm_not_now">Not now</string>
+    <string name="perm_restricted_title">Can\'t switch it on?</string>
+    <string name="perm_open_app_info">Open App info</string>
+    <string name="perm_open_failed">Open Settings → Accessibility and switch on Focus.</string>
+    <string name="perm_done_title">Protection is on</string>
+    <string name="perm_done_body">Focus is watching for Reels, Shorts, Stories and Status. Choose what to block on the Block tab.</string>
+    <string name="perm_continue">Continue</string>
+
+    <!-- Scroll pause -->
+    <string name="nudge_this_app">this app</string>
+    <string name="nudge_title">You have been scrolling %1$s for %2$d min</string>
+    <string name="nudge_body">Follow the circle for one slow breath. Did you open %1$s for something specific? If you found it, this is a good place to stop.</string>
+    <string name="nudge_close">Close %1$s</string>
+    <string name="nudge_continue">Keep scrolling for 5 min</string>
+    <string name="nudge_breathe_in">Breathe in</string>
+    <string name="nudge_breathe_out">Breathe out</string>
+</resources>

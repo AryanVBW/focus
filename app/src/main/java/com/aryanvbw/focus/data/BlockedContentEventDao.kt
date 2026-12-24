@@ -52,10 +52,10 @@ interface BlockedContentEventDao {
     @Query("SELECT contentType, COUNT(*) as count FROM blocked_content_events WHERE timestamp >= :startTime AND timestamp <= :endTime GROUP BY contentType ORDER BY count DESC")
     suspend fun getContentTypeStatsForPeriod(startTime: Date, endTime: Date): List<ContentTypeStatCount>
     
-    // LiveData methods for real-time updates
-    @Query("SELECT COUNT(*) FROM blocked_content_events WHERE DATE(timestamp/1000, 'unixepoch') = DATE('now')")
-    fun getTodayBlockedCount(): LiveData<Int>
-    
-    @Query("SELECT COUNT(*) * 2 FROM blocked_content_events WHERE DATE(timestamp/1000, 'unixepoch') = DATE('now')")
-    fun getEstimatedTimeSavedMinutes(): LiveData<Int>
+    @Query("SELECT * FROM blocked_content_events ORDER BY timestamp DESC LIMIT 1")
+    suspend fun latest(): BlockedContentEvent?
+
+    /** Live count since [startTime] (pass local midnight for "today"). */
+    @Query("SELECT COUNT(*) FROM blocked_content_events WHERE timestamp >= :startTime")
+    fun countSinceLive(startTime: Date): LiveData<Int>
 }

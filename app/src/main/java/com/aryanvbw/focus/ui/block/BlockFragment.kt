@@ -1,12 +1,10 @@
 package com.aryanvbw.focus.ui.block
 
-import android.content.Context
-import android.content.pm.PackageManager
 import android.os.Bundle
-import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.aryanvbw.focus.R
@@ -15,22 +13,34 @@ import com.aryanvbw.focus.databinding.ItemGuardAppHeaderBinding
 import com.aryanvbw.focus.databinding.ItemGuardSurfaceBinding
 import com.aryanvbw.focus.guard.GuardRules
 import com.aryanvbw.focus.guard.GuardSettings
+import com.aryanvbw.focus.guard.Protection
 import com.aryanvbw.focus.guard.rules.GuardMode
 import com.aryanvbw.focus.guard.rules.GuardRuleSet
 import com.aryanvbw.focus.guard.rules.SurfaceRule
-import com.aryanvbw.focus.service.FocusAccessibilityService
+import com.aryanvbw.focus.session.FocusState
+import com.aryanvbw.focus.ui.common.dp
+import com.aryanvbw.focus.ui.common.greyscale
+import com.aryanvbw.focus.ui.common.staggerIn
+import com.aryanvbw.focus.ui.common.tick
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.transition.MaterialFadeThrough
 
-/**
- * The "Block" tab: which distracting parts of which apps Focus backs you out of, and how.
- */
+/** The Block tab: which distracting parts of which apps Focus backs you out of, and how. */
 class BlockFragment : Fragment() {
 
     private var _binding: FragmentBlockBinding? = null
     private val binding get() = _binding!!
 
     private lateinit var settings: GuardSettings
+    private lateinit var focus: FocusState
     private lateinit var rules: GuardRuleSet
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialFadeThrough()
+        exitTransition = MaterialFadeThrough()
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentBlockBinding.inflate(inflater, container, false)
@@ -40,102 +50,129 @@ class BlockFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         settings = GuardSettings(requireContext())
+        focus = FocusState(requireContext())
         rules = GuardRules.get(requireContext())
 
+        binding.logoStatus.showOrbit = false
+        binding.logoStatus.hapticsOnImpact = false
         binding.btnEnableService.setOnClickListener {
-            runCatching { findNavController().navigate(R.id.navigation_permission_accessibility) }
+            findNavController().navigate(R.id.navigation_permission_accessibility)
         }
         binding.switchGuard.setOnCheckedChangeListener { button, checked ->
-            if (button.isPressed) {
+            if (checked != settings.guardEnabled) {
+                button.tick()
                 settings.guardEnabled = checked
-                renderStatus()
+                renderStatus(animate = true)
             }
         }
-        binding.cardPasses.setOnClickListener { choosePassesPerDay() }
-        binding.rowNudge.root.setOnClickListener { chooseNudgeMinutes() }
-        binding.rowFeedback.root.setOnClickListener {
-            settings.showFeedback = !settings.showFeedback
-            renderHabits()
-        }
+        binding.statPasses.root.setOnClickListener { choosePassesPerDay() }
+        binding.statBlocked.tvLabel.setText(R.string.guard_stat_blocked)
+        binding.statPasses.tvLabel.setText(R.string.guard_stat_passes)
+        if (savedInstanceState == null) staggerIn(binding.content)
     }
 
     override fun onResume() {
         super.onResume()
-        render()
-    }
-
-    private fun render() {
-        renderStatus()
+        renderStatus(animate = false)
         renderStats()
         renderRules()
-        renderHabits()
-        binding.tvRulesFooter.text =
-            "Detection rules v${rules.version} · ${rules.allRules.size} surfaces in ${rules.apps.count { it.surfaces.isNotEmpty() }} apps and ${rules.browsers.size} browsers"
+        binding.tvRulesFooter.text = getString(
+            R.string.guard_footer, rules.version, rules.allRules.size, rules.apps.count { it.surfaces.isNotEmpty() }, rules.browsers.size,
+        )
     }
 
-    private fun renderStatus() {
-        val serviceOn = isServiceEnabled(requireContext())
+    private fun renderStatus(animate: Boolean) {
+        val serviceOn = Protection.isServiceEnabled(requireContext())
+        val focusOn = focus.isActive()
         binding.btnEnableService.visibility = if (serviceOn) View.GONE else View.VISIBLE
         binding.switchGuard.visibility = if (serviceOn) View.VISIBLE else View.GONE
         binding.switchGuard.isChecked = settings.guardEnabled
+        binding.tvFocusBanner.visibility = if (serviceOn && focusOn) View.VISIBLE else View.GONE
         val (title, detail) = when {
             !serviceOn -> R.string.guard_status_off to R.string.guard_status_off_detail
+            focusOn -> R.string.guard_status_focus to R.string.guard_status_focus_detail
             settings.guardEnabled -> R.string.guard_status_on to R.string.guard_status_on_detail
             else -> R.string.guard_status_paused to R.string.guard_status_paused_detail
         }
         binding.tvStatusTitle.setText(title)
         binding.tvStatusDetail.setText(detail)
+        binding.logoStatus.setActive(serviceOn && (settings.guardEnabled || focusOn), animate = animate)
     }
 
     private fun renderStats() {
         val now = System.currentTimeMillis()
-        binding.tvBlockedToday.text = settings.blockedToday(now).toString()
-        binding.tvBlockedTotal.text = "blocked today · ${settings.blockedTotal()} all time"
-        binding.tvPassesLeft.text = settings.passesLeftToday(now).toString()
-        binding.tvPassesDetail.text = "passes left today · ${settings.passMinutes} min each"
+        binding.statBlocked.tvValue.text = settings.blockedToday(now).toString()
+        binding.statPasses.tvValue.text = getString(R.string.guard_passes_value, settings.passesLeftToday(now), settings.passesPerDay)
     }
 
     private fun renderRules() {
-        val inflater = layoutInflater
+        val ctx = requireContext()
+        val pm = ctx.packageManager
         val apps = binding.containerApps
         apps.removeAllViews()
-        val pm = requireContext().packageManager
         rules.apps
             .filter { it.surfaces.isNotEmpty() }
-            .map { it to isInstalled(pm, it.packageName) }
+            .map { it to Protection.isInstalled(pm, it.packageName) }
             .sortedByDescending { it.second }
             .forEach { (app, installed) ->
-                val header = ItemGuardAppHeaderBinding.inflate(inflater, apps, true)
+                val header = ItemGuardAppHeaderBinding.inflate(layoutInflater, apps, true)
                 header.tvAppName.text = app.name
                 header.tvAppState.setText(if (installed) R.string.guard_installed else R.string.guard_not_installed)
-                app.surfaces.forEach { addRuleRow(apps, it) }
+                val icon = if (installed) runCatching { pm.getApplicationIcon(app.packageName).greyscale() }.getOrNull() else null
+                if (icon != null) header.ivAppIcon.setImageDrawable(icon) else header.ivAppIcon.visibility = View.GONE
+                val card = cardIn(apps)
+                app.surfaces.forEachIndexed { i, rule -> addRuleRow(card, rule, divider = i > 0) }
             }
 
         val web = binding.containerWeb
         web.removeAllViews()
-        rules.webRules.forEach { addRuleRow(web, it) }
+        rules.webRules.forEachIndexed { i, rule -> addRuleRow(web, rule, divider = i > 0) }
     }
 
-    private fun addRuleRow(parent: ViewGroup, rule: SurfaceRule) {
+    private fun cardIn(parent: ViewGroup): LinearLayout {
+        val ctx = requireContext()
+        val card = MaterialCardView(ctx, null, com.google.android.material.R.attr.materialCardViewStyle)
+        val list = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        card.addView(list)
+        parent.addView(card)
+        return list
+    }
+
+    private fun addRuleRow(parent: ViewGroup, rule: SurfaceRule, divider: Boolean) {
+        val ctx = requireContext()
+        if (divider) {
+            parent.addView(View(ctx).apply {
+                setBackgroundColor(ctx.getColor(R.color.stroke))
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = ctx.dp(16) }
+            })
+        }
         val row = ItemGuardSurfaceBinding.inflate(layoutInflater, parent, true)
-        row.tvSurfaceTitle.text = if (rule.beta) "${rule.title} · beta" else rule.title
+        row.tvSurfaceTitle.text = if (rule.beta) getString(R.string.guard_beta, rule.title) else rule.title
         row.tvSurfaceDescription.text = rule.description
-        row.tvSurfaceMode.text = modeLabel(rule)
-        row.root.setOnClickListener { chooseMode(rule) }
+        bindMode(row, rule)
+        row.root.setOnClickListener { it.tick(); chooseMode(rule) { bindMode(row, rule) } }
     }
 
-    private fun modeLabel(rule: SurfaceRule): String = when (settings.mode(rule)) {
+    private fun bindMode(row: ItemGuardSurfaceBinding, rule: SurfaceRule) {
+        val mode = settings.mode(rule)
+        row.tvSurfaceMode.text = modeLabel(rule, mode)
+        val blocking = mode != GuardMode.OFF
+        row.tvSurfaceMode.setBackgroundResource(if (blocking) R.drawable.bg_mode_pill_brand else R.drawable.bg_mode_pill)
+        row.tvSurfaceMode.setTextColor(requireContext().getColor(if (blocking) R.color.iris_100 else R.color.text_2))
+    }
+
+    private fun modeLabel(rule: SurfaceRule, mode: GuardMode): String = when (mode) {
         GuardMode.BLOCK -> getString(R.string.guard_mode_block)
         GuardMode.ALLOW_FROM_CHATS -> getString(R.string.guard_mode_chats)
         GuardMode.OFF -> getString(R.string.guard_mode_off)
         GuardMode.LIMIT -> {
             val limit = settings.limitMinutes(rule.id)
-            val usedMin = settings.usedTodayMs(rule.id, System.currentTimeMillis()) / 60_000
-            "$limit min/day · ${(limit - usedMin).coerceAtLeast(0)} left"
+            val used = settings.usedTodayMs(rule.id, System.currentTimeMillis()) / 60_000
+            getString(R.string.guard_mode_limit, (limit - used).coerceAtLeast(0), limit)
         }
     }
 
-    private fun chooseMode(rule: SurfaceRule) {
+    private fun chooseMode(rule: SurfaceRule, onChanged: () -> Unit) {
         val modes = buildList {
             add(GuardMode.BLOCK)
             if (rule.supportsChats) add(GuardMode.ALLOW_FROM_CHATS)
@@ -153,29 +190,29 @@ class BlockFragment : Fragment() {
             )
         }.toTypedArray()
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("${rule.appName} · ${rule.title}")
+            .setTitle(getString(R.string.guard_mode_dialog_title, rule.appName, rule.title))
             .setSingleChoiceItems(labels, modes.indexOf(settings.mode(rule))) { dialog, which ->
                 dialog.dismiss()
                 val mode = modes[which]
-                if (mode == GuardMode.LIMIT) chooseLimit(rule) else {
+                if (mode == GuardMode.LIMIT) chooseLimit(rule, onChanged) else {
                     settings.setMode(rule.id, mode)
-                    renderRules()
+                    onChanged()
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
-    private fun chooseLimit(rule: SurfaceRule) {
+    private fun chooseLimit(rule: SurfaceRule, onChanged: () -> Unit) {
         val options = intArrayOf(5, 10, 15, 20, 30, 45, 60)
         val current = options.indexOf(settings.limitMinutes(rule.id)).coerceAtLeast(0)
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Daily limit for ${rule.title}")
-            .setSingleChoiceItems(options.map { "$it minutes a day" }.toTypedArray(), current) { dialog, which ->
+            .setTitle(getString(R.string.guard_limit_title, rule.title))
+            .setSingleChoiceItems(options.map { getString(R.string.guard_limit_option, it) }.toTypedArray(), current) { dialog, which ->
                 dialog.dismiss()
                 settings.setLimitMinutes(rule.id, options[which])
                 settings.setMode(rule.id, GuardMode.LIMIT)
-                renderRules()
+                onChanged()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -187,7 +224,10 @@ class BlockFragment : Fragment() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.guard_passes_title)
             .setSingleChoiceItems(
-                options.map { if (it == 0) "No passes" else "$it a day, ${settings.passMinutes} min each" }.toTypedArray(),
+                options.map {
+                    if (it == 0) getString(R.string.settings_passes_none)
+                    else resources.getQuantityString(R.plurals.settings_passes_option, it, it, settings.passMinutes)
+                }.toTypedArray(),
                 current,
             ) { dialog, which ->
                 dialog.dismiss()
@@ -198,52 +238,8 @@ class BlockFragment : Fragment() {
             .show()
     }
 
-    private fun chooseNudgeMinutes() {
-        val options = intArrayOf(0, 5, 10, 15, 20, 30)
-        val current = options.indexOf(settings.nudgeMinutes).coerceAtLeast(0)
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.guard_nudge_title)
-            .setSingleChoiceItems(
-                options.map { if (it == 0) "Off" else "After $it minutes of scrolling" }.toTypedArray(),
-                current,
-            ) { dialog, which ->
-                dialog.dismiss()
-                settings.nudgeMinutes = options[which]
-                renderHabits()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
-    private fun renderHabits() {
-        val minutes = settings.nudgeMinutes
-        binding.rowNudge.tvSurfaceTitle.setText(R.string.guard_nudge_title)
-        binding.rowNudge.tvSurfaceDescription.text = if (minutes == 0) getString(R.string.guard_nudge_off) else
-            "A pause screen after $minutes min of continuous scrolling in Instagram, YouTube, Facebook, X, Reddit and other feeds."
-        binding.rowNudge.tvSurfaceMode.text = if (minutes == 0) "Off" else "$minutes min"
-
-        binding.rowFeedback.tvSurfaceTitle.setText(R.string.guard_feedback_title)
-        binding.rowFeedback.tvSurfaceDescription.setText(R.string.guard_feedback_desc)
-        binding.rowFeedback.tvSurfaceMode.text = if (settings.showFeedback) "On" else "Off"
-    }
-
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    companion object {
-        private fun isInstalled(pm: PackageManager, pkg: String): Boolean =
-            runCatching { pm.getPackageInfo(pkg, 0) }.isSuccess
-
-        /** Reads the secure setting, which is accurate even before the service binds. */
-        fun isServiceEnabled(context: Context): Boolean {
-            val enabled = Settings.Secure.getString(
-                context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-            ) ?: return false
-            val component = "${context.packageName}/${FocusAccessibilityService::class.java.name}"
-            val short = "${context.packageName}/.service.FocusAccessibilityService"
-            return enabled.split(':').any { it.equals(component, true) || it.equals(short, true) }
-        }
     }
 }
