@@ -4,7 +4,7 @@
     <string name="app_tagline">Your time is only yours</string>
     
     <!-- Accessibility Service -->
-    <string name="accessibility_service_description">Focus needs accessibility permission to detect and block distracting content like reels, stories, and short videos. No personal data is collected.</string>
+    <string name="accessibility_service_description">Focus uses Android\'s Accessibility Service to read what is on screen in supported apps (Instagram, YouTube, WhatsApp, Snapchat, Facebook, TikTok, X, LinkedIn) and the address bar of web browsers. It uses this only to recognise Reels, Shorts, Stories and Status and to press Back, Home or a tab for you so you leave them, and to count how long you scroll. Everything is processed on your phone. Focus does not read your messages or passwords and does not send what you see anywhere.</string>
     <string name="accessibility_service_label">Focus Blocker</string>
     <string name="accessibility_permission_description">Focus requires Accessibility permission to detect and block distracting content. No personal data is collected.</string>
     

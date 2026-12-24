@@ -15,7 +15,7 @@ Package: `com.aryanvbw.focus` | Min SDK 26 | Target SDK 35 | Kotlin + Java 17
 ./gradlew assembleRelease        # Build release APK (requires keystore.properties)
 ./gradlew bundleRelease          # Build AAB for Play Store
 ./gradlew lint                   # Run lint checks
-./gradlew test                   # Run unit tests
+./gradlew testDebugUnitTest      # Run unit tests (guard engine: app/src/test)
 ./gradlew connectedAndroidTest   # Run instrumentation tests
 ```
 
@@ -25,9 +25,21 @@ Release signing requires `keystore.properties` in project root with `storeFile`,
 
 **Single-module Gradle project** (`app/`) using MVVM with View Binding/Data Binding.
 
-### Core Service Pipeline
+### Distraction guard (in-app surfaces)
 
-The app's blocking functionality flows through a layered detection and blocking system:
+Reels, Shorts, Stories, Status, Spotlight and short-video websites are handled by the rule-driven guard in `guard/`:
+
+- **`guard_rules.json`** (`app/src/main/assets/`) — every supported surface as data: matchers (`viewId`, `tag`, `text`, `window`, `url`, `allOf`/`anyOf`/`not`, `always`) and ordered exit steps (`click` a safe tab, `back`, `home`) with optional `when` conditions. Fix a broken selector here, then add or update a test.
+- **`GuardController`** — called from `FocusAccessibilityService.onAccessibilityEvent`; coalesces events per app on a worker thread, evaluates rules, applies `GuardPolicy`, runs exit steps with a re-check after each and a loop guard.
+- **`RuleEvaluator` / `EvalScope`** — pure matching over the `UiTree` abstraction (`guard/tree/`), so it is unit-tested with fake trees and real `uiautomator` dumps (`app/src/test/resources/fixtures/`).
+- **`GuardPolicy`** — pure decision table: per-surface mode (block, allow from chats, daily limit, off), Focus Mode override, passes. `ScrollSessionTracker` drives the doom-scroll nudge (`ui/guard/ScrollNudgeActivity`).
+- **`GuardSettings`** — its own SharedPreferences file (`focus_guard`): modes, limits, passes, nudge, daily counters. UI: the Block tab (`ui/block/BlockFragment`).
+
+Research behind the selectors and the roadmap: `docs/research/`.
+
+### Legacy service pipeline
+
+Whole-app blocking (blocked apps list) and the adult-content filter still use the older layered system:
 
 1. **`FocusAccessibilityService`** — Entry point. Receives all accessibility events, routes to detection system, handles event throttling (300ms per package).
 2. **`ContentDetectionCoordinator`** — Orchestrates legacy (`ContentDetector`) and enhanced (`VideoContentDetector`) detectors. Determines content type and blocking strategy.
@@ -56,7 +68,7 @@ Bottom navigation with 5 tabs: Home → Timer → Block → Progress → Setting
 
 ### Content Detection
 
-Social app content is detected via accessibility node tree traversal, matching against known view IDs and content descriptions. These identifiers are hardcoded and may break when target apps update their UI. Key constants are in `FocusAccessibilityService` companion object and `AppSettings`.
+In-app surfaces are detected from `guard_rules.json` (see above); the selectors were checked against Instagram 460, YouTube 21.51, WhatsApp 2.26, Snapchat 14.37 and Facebook 591 in Dec 2026. Target apps change their UI, so selectors will rot: update the JSON and the fixtures together. The legacy hardcoded constants in `FocusAccessibilityService` and `ContentDetector` are no longer used for social apps.
 
 ## CI/CD
 

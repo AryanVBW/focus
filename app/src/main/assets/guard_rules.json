@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "checkedAgainst": {
+    "com.instagram.android": "460.0.0.45.74",
+    "com.google.android.youtube": "21.51.370 and 20.10.41 (live UI dump)",
+    "com.whatsapp": "2.26.49.97",
+    "com.snapchat.android": "14.37.0.56",
+    "com.facebook.katana": "591.1.0.61.56 (no resource ids; text heuristics)"
+  },
+  "apps": [
+    {
+      "package": "com.instagram.android",
+      "name": "Instagram",
+      "scrollNudge": true,
+      "chatContext": { "viewId": ["direct_thread_header", "row_thread_composer_bottom_container"] },
+      "surfaces": [
+        {
+          "id": "instagram.reels",
+          "title": "Reels",
+          "kind": "reels",
+          "description": "The Reels tab and the full-screen Reels player.",
+          "default": "block",
+          "supportsChats": true,
+          "detect": { "anyOf": [
+            { "viewId": ["clips_viewer_view_pager", "clips_viewer_container", "root_clips_layout"], "minArea": 0.5 },
+            { "viewId": ["clips_tab"], "selected": true }
+          ]},
+          "exit": [
+            { "action": "click", "target": { "viewId": ["feed_tab"] }, "when": { "viewId": ["clips_tab"], "selected": true } },
+            { "action": "back" }
+          ]
+        },
+        {
+          "id": "instagram.stories",
+          "title": "Stories",
+          "kind": "stories",
+          "description": "The full-screen story viewer. Instagram calls stories \"reel\" internally.",
+          "default": "block",
+          "supportsChats": true,
+          "detect": { "viewId": ["reel_viewer_root", "reel_viewer_media_container"], "minArea": 0.5 },
+          "exit": [ { "action": "back" } ]
+        }
+      ]
+    },
+    {
+      "package": "com.google.android.youtube",
+      "name": "YouTube",
+      "scrollNudge": true,
+      "surfaces": [
+        {
+          "id": "youtube.shorts",
+          "title": "Shorts",
+          "kind": "shorts",
+          "description": "The Shorts tab and the Shorts player, wherever it opens from.",
+          "default": "block",
+          "detect": { "anyOf": [
+            { "viewId": ["reel_watch_fragment_root", "reel_player_page_container", "reel_recycler", "reel_watch_player"], "minArea": 0.4 },
+            { "text": ["Shorts"], "exact": true, "selected": true, "region": "bottom" }
+          ]},
+          "exit": [
+            { "action": "click", "target": { "text": ["Home"], "exact": true, "region": "bottom" },
+              "when": { "text": ["Shorts"], "exact": true, "selected": true, "region": "bottom" } },
+            { "action": "back" }
+          ]
+        }
+      ]
+    },
+    {
+      "package": "com.whatsapp",
+      "name": "WhatsApp",
+      "surfaces": [
+        {
+          "id": "whatsapp.status",
+          "title": "Status",
+          "kind": "status",
+          "description": "Watching status updates. Chats and calls are untouched.",
+          "default": "block",
+          "detect": { "viewId": ["playback_pager"], "minArea": 0.5 },
+          "exit": [ { "action": "back" } ]
+        },
+        {
+          "id": "whatsapp.channels",
+          "title": "Channels",
+          "kind": "channels",
+          "description": "Opening a channel or browsing the channel directory.",
+          "default": "block",
+          "detect": { "viewId": ["newsletter_quick_forwarding_pill_container_key", "follow_channel_button"] },
+          "exit": [ { "action": "back" } ]
+        },
+        {
+          "id": "whatsapp.updates",
+          "title": "Updates tab",
+          "kind": "status",
+          "description": "The whole Updates tab (status list and channels). Sends you to Chats.",
+          "default": "off",
+          "detect": { "viewId": ["updates_list"] },
+          "exit": [
+            { "action": "click", "target": { "text": ["Chats"], "exact": true, "region": "bottom" } },
+            { "action": "back" }
+          ]
+        }
+      ]
+    },
+    {
+      "package": "com.whatsapp.w4b",
+      "name": "WhatsApp Business",
+      "surfaces": [
+        {
+          "id": "whatsapp_business.status",
+          "title": "Status",
+          "kind": "status",
+          "description": "Watching status updates.",
+          "default": "block",
+          "detect": { "viewId": ["playback_pager"], "minArea": 0.5 },
+          "exit": [ { "action": "back" } ]
+        },
+        {
+          "id": "whatsapp_business.channels",
+          "title": "Channels",
+          "kind": "channels",
+          "description": "Opening a channel or browsing the channel directory.",
+          "default": "block",
+          "detect": { "viewId": ["newsletter_quick_forwarding_pill_container_key", "follow_channel_button"] },
+          "exit": [ { "action": "back" } ]
+        }
+      ]
+    },
+    {
+      "package": "com.snapchat.android",
+      "name": "Snapchat",
+      "scrollNudge": true,
+      "surfaces": [
+        {
+          "id": "snapchat.spotlight",
+          "title": "Spotlight",
+          "kind": "spotlight",
+          "description": "The Spotlight short-video feed. Sends you to Chat.",
+          "default": "block",
+          "detect": { "anyOf": [
+            { "viewId": ["spotlight_container"], "minArea": 0.4 },
+            { "viewId": ["ngs_spotlight_icon_container"], "selected": true }
+          ]},
+          "exit": [
+            { "action": "click", "target": { "viewId": ["ngs_chat_icon_container"] } },
+            { "action": "back" }
+          ]
+        },
+        {
+          "id": "snapchat.stories",
+          "title": "Stories & Discover",
+          "kind": "stories",
+          "description": "The Stories page with Discover and creator stories.",
+          "default": "block",
+          "detect": { "viewId": ["df_large_story"] },
+          "exit": [
+            { "action": "click", "target": { "viewId": ["ngs_chat_icon_container"] } },
+            { "action": "back" }
+          ]
+        }
+      ]
+    },
+    {
+      "package": "com.facebook.katana",
+      "name": "Facebook",
+      "scrollNudge": true,
+      "surfaces": [
+        {
+          "id": "facebook.reels",
+          "title": "Reels",
+          "kind": "reels",
+          "description": "The Reels player. Facebook exposes no view ids, so this uses English labels.",
+          "default": "block",
+          "beta": true,
+          "detect": { "anyOf": [
+            { "allOf": [
+              { "text": ["Tap to show video controls"] },
+              { "anyOf": [ { "text": ["Navigate to your Reels profile"] }, { "text": ["Reels tab details"] } ] }
+            ]},
+            { "text": ["Reel"], "selected": true },
+            { "text": ["Reel"], "clickable": false, "minArea": 0.6 }
+          ]},
+          "exit": [
+            { "action": "click", "target": { "text": ["Home, tab"] } },
+            { "action": "back" }
+          ]
+        },
+        {
+          "id": "facebook.stories",
+          "title": "Stories",
+          "kind": "stories",
+          "description": "The story viewer.",
+          "default": "block",
+          "beta": true,
+          "detect": { "window": ["com.facebook.stories.viewer.activity.StoryViewerActivity"] },
+          "exit": [ { "action": "back" } ]
+        }
+      ]
+    },
+    {
+      "package": "com.zhiliaoapp.musically",
+      "name": "TikTok",
+      "surfaces": [
+        {
+          "id": "tiktok.app",
+          "title": "Whole app",
+          "kind": "app",
+          "description": "TikTok is a short-video feed end to end, so Focus closes it.",
+          "default": "block",
+          "detect": { "always": true },
+          "exit": [ { "action": "home" } ]
+        }
+      ]
+    },
+    {
+      "package": "com.ss.android.ugc.trill",
+      "name": "TikTok (Asia)",
+      "surfaces": [
+        {
+          "id": "tiktok_trill.app",
+          "title": "Whole app",
+          "kind": "app",
+          "description": "TikTok is a short-video feed end to end, so Focus closes it.",
+          "default": "block",
+          "detect": { "always": true },
+          "exit": [ { "action": "home" } ]
+        }
+      ]
+    },
+    {
+      "package": "com.twitter.android",
+      "name": "X (Twitter)",
+      "scrollNudge": true,
+      "surfaces": [
+        {
+          "id": "x.video",
+          "title": "Video feed",
+          "kind": "video",
+          "description": "The full-screen swipeable video viewer.",
+          "default": "block",
+          "beta": true,
+          "detect": { "anyOf": [ { "tag": ["VideoTab"] }, { "text": ["Dock video player"], "exact": true } ] },
+          "exit": [
+            { "action": "click", "target": { "text": ["Home"], "region": "bottom" } },
+            { "action": "back" }
+          ]
+        }
+      ]
+    },
+    {
+      "package": "com.linkedin.android",
+      "name": "LinkedIn",
+      "scrollNudge": true,
+      "surfaces": [
+        {
+          "id": "linkedin.video",
+          "title": "Video feed",
+          "kind": "video",
+          "description": "The full-screen swipeable video viewer.",
+          "default": "block",
+          "beta": true,
+          "detect": { "viewId": ["media_viewer_video_controller_widget_presenter_container"], "minArea": 0.4 },
+          "exit": [ { "action": "back" } ]
+        }
+      ]
+    },
+    { "package": "com.reddit.frontpage", "name": "Reddit", "scrollNudge": true, "surfaces": [] },
+    { "package": "com.instagram.barcelona", "name": "Threads", "scrollNudge": true, "surfaces": [] },
+    { "package": "com.pinterest", "name": "Pinterest", "scrollNudge": true, "surfaces": [] }
+  ],
+  "browsers": [
+    { "package": "com.android.chrome", "name": "Chrome", "urlBar": [ { "viewId": ["url_bar"] } ] },
+    { "package": "com.chrome.beta", "name": "Chrome Beta", "urlBar": [ { "viewId": ["url_bar"] } ] },
+    { "package": "com.brave.browser", "name": "Brave", "urlBar": [ { "viewId": ["url_bar"] } ] },
+    { "package": "com.microsoft.emmx", "name": "Edge", "urlBar": [ { "viewId": ["url_bar"] } ] },
+    { "package": "com.vivaldi.browser", "name": "Vivaldi", "urlBar": [ { "viewId": ["url_bar"] } ] },
+    { "package": "com.kiwibrowser.browser", "name": "Kiwi", "urlBar": [ { "viewId": ["url_bar"] } ] },
+    { "package": "com.ecosia.android", "name": "Ecosia", "urlBar": [ { "viewId": ["url_bar"] } ] },
+    { "package": "com.sec.android.app.sbrowser", "name": "Samsung Internet", "urlBar": [ { "viewId": ["location_bar_edit_text"] } ] },
+    { "package": "com.opera.browser", "name": "Opera", "urlBar": [ { "viewId": ["url_field"] } ] },
+    { "package": "com.opera.mini.native", "name": "Opera Mini", "urlBar": [ { "viewId": ["url_field"] } ] },
+    { "package": "com.duckduckgo.mobile.android", "name": "DuckDuckGo", "urlBar": [ { "viewId": ["omnibarTextInput"] } ] },
+    { "package": "com.mi.globalbrowser", "name": "Mi Browser", "urlBar": [ { "viewId": ["url"] } ] },
+    { "package": "org.mozilla.firefox", "name": "Firefox", "urlBar": [
+      { "viewId": ["mozac_browser_toolbar_url_view", "url_bar_title"] },
+      { "tag": ["ADDRESSBAR_URL_BOX"] }
+    ]}
+  ],
+  "web": [
+    {
+      "id": "web.youtube_shorts",
+      "title": "YouTube Shorts",
+      "kind": "web",
+      "description": "youtube.com/shorts in any supported browser.",
+      "default": "block",
+      "detect": { "url": ["youtube.com/shorts"] },
+      "exit": [ { "action": "back" } ]
+    },
+    {
+      "id": "web.instagram_reels",
+      "title": "Instagram Reels",
+      "kind": "web",
+      "description": "instagram.com/reel and /reels in any supported browser.",
+      "default": "block",
+      "detect": { "url": ["instagram.com/reel"] },
+      "exit": [ { "action": "back" } ]
+    },
+    {
+      "id": "web.facebook_reels",
+      "title": "Facebook Reels",
+      "kind": "web",
+      "description": "facebook.com/reel in any supported browser.",
+      "default": "block",
+      "detect": { "url": ["facebook.com/reel"] },
+      "exit": [ { "action": "back" } ]
+    },
+    {
+      "id": "web.tiktok",
+      "title": "TikTok",
+      "kind": "web",
+      "description": "tiktok.com in any supported browser.",
+      "default": "block",
+      "detect": { "url": ["tiktok.com"] },
+      "exit": [ { "action": "back" } ]
+    }
+  ]
+}

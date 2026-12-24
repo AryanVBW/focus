@@ -21,6 +21,10 @@ import com.aryanvbw.focus.detection.VideoContentDetector
 import com.aryanvbw.focus.detection.ContentDetectionCoordinator
 import com.aryanvbw.focus.blocking.ScrollBlockingHandler
 import com.aryanvbw.focus.blocking.EnhancedBlockingManager
+import com.aryanvbw.focus.guard.GuardBus
+import com.aryanvbw.focus.guard.GuardController
+import com.aryanvbw.focus.guard.GuardRules
+import com.aryanvbw.focus.guard.GuardSettings
 import kotlinx.coroutines.*
 import java.net.MalformedURLException
 import java.net.URL
@@ -45,6 +49,7 @@ class FocusAccessibilityService : AccessibilityService() {
     private lateinit var contentDetectionCoordinator: ContentDetectionCoordinator
     private lateinit var scrollBlockingHandler: ScrollBlockingHandler
     private lateinit var enhancedBlockingManager: EnhancedBlockingManager
+    private var guardController: GuardController? = null
     private val serviceScope = CoroutineScope(Dispatchers.IO)
     private val job = Job()
     private val scope = CoroutineScope(Dispatchers.Main + job)
@@ -220,6 +225,8 @@ class FocusAccessibilityService : AccessibilityService() {
             Log.e(TAG, "Error in onServiceConnected", e)
         }
 
+        startGuard()
+
         // Start the foreground monitoring service
         Log.d(TAG, "Starting FocusMonitorService.")
         val intent = Intent(this, FocusMonitorService::class.java)
@@ -232,119 +239,51 @@ class FocusAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
-        // Enhanced logging for debugging event frequency and performance
-        Log.d(TAG, "Event: ${AccessibilityEvent.eventTypeToString(event.eventType)}, Pkg: ${event.packageName}, Class: ${event.className}")
-        
-        // Get package name and root node
         val packageName = event.packageName?.toString() ?: return
+        if (packageName == this.packageName) return
+
+        // In-app distraction guard: Reels, Shorts, Stories, Status and short-video websites.
+        // It does its own debouncing on a worker thread, so this call is cheap.
+        guardController?.let { if (it.handles(packageName)) it.onEvent(event, packageName) }
+
+        // The legacy paths below only care about window and content changes.
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED ||
+            event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED
+        ) return
+        if (!::appSettings.isInitialized) return
+
+        // Decide from the package name first: fetching the window tree is an IPC call and
+        // used to run for every event from every app.
+        val blockWholeApp = appSettings.isAppBlocked(packageName)
+        val checkAdultContent = appSettings.isAdultContentBlockingEnabled() && packageName in BROWSER_PACKAGES
+        if (!blockWholeApp && !checkAdultContent) return
+
         val rootNode = rootInActiveWindow ?: return
-        
         try {
-            // Check if all required components are initialized
-            if (!::appSettings.isInitialized || !::contentDetectionCoordinator.isInitialized) {
-                Log.w(TAG, "Skipping accessibility event - service not fully initialized")
-                return
-            }
-            
-            // Event throttling - skip if we recently blocked this package
             val currentTime = System.currentTimeMillis()
             val lastBlock = lastBlockTime[packageName] ?: 0L
-            if (currentTime - lastBlock < BLOCK_THROTTLE_MS) {
-                Log.v(TAG, "Throttling event for $packageName (${currentTime - lastBlock}ms ago)")
-                return
-            }
-            
-            // --- Enhanced Content Detection System ---
-            if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
-                event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
-                
-                // Check if this app should be monitored
-                if (appSettings.isAppMonitored(packageName)) {
-                    Log.d(TAG, "Processing accessibility tree for $packageName with enhanced detection")
-                    
-                    // Use the enhanced detection coordinator
-                    val detectionResult = contentDetectionCoordinator.detectContent(rootNode, packageName)
-                    
-                    // Check if content should be blocked based on Focus Mode and user settings
-                    if (detectionResult.shouldBlock && appSettings.shouldBlockContent(packageName, detectionResult.contentType)) {
-                        Log.i(TAG, "Enhanced detection: Blocking ${detectionResult.contentType} in $packageName using ${detectionResult.blockingStrategy} (Focus Mode: ${appSettings.isFocusModeEnabled()})")
-                        
-                        // Check if temporarily unblocked
-                        if (appSettings.isTemporarilyUnblocked(packageName)) {
-                            Log.d(TAG, "Package $packageName is temporarily unblocked, skipping blocking")
-                            return
-                        }
-                        
-                        // Execute enhanced blocking with all strategies
-                        enhancedBlockingManager.executeBlocking(
-                            packageName,
-                            rootNode,
-                            detectionResult.contentType
-                        )
-                        
-                        // Also execute the original blocking strategy as fallback
-                        val wasBlocked = contentDetectionCoordinator.executeBlocking(
-                            detectionResult, packageName
-                        )
-                        
-                        if (wasBlocked) {
-                            lastBlockTime[packageName] = currentTime
-                            
-                            // Log the blocked content event
-                            logBlockedContentEvent(packageName, detectionResult.contentType, detectionResult.detectionMethod.name)
-                            
-                            // Show notification if enabled
-                            if (appSettings.showBlockNotifications()) {
-                                notificationHelper.showContentBlockedNotification(
-                                    packageName,
-                                    detectionResult.contentType
-                                )
-                            }
-                        }
-                        return
-                    }
-                }
-            }
-            
-            // --- Legacy: Handle full app blocking for blocked apps ---
-            if (appSettings.isAppBlocked(packageName)) {
+            if (currentTime - lastBlock < BLOCK_THROTTLE_MS) return
+
+            // --- Full app blocking for apps on the blocked list ---
+            if (blockWholeApp) {
+                if (appSettings.isTemporarilyUnblocked(packageName)) return
                 Log.i(TAG, "Blocking entire app: $packageName")
-                
-                // Check if temporarily unblocked
-                if (appSettings.isTemporarilyUnblocked(packageName)) {
-                    Log.d(TAG, "Package $packageName is temporarily unblocked, skipping full app blocking")
-                    return
+                if (::enhancedBlockingManager.isInitialized) {
+                    enhancedBlockingManager.executeBlocking(packageName, rootNode, "blocked_app")
                 }
-                
-                // Use enhanced blocking for full app blocking
-                enhancedBlockingManager.executeBlocking(packageName, rootNode, "blocked_app")
-                
-                // Also execute legacy blocking as fallback
                 blockContentWithAction(packageName, "blocked_app")
                 return
             }
-            
-            // --- Content Detection for Adult Content ---
-            // Check if adult content blocking is enabled and this is a browser
-            if (appSettings.isAdultContentBlockingEnabled() && packageName in BROWSER_PACKAGES) {
-                val wasBlocked = checkAndBlockAdultUrl(rootNode, packageName)
-                if (wasBlocked) {
-                    Log.i(TAG, "Adult content blocked in $packageName")
-                    return
-                }
+
+            // --- Adult content filter for browsers ---
+            if (checkAdultContent && checkAndBlockAdultUrl(rootNode, packageName)) {
+                Log.i(TAG, "Adult content blocked in $packageName")
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error processing accessibility event: ${e.message}")
-        } finally {
-            // Recycle nodes if needed
-            try {
-                rootNode.recycle()
-            } catch (e: Exception) {
-                // Ignore recycling errors
-            }
         }
     }
-    
+
     // Expanded lists for better filtering (still not exhaustive)
     private val ADULT_KEYWORDS = setOf(
         "porn", "sex", "xxx", "adult", "hentai", "erotic", "nude", "explicit",
@@ -913,8 +852,36 @@ class FocusAccessibilityService : AccessibilityService() {
         // We can try to recover or log the issue for debugging
     }
 
+    /** Starts the rule-driven distraction guard (see the guard package). */
+    private fun startGuard() {
+        if (guardController != null) return
+        try {
+            val guardSettings = GuardSettings(this)
+            guardSettings.pruneOldDays(System.currentTimeMillis())
+            guardController = GuardController(
+                service = this,
+                rules = GuardRules.get(this),
+                settings = guardSettings,
+                isFocusModeActive = {
+                    ::appSettings.isInitialized && (appSettings.isFocusModeEnabled() ||
+                        appSettings.getCurrentAppMode() == AppSettings.APP_MODE_FOCUS)
+                },
+                onBlocked = { pkg, rule, reason ->
+                    logBlockedContentEvent(pkg, rule.kind, "GUARD_${reason.name}")
+                },
+            ).also { GuardBus.controller = it }
+            Log.i(TAG, "Distraction guard started")
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not start the distraction guard", e)
+        }
+    }
+
     override fun onDestroy() {
         Log.i(TAG, "FocusAccessibilityService: onDestroy() - Service shutting down")
+
+        guardController?.shutdown()
+        if (GuardBus.controller === guardController) GuardBus.controller = null
+        guardController = null
         
         // Cleanup enhanced blocking manager
         if (::enhancedBlockingManager.isInitialized) {

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="GuardSectionTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">28dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+        <item name="android:fontFamily">@font/poppins</item>
+        <item name="android:textColor">@color/primary_light</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <style name="Theme.Focus.Nudge" parent="Theme.Focus.NoActionBar">
+        <item name="android:windowBackground">@color/dark_background</item>
+        <item name="android:statusBarColor">@color/dark_background</item>
+        <item name="android:navigationBarColor">@color/dark_background</item>
+    </style>
+
+    <string name="guard_title">Distractions</string>
+    <string name="guard_subtitle">Focus backs you out of Reels, Shorts, Stories and Status the moment they open. Messages, search and normal posts keep working.</string>
+    <string name="guard_turn_on">Turn on</string>
+    <string name="guard_status_on">Protection is on</string>
+    <string name="guard_status_paused">Protection is paused</string>
+    <string name="guard_status_off">Protection is off</string>
+    <string name="guard_status_on_detail">Watching the apps below. Use the switch to pause.</string>
+    <string name="guard_status_paused_detail">Nothing is blocked until you switch it back on.</string>
+    <string name="guard_status_off_detail">Turn on the Focus accessibility service to start blocking.</string>
+    <string name="guard_section_apps">Apps</string>
+    <string name="guard_section_web">Websites</string>
+    <string name="guard_section_habits">Habits</string>
+    <string name="guard_not_installed">Not installed</string>
+    <string name="guard_installed">Installed</string>
+    <string name="guard_mode_block">Blocked</string>
+    <string name="guard_mode_chats">Chats only</string>
+    <string name="guard_mode_off">Allowed</string>
+    <string name="guard_choice_block">Block</string>
+    <string name="guard_choice_chats">Allow what friends send in chats</string>
+    <string name="guard_choice_limit">Allow a daily time limit</string>
+    <string name="guard_choice_off">Allow</string>
+    <string name="guard_nudge_title">Scroll nudge</string>
+    <string name="guard_nudge_off">Off. Turn on to get a pause screen after long scrolling sessions in feeds.</string>
+    <string name="guard_feedback_title">Block card</string>
+    <string name="guard_feedback_desc">Show a short card after Focus backs you out, with a pass button when you have passes left.</string>
+    <string name="guard_passes_title">Passes</string>
+
+    <string name="accessibility_service_summary">Backs you out of Reels, Shorts, Stories and Status.</string>
+    <string name="accessibility_restricted_hint">Installed from GitHub instead of Google Play? Android may say the setting is restricted. Tap the Focus switch once, then open App info → ⋮ → Allow restricted settings, and come back.</string>
+    <string name="action_agree_open_settings">Agree and open Accessibility settings</string>
+</resources>

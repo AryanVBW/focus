@@ -43,11 +43,14 @@ Focus uses advanced detection algorithms and Android's Accessibility Service to 
 
 Selectively blocks the most addictive features while allowing you to use the core functionality of your apps:
 
-- Use Instagram, but blocks Reels
-- Use Snapchat, but blocks Stories and Spotlight
-- Use YouTube, but blocks Shorts
+- Use Instagram, but get backed out of Reels and Stories (optionally: still watch the reel a friend sends you)
+- Use YouTube, but blocks Shorts, in the app and on youtube.com in your browser
+- Use WhatsApp, but blocks Status and Channels
+- Use Snapchat, but blocks Spotlight and Stories/Discover
+- Use Facebook, but blocks Reels and Stories (beta)
+- Daily time limits per surface, a few short passes a day, and a pause screen after long scrolling sessions
 - Use browsers, but blocks adult content
-- And more!
+- And more! Every surface is configurable on the **Block** tab. How it works: [docs/research](docs/research/README.md).
 
 ### 🚫 Focus Mode
 
