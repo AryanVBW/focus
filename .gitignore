@@ -1,0 +1,33 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/FocusKit/.swiftpm/
+Package.resolved
+
+# Local signing settings (team ID)
+Config/Local.xcconfig
+
+# Signing material must never be committed
+*.p12
+*.mobileprovision
+*.cer
+*.jks
+*.keystore
+
+# macOS
+.DS_Store
+
+# Node (Safari extension tests use no dependencies)
+node_modules/

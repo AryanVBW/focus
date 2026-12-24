@@ -1,0 +1,193 @@
+# "Focus Free": the same app without the Screen Time (Family Controls)
+# capability, so it can be signed with a free Apple ID (a Personal Team).
+#
+# What works: the Focus Browser, the Safari extension, Mindful Pause, the timer
+# with its Live Activity, statistics, widgets and Siri / Shortcuts actions.
+# What is left out: blocking apps, schedules, daily limits and the Screen Time
+# report, because Apple only grants that capability to paid accounts.
+#
+# Generate and open:   xcodegen generate --spec Free/project.yml && open Free/FocusFree.xcodeproj
+# A Personal Team can't use App Groups either, so the free build keeps its data
+# inside the app and the widgets and Safari extension don't share it.
+# Free installs stop working after 7 days; run the app from Xcode again to renew.
+
+name: FocusFree
+
+options:
+  bundleIdPrefix: com.aryanvbw
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  xcodeVersion: "27.2"
+
+configFiles:
+  Debug: ../Config/Shared.xcconfig
+  Release: ../Config/Shared.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+    DEVELOPMENT_TEAM: $(FOCUS_DEVELOPMENT_TEAM)
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    # A separate bundle ID so the free and full apps can't collide.
+    FOCUS_FREE_BUNDLE_ID: $(FOCUS_BUNDLE_ID).free
+    FOCUS_FREE_APP_GROUP: group.$(FOCUS_FREE_BUNDLE_ID)
+
+packages:
+  FocusKit:
+    path: ../Packages/FocusKit
+
+targets:
+  Focus:
+    type: application
+    platform: iOS
+    sources:
+      # The full app's Info.plist and entitlements are replaced by the generated ones.
+      - path: ../App
+        excludes:
+          - "Info.plist"
+          - "Focus.entitlements"
+      - path: ../Shared/FocusActivityAttributes.swift
+      - path: ../Shared/FocusSessionIntents.swift
+      - path: ../Shared/ReportContexts.swift
+      - path: ../Shared/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: ../Extensions/Safari/Resources/content
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: FocusKit
+        product: FocusCore
+      - package: FocusKit
+        product: FocusScreenTime
+      - package: FocusKit
+        product: FocusDesign
+      - target: FocusSafari
+      - target: FocusWidgets
+    info:
+      path: Generated/Focus-Info.plist
+      properties:
+        CFBundleDisplayName: Focus
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageName: Logo
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        CFBundleURLTypes:
+          - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
+            CFBundleURLSchemes:
+              - aryanvbwfocus
+        FocusSafariExtensionIdentifier: $(FOCUS_FREE_BUNDLE_ID).safari
+        FocusScreenTimeEnabled: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(FOCUS_FREE_BUNDLE_ID)
+        PRODUCT_NAME: Focus
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  FocusSafari:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ../Extensions/Safari/SafariWebExtensionHandler.swift
+      - path: ../Shared/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: ../Extensions/Safari/Resources/manifest.json
+        buildPhase: resources
+      - path: ../Extensions/Safari/Resources/background.js
+        buildPhase: resources
+      - path: ../Extensions/Safari/Resources/_locales
+        type: folder
+        buildPhase: resources
+      - path: ../Extensions/Safari/Resources/content
+        type: folder
+        buildPhase: resources
+      - path: ../Extensions/Safari/Resources/images
+        type: folder
+        buildPhase: resources
+      - path: ../Extensions/Safari/Resources/popup
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: FocusKit
+        product: FocusCore
+    info:
+      path: Generated/Safari-Info.plist
+      properties:
+        CFBundleDisplayName: Focus Shorts & Reels Blocker
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        FocusScreenTimeEnabled: false
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(FOCUS_FREE_BUNDLE_ID).safari
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+
+  FocusWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ../Extensions/Widgets
+        excludes:
+          - "Info.plist"
+          - "FocusWidgets.entitlements"
+      - path: ../Shared/FocusActivityAttributes.swift
+      - path: ../Shared/FocusSessionIntents.swift
+      - path: ../Shared/PrivacyInfo.xcprivacy
+        buildPhase: resources
+    dependencies:
+      - package: FocusKit
+        product: FocusCore
+      - package: FocusKit
+        product: FocusDesign
+    info:
+      path: Generated/Widgets-Info.plist
+      properties:
+        CFBundleDisplayName: Focus Widgets
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        FocusScreenTimeEnabled: false
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(FOCUS_FREE_BUNDLE_ID).widgets
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME: WidgetBackground
+
+schemes:
+  FocusFree:
+    build:
+      targets:
+        Focus: all
+    run:
+      config: Debug
+    archive:
+      config: Release

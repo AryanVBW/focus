@@ -1,0 +1,47 @@
+/*
+ * Instagram Reels, Facebook Reels and Snapchat Spotlight. Rules apply only while
+ * focus-core.js sets the site's attribute on <html>. Instagram and Facebook use
+ * generated class names, so every selector keys off links, roles and labels.
+ */
+
+/* Elements hidden by the JavaScript sweeps (nav slots, localized labels) */
+html[data-focus-instagram] [data-focus-hidden="instagram"] { display: none !important; }
+html[data-focus-facebook] [data-focus-hidden="facebook"] { display: none !important; }
+
+/* --- Instagram --------------------------------------------------------------- */
+
+/* Reels button in the sidebar and bottom bar */
+html[data-focus-instagram] a[href="/reels/"] { display: none !important; }
+html[data-focus-instagram] a[href^="/reels/"] { display: none !important; }
+html[data-focus-instagram] [role="link"][href^="/reels/"] { display: none !important; }
+html[data-focus-instagram] div[role="menuitem"]:has(a[href^="/reels/"]) { display: none !important; }
+/* Reels tab on profiles */
+html[data-focus-instagram] a[role="tab"][href$="/reels/"] { display: none !important; }
+/* Reels in the Home feed, Explore, search and profile grids */
+html[data-focus-instagram] main article:has(a[href*="/reel/"]) { display: none !important; }
+html[data-focus-instagram] main a[href*="/reel/"] { display: none !important; }
+
+/* --- Facebook ---------------------------------------------------------------- */
+
+html[data-focus-facebook] a[href^="/reel/"] { display: none !important; }
+html[data-focus-facebook] a[href^="/reels/"] { display: none !important; }
+html[data-focus-facebook] a[href^="https://m.facebook.com/reel/"] { display: none !important; }
+html[data-focus-facebook] a[href^="https://www.facebook.com/reel/"] { display: none !important; }
+html[data-focus-facebook] a[aria-label="Reels"] { display: none !important; }
+html[data-focus-facebook] [role="navigation"] li:has(a[aria-label="Reels"]) { display: none !important; }
+html[data-focus-facebook] [role="tab"][aria-label="Reels" i] { display: none !important; }
+html[data-focus-facebook] div[aria-label="Reels"]:not([role="tab"]) { display: none !important; }
+html[data-focus-facebook] div[aria-label="Reels and short videos"] { display: none !important; }
+html[data-focus-facebook] div[data-pagelet*="Reels"] { display: none !important; }
+html[data-focus-facebook] div[data-pagelet="VideoChainingFeedUnit"] { display: none !important; }
+html[data-focus-facebook] div[role="feed"] > div:has(a[href*="/reel/"]) { display: none !important; }
+html[data-focus-facebook] div[role="article"]:has(a[href^="/reel/"]) { display: none !important; }
+html[data-focus-facebook] a[role="tab"][href*="/reels"] { display: none !important; }
+html[data-focus-facebook] a[role="tab"][href*="sk=reels_tab"] { display: none !important; }
+
+/* --- Snapchat ---------------------------------------------------------------- */
+
+html[data-focus-snapchat] a[href^="/spotlight"] { display: none !important; }
+html[data-focus-snapchat] a[href*="/spotlight/"] { display: none !important; }
+html[data-focus-snapchat] a[href^="/discover"] { display: none !important; }
+html[data-focus-snapchat] a[href*="snapchat.com/spotlight"] { display: none !important; }

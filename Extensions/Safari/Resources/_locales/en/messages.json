@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "Focus: Shorts & Reels Blocker",
+    "description": "Name of the extension."
+  },
+  "extensionDescription": {
+    "message": "Removes YouTube Shorts, Instagram and Facebook Reels, Snapchat Spotlight and the TikTok feed in Safari.",
+    "description": "Description of the extension."
+  }
+}

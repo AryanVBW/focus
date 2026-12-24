@@ -1,0 +1,64 @@
+/*
+ * YouTube Shorts. Rules apply only while <html data-focus-youtube> is set by
+ * focus-core.js. One selector per rule, so a selector a browser cannot parse
+ * only drops its own rule. Sources are listed in Extensions/Safari/Tests/README.md.
+ */
+
+/* --- m.youtube.com (iPhone Safari) ----------------------------------------- */
+
+/* Elements hidden by the JavaScript sweep (labels matched by text) */
+html[data-focus-youtube] [data-focus-hidden="youtube"] { display: none !important; }
+
+/* Bottom bar "Shorts" tab */
+html[data-focus-youtube] ytm-pivot-bar-item-renderer:has(.pivot-shorts) { display: none !important; }
+html[data-focus-youtube] .pivot-bar-item-tab.pivot-shorts { display: none !important; }
+html[data-focus-youtube] ytm-pivot-bar-item-renderer:has(a[href="/shorts/"]) { display: none !important; }
+html[data-focus-youtube] ytm-pivot-bar-item-renderer:has(a[title="Shorts"]) { display: none !important; }
+html[data-focus-youtube] ytm-pivot-bar-item-renderer:has(a[aria-label="Shorts"]) { display: none !important; }
+
+/* Shorts shelves on Home, Subscriptions and below videos */
+html[data-focus-youtube] ytm-reel-shelf-renderer { display: none !important; }
+html[data-focus-youtube] ytm-rich-section-renderer:has(ytm-reel-shelf-renderer) { display: none !important; }
+html[data-focus-youtube] ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model) { display: none !important; }
+html[data-focus-youtube] ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model-v2) { display: none !important; }
+
+/* Single Shorts tiles and Shorts shown as video rows (feeds, search, channels) */
+html[data-focus-youtube] ytm-shorts-lockup-view-model { display: none !important; }
+html[data-focus-youtube] ytm-shorts-lockup-view-model-v2 { display: none !important; }
+html[data-focus-youtube] .shortsLockupViewModelHost { display: none !important; }
+html[data-focus-youtube] ytm-video-with-context-renderer:has(a[href*="/shorts/"]) { display: none !important; }
+html[data-focus-youtube] ytm-rich-item-renderer:has(a[href*="/shorts/"]) { display: none !important; }
+html[data-focus-youtube] ytm-video-with-context-renderer:has([data-style="SHORTS"]) { display: none !important; }
+html[data-focus-youtube] ytm-compact-video-renderer:has([data-style="SHORTS"]) { display: none !important; }
+
+/* Shorts grids in search results */
+html[data-focus-youtube] grid-shelf-view-model:has(ytm-shorts-lockup-view-model) { display: none !important; }
+html[data-focus-youtube] grid-shelf-view-model:has(ytm-shorts-lockup-view-model-v2) { display: none !important; }
+html[data-focus-youtube] grid-shelf-view-model:has(a[href^="/shorts/"]) { display: none !important; }
+
+/* "Shorts" filter chip and channel tab */
+html[data-focus-youtube] ytm-chip-cloud-chip-renderer:has([aria-label="Shorts"]) { display: none !important; }
+html[data-focus-youtube] yt-tab-shape[tab-title="Shorts"] { display: none !important; }
+
+/* --- www.youtube.com (iPad Safari, desktop sites) -------------------------- */
+
+html[data-focus-youtube] ytd-reel-shelf-renderer { display: none !important; }
+html[data-focus-youtube] ytd-rich-shelf-renderer[is-shorts] { display: none !important; }
+html[data-focus-youtube] ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]) { display: none !important; }
+html[data-focus-youtube] ytd-rich-item-renderer:has(a[href^="/shorts/"]) { display: none !important; }
+html[data-focus-youtube] ytd-video-renderer:has(a[href^="/shorts/"]) { display: none !important; }
+html[data-focus-youtube] ytd-grid-video-renderer:has(a[href^="/shorts/"]) { display: none !important; }
+html[data-focus-youtube] ytd-compact-video-renderer:has(a[href^="/shorts/"]) { display: none !important; }
+html[data-focus-youtube] yt-lockup-view-model:has(a[href^="/shorts/"]) { display: none !important; }
+html[data-focus-youtube] ytd-rich-item-renderer:has(ytd-thumbnail-overlay-time-status-renderer[overlay-style="SHORTS"]) { display: none !important; }
+html[data-focus-youtube] ytd-video-renderer:has(ytd-thumbnail-overlay-time-status-renderer[overlay-style="SHORTS"]) { display: none !important; }
+html[data-focus-youtube] ytd-reel-item-renderer { display: none !important; }
+
+/* Sidebar and mini sidebar */
+html[data-focus-youtube] ytd-guide-entry-renderer:has(a[title="Shorts"]) { display: none !important; }
+html[data-focus-youtube] ytd-guide-entry-renderer:has(a[href^="/shorts"]) { display: none !important; }
+html[data-focus-youtube] ytd-mini-guide-entry-renderer[aria-label="Shorts"] { display: none !important; }
+html[data-focus-youtube] ytd-mini-guide-entry-renderer:has(a[title="Shorts"]) { display: none !important; }
+
+/* Channel tab */
+html[data-focus-youtube] tp-yt-paper-tab:has(a[href$="/shorts"]) { display: none !important; }

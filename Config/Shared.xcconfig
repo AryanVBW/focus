@@ -1,0 +1,14 @@
+// Shared build settings for every target.
+//
+// To build on a device, set FOCUS_DEVELOPMENT_TEAM to your Apple Developer Team ID,
+// either here or in Config/Local.xcconfig (ignored by git). If you change the
+// bundle ID, keep the App Group in the form group.<bundle ID>.
+
+FOCUS_DEVELOPMENT_TEAM =
+FOCUS_BUNDLE_ID = com.aryanvbw.focus
+FOCUS_APP_GROUP = group.$(FOCUS_BUNDLE_ID)
+
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
+
+#include? "Local.xcconfig"
