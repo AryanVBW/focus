@@ -10,7 +10,7 @@ import java.time.ZoneId
  * The single source of truth for Focus Mode.
  *
  * Focus Mode is on while the user has switched it on by hand, or while a focus session is
- * running. In Focus Mode the guard blocks every surface and the apps on the Focus list, and
+ * running. In Focus Mode the guard blocks every surface and the apps in Apps to close, and
  * passes are not offered. Completed sessions are counted per day for Progress and the streak.
  */
 class FocusState(context: Context) {
@@ -93,6 +93,13 @@ class FocusState(context: Context) {
 
 /** Pure date math, unit-tested. */
 object FocusMath {
+
+    /** The session lengths offered everywhere (the Focus tab chips and Settings), in minutes. */
+    val SESSION_LENGTHS = intArrayOf(15, 25, 45, 60, 90)
+    const val DEFAULT_LENGTH = 25
+
+    /** The offered length closest to [minutes]; on a tie the shorter one. */
+    fun nearestLength(minutes: Int): Int = SESSION_LENGTHS.minBy { kotlin.math.abs(it - minutes) }
 
     /**
      * Consecutive days with focus time, ending today. If today has none yet the streak is

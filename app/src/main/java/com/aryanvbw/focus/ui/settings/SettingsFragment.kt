@@ -21,6 +21,7 @@ import com.aryanvbw.focus.databinding.ItemSettingRowBinding
 import com.aryanvbw.focus.guard.GuardRules
 import com.aryanvbw.focus.guard.GuardSettings
 import com.aryanvbw.focus.guard.Protection
+import com.aryanvbw.focus.session.FocusMath
 import com.aryanvbw.focus.session.FocusNotifications
 import com.aryanvbw.focus.ui.common.dp
 import com.aryanvbw.focus.ui.common.tick
@@ -110,7 +111,7 @@ class SettingsFragment : Fragment() {
     // ------------------------------------------------------------------ dialogs
 
     private fun chooseSessionLength() = pick(
-        R.string.settings_session_length, intArrayOf(15, 25, 30, 45, 60, 90), app.getTimerLength(),
+        R.string.settings_session_length, FocusMath.SESSION_LENGTHS, app.getTimerLength(),
         { getString(R.string.settings_minutes, it) },
     ) { app.setTimerLength(it) }
 

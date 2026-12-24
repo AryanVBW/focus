@@ -8,32 +8,32 @@
     <fragment
         android:id="@+id/navigation_home"
         android:name="com.aryanvbw.focus.ui.home.HomeFragment"
-        android:label="@string/title_home"
+        android:label="@string/nav_home"
         tools:layout="@layout/fragment_home" />
 
     <fragment
         android:id="@+id/navigation_timer"
         android:name="com.aryanvbw.focus.ui.timer.TimerFragment"
-        android:label="Timer"
+        android:label="@string/nav_focus"
         tools:layout="@layout/fragment_timer" />
 
     <fragment
         android:id="@+id/navigation_block"
         android:name="com.aryanvbw.focus.ui.block.BlockFragment"
-        android:label="Block"
+        android:label="@string/nav_block"
         tools:layout="@layout/fragment_block" />
 
     <fragment
         android:id="@+id/navigation_progress"
         android:name="com.aryanvbw.focus.ui.progress.ProgressFragment"
-        android:label="Progress"
+        android:label="@string/nav_progress"
         tools:layout="@layout/fragment_progress" />
 
     <fragment
         android:id="@+id/navigation_settings"
         android:name="com.aryanvbw.focus.ui.settings.SettingsFragment"
-        android:label="@string/title_settings" >
-        <!-- Action to navigate to Blocked Apps Fragment -->
+        android:label="@string/nav_settings">
+        <!-- Settings › Apps to close -->
         <action
             android:id="@+id/action_settings_to_blocked_apps"
             app:destination="@id/navigation_blocked_apps" />
@@ -42,11 +42,11 @@
     <fragment
         android:id="@+id/navigation_blocked_apps"
         android:name="com.aryanvbw.focus.ui.settings.BlockedAppsFragment"
-        android:label="@string/setting_blocked_apps" 
+        android:label="@string/apps_title"
         tools:layout="@layout/fragment_blocked_apps"/>
 
     <fragment
         android:id="@+id/navigation_permission_accessibility"
         android:name="com.aryanvbw.focus.ui.AccessibilityPermissionFragment"
-        android:label="@string/onboarding_accessibility" />
+        android:label="@string/perm_title" />
 </navigation>

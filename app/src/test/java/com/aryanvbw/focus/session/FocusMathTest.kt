@@ -34,6 +34,16 @@ class FocusMathTest {
     }
 
     @Test
+    fun `stored lengths snap to an offered length`() {
+        assertEquals(25, FocusMath.nearestLength(25))
+        assertEquals(25, FocusMath.nearestLength(30)) // older builds offered 30
+        assertEquals(15, FocusMath.nearestLength(5))
+        assertEquals(15, FocusMath.nearestLength(20)) // tie goes to the shorter length
+        assertEquals(90, FocusMath.nearestLength(180))
+        FocusMath.SESSION_LENGTHS.forEach { assertEquals(it, FocusMath.nearestLength(it)) }
+    }
+
+    @Test
     fun `clock and duration formats`() {
         assertEquals("25:00", FocusMath.clock(25 * 60_000L))
         assertEquals("00:01", FocusMath.clock(400))

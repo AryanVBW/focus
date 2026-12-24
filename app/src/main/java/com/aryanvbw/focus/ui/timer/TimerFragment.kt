@@ -102,8 +102,8 @@ class TimerFragment : Fragment() {
     }
 
     private fun buildLengthChips() {
-        val selected = app.getTimerLength()
-        LENGTHS.forEach { minutes ->
+        val selected = app.getTimerLength() // always one of the offered lengths
+        FocusMath.SESSION_LENGTHS.forEach { minutes ->
             val chip = layoutInflater.inflate(R.layout.item_length_chip, binding.chipsLength, false) as Chip
             chip.id = View.generateViewId()
             chip.text = getString(R.string.minutes_short, minutes)
@@ -118,7 +118,6 @@ class TimerFragment : Fragment() {
             }
             binding.chipsLength.addView(chip)
         }
-        if (LENGTHS.none { it == selected }) (binding.chipsLength.getChildAt(1) as Chip).isChecked = true
     }
 
     private fun selectedMinutes(): Int =
@@ -222,9 +221,5 @@ class TimerFragment : Fragment() {
         handler.removeCallbacks(ticker)
         super.onDestroyView()
         _binding = null
-    }
-
-    companion object {
-        private val LENGTHS = intArrayOf(15, 25, 45, 60, 90)
     }
 }

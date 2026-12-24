@@ -82,7 +82,7 @@ class GuardSettings(context: Context) {
 
     // --- Whole apps ---
 
-    /** Apps that Focus closes as a whole (the "Apps" list). */
+    /** Apps that Focus closes as a whole (Settings › Apps to close). */
     val blockedApps: Set<String>
         get() = prefs.getStringSet(KEY_BLOCKED_APPS, null)?.toSet() ?: emptySet()
 

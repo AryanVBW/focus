@@ -3,6 +3,7 @@ package com.aryanvbw.focus.util
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.preference.PreferenceManager
+import com.aryanvbw.focus.session.FocusMath
 
 /**
  * App-level preferences that are not about blocking: first run, onboarding and the default
@@ -19,9 +20,12 @@ class AppSettings(context: Context) {
     fun isOnboardingCompleted(): Boolean = prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false)
     fun setOnboardingCompleted(value: Boolean) = prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETED, value).apply()
 
-    /** Default length of a focus session, in minutes. */
-    fun getTimerLength(): Int = prefs.getInt(KEY_TIMER_LENGTH, 25)
-    fun setTimerLength(minutes: Int) = prefs.edit().putInt(KEY_TIMER_LENGTH, minutes.coerceIn(5, 180)).apply()
+    /**
+     * Default length of a focus session, in minutes. Always one of [FocusMath.SESSION_LENGTHS],
+     * so a value saved by an older version (for example 30) reads as the nearest offered length.
+     */
+    fun getTimerLength(): Int = FocusMath.nearestLength(prefs.getInt(KEY_TIMER_LENGTH, FocusMath.DEFAULT_LENGTH))
+    fun setTimerLength(minutes: Int) = prefs.edit().putInt(KEY_TIMER_LENGTH, FocusMath.nearestLength(minutes)).apply()
 
     /**
      * Older builds switched Focus Mode on silently when accessibility was granted, using these
