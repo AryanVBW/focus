@@ -7,6 +7,7 @@ import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -17,6 +18,7 @@ import com.aryanvbw.focus.guard.GuardRules
 import com.aryanvbw.focus.guard.GuardSettings
 import com.aryanvbw.focus.guard.Protection
 import com.aryanvbw.focus.guard.rules.GuardMode
+import com.aryanvbw.focus.privacy.PrivacyData
 import com.aryanvbw.focus.session.FocusMath
 import com.aryanvbw.focus.session.FocusNotifications
 import com.aryanvbw.focus.session.FocusState
@@ -91,12 +93,19 @@ class HomeFragment : Fragment() {
         renderStats()
         renderBlocking()
         ticker.removeCallbacks(tick)
+        ticker.removeCallbacks(recheckHeader)
         if (focus.isSessionRunning()) ticker.post(tick)
+        ticker.postDelayed(recheckHeader, 4_500)
         firstShow = false
+        val appContext = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch { runCatching { PrivacyData.applyRetention(appContext) } }
     }
+
+    private val recheckHeader = Runnable { if (_binding != null) renderHeader() }
 
     override fun onPause() {
         ticker.removeCallbacks(tick)
+        ticker.removeCallbacks(recheckHeader)
         super.onPause()
     }
 
@@ -115,8 +124,26 @@ class HomeFragment : Fragment() {
             DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_YEAR,
         )
 
-        val serviceOn = Protection.isServiceEnabled(requireContext())
+        val status = Protection.status(requireContext())
+        val serviceOn = status == Protection.Status.ON
         binding.cardProtectionOff.visibility = if (serviceOn) View.GONE else View.VISIBLE
+        when (status) {
+            Protection.Status.STALLED -> {
+                binding.tvProtectionTitle.setText(R.string.protection_stalled_title)
+                binding.tvProtectionBody.setText(R.string.protection_stalled_body)
+                binding.btnProtectionOn.setText(R.string.protection_fix)
+            }
+            Protection.Status.BLOCKED_BY_ADVANCED_PROTECTION -> {
+                binding.tvProtectionTitle.setText(R.string.protection_aapm_title)
+                binding.tvProtectionBody.setText(R.string.protection_aapm_short)
+                binding.btnProtectionOn.setText(R.string.protection_fix)
+            }
+            else -> {
+                binding.tvProtectionTitle.setText(R.string.home_protection_off_title)
+                binding.tvProtectionBody.setText(R.string.home_protection_off_body)
+                binding.btnProtectionOn.setText(R.string.guard_turn_on)
+            }
+        }
         val (label, dot) = when {
             !serviceOn -> R.string.home_chip_off to R.drawable.ic_dot_muted
             !guard.guardEnabled && !focus.isActive() -> R.string.home_chip_paused to R.drawable.ic_dot_muted
@@ -147,6 +174,7 @@ class HomeFragment : Fragment() {
         }
         b.logo.progress = if (session) 1f - focus.sessionProgress(now) else -1f
         b.tvFocusTitle.setText(if (active) R.string.home_focus_on_title else R.string.home_focus_off_title)
+        ViewCompat.setStateDescription(b.logo, getString(if (active) R.string.state_on else R.string.state_off))
         b.tvFocusSubtitle.text = when {
             session -> getString(
                 R.string.home_focus_session_left,
@@ -227,9 +255,9 @@ class HomeFragment : Fragment() {
                 b.tvLastTitle.text = getString(
                     R.string.home_last_title, BlockStats.kindLabel(last.contentType), Protection.appLabel(ctx, last.appPackage)
                 )
-                b.tvLastDetail.text = DateUtils.getRelativeTimeSpanString(
-                    last.timestamp.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS
-                )
+                val ago = System.currentTimeMillis() - last.timestamp.time
+                b.tvLastDetail.text = if (ago < DateUtils.MINUTE_IN_MILLIS) getString(R.string.home_last_just_now)
+                else DateUtils.getRelativeTimeSpanString(last.timestamp.time, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS)
             }
         }
     }

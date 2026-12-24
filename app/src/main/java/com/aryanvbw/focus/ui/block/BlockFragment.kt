@@ -82,13 +82,17 @@ class BlockFragment : Fragment() {
     }
 
     private fun renderStatus(animate: Boolean) {
-        val serviceOn = Protection.isServiceEnabled(requireContext())
+        val status = Protection.status(requireContext())
+        val serviceOn = status == Protection.Status.ON
         val focusOn = focus.isActive()
         binding.btnEnableService.visibility = if (serviceOn) View.GONE else View.VISIBLE
+        binding.btnEnableService.setText(if (status == Protection.Status.OFF) R.string.guard_turn_on else R.string.protection_fix)
         binding.switchGuard.visibility = if (serviceOn) View.VISIBLE else View.GONE
         binding.switchGuard.isChecked = settings.guardEnabled
         binding.tvFocusBanner.visibility = if (serviceOn && focusOn) View.VISIBLE else View.GONE
         val (title, detail) = when {
+            status == Protection.Status.STALLED -> R.string.protection_stalled_title to R.string.protection_stalled_body
+            status == Protection.Status.BLOCKED_BY_ADVANCED_PROTECTION -> R.string.protection_aapm_title to R.string.protection_aapm_short
             !serviceOn -> R.string.guard_status_off to R.string.guard_status_off_detail
             focusOn -> R.string.guard_status_focus to R.string.guard_status_focus_detail
             settings.guardEnabled -> R.string.guard_status_on to R.string.guard_status_on_detail

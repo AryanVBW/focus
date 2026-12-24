@@ -23,4 +23,8 @@ interface AppModeDao {
     
     @Query("UPDATE app_modes SET mode = :mode, updatedAt = :updatedAt WHERE id = 'current_mode'")
     suspend fun updateCurrentMode(mode: String, updatedAt: java.util.Date)
+
+    /** Older versions filled this table; the current app doesn't use it, so it is emptied. */
+    @Query("DELETE FROM app_modes")
+    suspend fun deleteAll()
 }

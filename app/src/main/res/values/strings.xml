@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Focus</string>
-    <string name="accessibility_service_description">Focus uses Android\'s Accessibility Service to read what is on screen in supported apps (Instagram, YouTube, WhatsApp, Snapchat, Facebook, TikTok, X, LinkedIn) and the address bar of web browsers. It uses this only to recognise Reels, Shorts, Stories and Status and to press Back, Home or a tab for you so you leave them, and to count how long you scroll. Everything is processed on your phone. Focus does not read your messages or passwords and does not send what you see anywhere.</string>
+    <string name="accessibility_service_description">Focus uses Android\'s Accessibility Service to read what is on screen in supported apps (Instagram, YouTube, WhatsApp, Snapchat, Facebook, TikTok, X, LinkedIn, and Reddit, Threads and Pinterest for the scroll pause), the address bar of web browsers, and apps you choose to close. It uses this only to recognise Reels, Shorts, Stories and Status and to press Back, Home or a tab for you so you leave them, and to count how long you scroll. Everything is processed on your phone. Focus does not read your messages or passwords and does not send what you see anywhere.</string>
     <string name="title_settings">Settings</string>
 </resources>

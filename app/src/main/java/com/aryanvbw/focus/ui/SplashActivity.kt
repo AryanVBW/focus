@@ -8,6 +8,7 @@ import android.os.Looper
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import com.aryanvbw.focus.databinding.ActivitySplashBinding
+import com.aryanvbw.focus.privacy.ScreenPrivacy
 import com.aryanvbw.focus.ui.common.Motion
 import com.aryanvbw.focus.ui.onboarding.OnboardingActivity
 import com.aryanvbw.focus.util.AppSettings
@@ -22,6 +23,7 @@ class SplashActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ScreenPrivacy.apply(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)

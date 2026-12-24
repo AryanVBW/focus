@@ -12,7 +12,12 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.biometric.BiometricPrompt
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.aryanvbw.focus.BuildConfig
 import com.aryanvbw.focus.R
@@ -21,14 +26,20 @@ import com.aryanvbw.focus.databinding.ItemSettingRowBinding
 import com.aryanvbw.focus.guard.GuardRules
 import com.aryanvbw.focus.guard.GuardSettings
 import com.aryanvbw.focus.guard.Protection
+import com.aryanvbw.focus.privacy.AppLock
+import com.aryanvbw.focus.privacy.PrivacyData
+import com.aryanvbw.focus.privacy.PrivacySettings
+import com.aryanvbw.focus.privacy.ScreenPrivacy
 import com.aryanvbw.focus.session.FocusMath
 import com.aryanvbw.focus.session.FocusNotifications
 import com.aryanvbw.focus.ui.common.dp
+import com.aryanvbw.focus.ui.common.snack
 import com.aryanvbw.focus.ui.common.tick
 import com.aryanvbw.focus.util.AppSettings
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
+import kotlinx.coroutines.launch
 
 /** Every row here changes something the app actually reads. */
 class SettingsFragment : Fragment() {
@@ -38,6 +49,8 @@ class SettingsFragment : Fragment() {
 
     private lateinit var guard: GuardSettings
     private lateinit var app: AppSettings
+    private lateinit var privacy: PrivacySettings
+    private lateinit var enableLockPrompt: BiometricPrompt
 
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { render() }
 
@@ -45,6 +58,14 @@ class SettingsFragment : Fragment() {
         super.onCreate(savedInstanceState)
         enterTransition = MaterialFadeThrough()
         exitTransition = MaterialFadeThrough()
+        // Turning App lock on asks for the screen lock once, so nobody locks themselves out.
+        enableLockPrompt = AppLock.prompt(this) { ok ->
+            if (ok) {
+                privacy.appLock = true
+                activity?.let(ScreenPrivacy::apply)
+            }
+            render()
+        }
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -56,6 +77,7 @@ class SettingsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         guard = GuardSettings(requireContext())
         app = AppSettings(requireContext())
+        privacy = PrivacySettings(requireContext())
     }
 
     override fun onResume() {
@@ -69,7 +91,13 @@ class SettingsFragment : Fragment() {
         b.sections.removeAllViews()
 
         section(R.string.settings_section_protection) {
-            row(R.drawable.ic_shield, R.string.settings_service, if (Protection.isServiceEnabled(ctx)) getString(R.string.state_on) else getString(R.string.settings_service_off), chevron = true) {
+            val service = when (Protection.status(ctx)) {
+                Protection.Status.ON -> getString(R.string.state_on)
+                Protection.Status.OFF -> getString(R.string.settings_service_off)
+                Protection.Status.STALLED -> getString(R.string.settings_service_stalled)
+                Protection.Status.BLOCKED_BY_ADVANCED_PROTECTION -> getString(R.string.settings_service_aapm)
+            }
+            row(R.drawable.ic_shield, R.string.settings_service, service, chevron = true) {
                 findNavController().navigate(R.id.navigation_permission_accessibility)
             }
             row(R.drawable.ic_bell, R.string.settings_notifications, getString(if (FocusNotifications.canPost(ctx)) R.string.settings_notifications_on else R.string.settings_notifications_off), chevron = true) {
@@ -97,8 +125,26 @@ class SettingsFragment : Fragment() {
             toggle(R.drawable.ic_vibrate, R.string.settings_haptics, R.string.settings_haptics_summary, guard.haptics) { guard.haptics = it }
         }
 
+        section(R.string.settings_section_privacy) {
+            val lockAvailable = AppLock.isAvailable(ctx)
+            toggle(
+                R.drawable.ic_fingerprint, R.string.settings_app_lock,
+                if (lockAvailable) R.string.settings_app_lock_summary else R.string.settings_app_lock_unavailable,
+                privacy.appLock && lockAvailable,
+            ) { on -> setAppLock(on) }
+            toggle(R.drawable.ic_eye_off, R.string.settings_block_screenshots, R.string.settings_block_screenshots_summary, privacy.blockScreenshots) { on ->
+                privacy.blockScreenshots = on
+                activity?.let(ScreenPrivacy::apply)
+            }
+            row(R.drawable.ic_history, R.string.settings_keep_history, historyLabel(privacy.historyDays), value = true) { chooseHistory() }
+            row(R.drawable.ic_delete, R.string.settings_delete_history, getString(R.string.settings_delete_history_summary)) { confirmDeleteHistory() }
+            row(R.drawable.ic_erase, R.string.settings_erase, getString(R.string.settings_erase_summary)) { confirmErase() }
+            row(R.drawable.ic_policy, R.string.settings_privacy_policy, getString(R.string.settings_privacy_policy_summary), chevron = true) {
+                findNavController().navigate(R.id.navigation_privacy_policy)
+            }
+        }
+
         section(R.string.settings_section_about) {
-            row(R.drawable.ic_lock, R.string.settings_privacy, getString(R.string.settings_privacy_summary), chevron = true) { showPrivacy() }
             row(R.drawable.ic_code, R.string.settings_source, getString(R.string.settings_source_summary), chevron = true) {
                 runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SOURCE_URL))) }
             }
@@ -150,11 +196,67 @@ class SettingsFragment : Fragment() {
             .show()
     }
 
-    private fun showPrivacy() {
+    // ------------------------------------------------------------------ privacy
+
+    private fun setAppLock(on: Boolean) {
+        val ctx = requireContext()
+        if (!on) {
+            privacy.appLock = false
+            activity?.let(ScreenPrivacy::apply)
+            render()
+            return
+        }
+        if (!AppLock.isAvailable(ctx)) {
+            render()
+            MaterialAlertDialogBuilder(ctx)
+                .setTitle(R.string.lock_needs_screen_lock_title)
+                .setMessage(R.string.lock_needs_screen_lock_body)
+                .setPositiveButton(R.string.lock_open_settings) { _, _ ->
+                    runCatching { startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+            return
+        }
+        runCatching { enableLockPrompt.authenticate(AppLock.promptInfo(ctx, R.string.lock_prompt_enable_title)) }
+            .onFailure { render() }
+    }
+
+    private fun historyLabel(days: Int): String =
+        if (days >= 365) getString(R.string.settings_history_year) else resources.getQuantityString(R.plurals.settings_history_days, days, days)
+
+    private fun chooseHistory() = pick(
+        R.string.settings_keep_history, PrivacySettings.HISTORY_OPTIONS, privacy.historyDays, ::historyLabel,
+    ) { days ->
+        privacy.historyDays = days
+        val ctx = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch { runCatching { PrivacyData.applyRetention(ctx, force = true) } }
+    }
+
+    private fun confirmDeleteHistory() {
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.settings_privacy)
-            .setMessage(R.string.settings_privacy_body)
-            .setPositiveButton(android.R.string.ok, null)
+            .setTitle(R.string.settings_delete_history_title)
+            .setMessage(R.string.settings_delete_history_body)
+            .setPositiveButton(R.string.settings_delete_history_confirm) { _, _ ->
+                val ctx = requireContext().applicationContext
+                viewLifecycleOwner.lifecycleScope.launch {
+                    runCatching { PrivacyData.deleteHistory(ctx) }
+                    if (_binding != null) snack(getString(R.string.settings_history_deleted))
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun confirmErase() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.settings_erase_title)
+            .setMessage(R.string.settings_erase_body)
+            .setPositiveButton(R.string.settings_erase_confirm) { _, _ ->
+                // On success Android stops the app straight away.
+                if (!PrivacyData.eraseEverything(requireContext())) snack(getString(R.string.settings_erase_failed))
+            }
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
@@ -194,6 +296,15 @@ class SettingsFragment : Fragment() {
                 r.sw.isChecked = !r.sw.isChecked
                 onChange(r.sw.isChecked)
             }
+            // The whole row is the control: TalkBack reads it as a switch with its state.
+            ViewCompat.setAccessibilityDelegate(r.root, object : AccessibilityDelegateCompat() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = android.widget.Switch::class.java.name
+                    info.isCheckable = true
+                    info.isChecked = r.sw.isChecked
+                }
+            })
         }
     }
 

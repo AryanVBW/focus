@@ -98,11 +98,11 @@ jobs:
         with:
           fetch-depth: 0  # Full history for changelog generation
       
-      # Step 2: Set up JDK 17 (required for Android builds)
-      - name: Set up JDK 17
+      # Step 2: Set up JDK 21 (AGP 9 and Gradle 9 build with it)
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
           cache: gradle  # Cache Gradle dependencies for faster builds
       
@@ -112,7 +112,7 @@ jobs:
       
       # Step 4: Cache Gradle dependencies to speed up builds
       - name: Cache Gradle packages
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: |
             ~/.gradle/caches

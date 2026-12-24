@@ -55,6 +55,13 @@ interface BlockedContentEventDao {
     @Query("SELECT * FROM blocked_content_events ORDER BY timestamp DESC LIMIT 1")
     suspend fun latest(): BlockedContentEvent?
 
+    /** History retention: removes entries older than [cutoff]. Returns how many were removed. */
+    @Query("DELETE FROM blocked_content_events WHERE timestamp < :cutoff")
+    suspend fun deleteBefore(cutoff: Date): Int
+
+    @Query("DELETE FROM blocked_content_events")
+    suspend fun deleteAll()
+
     /** Live count since [startTime] (pass local midnight for "today"). */
     @Query("SELECT COUNT(*) FROM blocked_content_events WHERE timestamp >= :startTime")
     fun countSinceLive(startTime: Date): LiveData<Int>

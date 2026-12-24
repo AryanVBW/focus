@@ -134,6 +134,16 @@ class GuardSettings(context: Context) {
         }.apply()
     }
 
+    /**
+     * "Delete history": forgets how many times Focus stepped in. Today's passes and limit usage
+     * are kept, because they enforce today's rules rather than record history.
+     */
+    fun clearBlockHistory() {
+        val editor = prefs.edit()
+        for (key in prefs.all.keys) if (BLOCK_COUNT_KEY.matches(key)) editor.remove(key)
+        editor.apply()
+    }
+
     /** Drops per-day keys older than [keepDays]. */
     fun pruneOldDays(now: Long, keepDays: Long = 14) {
         val cutoff = date(now).minusDays(keepDays)
@@ -160,6 +170,9 @@ class GuardSettings(context: Context) {
         private const val KEY_HAPTICS = "haptics"
         private const val KEY_MIGRATED = "migrated_v1"
         private val DAY_KEY = Regex("^(?:used|passes|blocked)_(\\d{4}-\\d{2}-\\d{2}).*")
+
+        /** Block counters only: `blocked_total` and `blocked_<date>`, never `blocked_apps`. */
+        internal val BLOCK_COUNT_KEY = Regex("^blocked_(?:total|\\d{4}-\\d{2}-\\d{2})$")
 
         fun date(now: Long): LocalDate = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate()
         fun day(now: Long): String = date(now).toString()

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings › Privacy & data -->
+    <string name="settings_section_privacy">Privacy &amp; data</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_app_lock_summary">Ask for your fingerprint, face or screen lock to open Focus</string>
+    <string name="settings_app_lock_unavailable">Needs a screen lock on this phone</string>
+    <string name="settings_block_screenshots">Block screenshots</string>
+    <string name="settings_block_screenshots_summary">Hide Focus from screenshots, screen recording and recent apps</string>
+    <string name="settings_keep_history">Keep history</string>
+    <plurals name="settings_history_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="settings_history_year">1 year</string>
+    <string name="settings_delete_history">Delete history</string>
+    <string name="settings_delete_history_summary">What was blocked, focus time and streak</string>
+    <string name="settings_delete_history_title">Delete your history?</string>
+    <string name="settings_delete_history_body">This deletes what Focus blocked, your focus time and your streak. Your settings stay. It can\'t be undone.</string>
+    <string name="settings_delete_history_confirm">Delete</string>
+    <string name="settings_history_deleted">History deleted</string>
+    <string name="settings_erase">Erase all data</string>
+    <string name="settings_erase_summary">Delete everything Focus stored and start over</string>
+    <string name="settings_erase_title">Erase all Focus data?</string>
+    <string name="settings_erase_body">This deletes your history, streak and every setting, turns protection off and closes Focus. You set it up again like a new install. It can\'t be undone.</string>
+    <string name="settings_erase_confirm">Erase everything</string>
+    <string name="settings_erase_failed">Android didn\'t allow it. Use Settings › Apps › Focus › Storage › Clear storage instead.</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_privacy_policy_summary">What Focus sees, stores and never shares</string>
+
+    <!-- App lock -->
+    <string name="lock_title">Focus is locked</string>
+    <string name="lock_body">Unlock with your fingerprint, face or screen lock.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_prompt_title">Unlock Focus</string>
+    <string name="lock_prompt_enable_title">Turn on App lock</string>
+    <string name="lock_prompt_subtitle">Use your fingerprint, face or screen lock</string>
+    <string name="lock_needs_screen_lock_title">Set a screen lock first</string>
+    <string name="lock_needs_screen_lock_body">App lock uses this phone\'s own screen lock. Add a PIN, pattern or password, or a fingerprint or face, in Android settings, then come back.</string>
+    <string name="lock_open_settings">Open settings</string>
+
+    <!-- Privacy policy screen -->
+    <string name="policy_title">Privacy policy</string>
+    <string name="policy_load_failed">The privacy policy could not be opened. It is also at github.com/AryanVBW/focus/blob/app-main/PRIVACY.md.</string>
+
+    <!-- Protection health -->
+    <string name="protection_stalled_title">Protection isn\'t running</string>
+    <string name="protection_stalled_body">Android stopped the Focus service. Turn it off and on again in Accessibility settings.</string>
+    <string name="protection_fix">Fix</string>
+    <string name="protection_aapm_title">Blocked by Advanced Protection</string>
+    <!-- Short version for the Home and Block banners; the permission screen explains in full -->
+    <string name="protection_aapm_short">Android allows only accessibility tools while it is on. Tap Fix to see your options.</string>
+    <string name="protection_aapm_body">Android\'s Advanced Protection lets only accessibility tools use the Accessibility Service, so Focus can\'t block anything while it is on. Your settings, sessions and progress keep working.</string>
+    <string name="protection_aapm_steps">To use blocking, turn off or pause Advanced Protection in Settings › Security &amp; privacy, then turn Focus back on here.</string>
+    <string name="protection_aapm_open">Open security settings</string>
+    <string name="settings_service_stalled">Not running · tap to fix</string>
+    <string name="settings_service_aapm">Blocked by Advanced Protection</string>
+    <string name="protection_stopped_channel">Protection alerts</string>
+    <string name="protection_stopped_channel_description">Tells you when protection stops during a focus session</string>
+    <string name="protection_stopped_title">Focus protection stopped</string>
+    <string name="protection_stopped_text">Your focus session can\'t block distractions until Focus is turned back on.</string>
+
+    <!-- Disclosure screen -->
+    <string name="perm_privacy_policy">Read the privacy policy</string>
+</resources>

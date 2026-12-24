@@ -64,6 +64,7 @@
     <string name="home_stat_focus">focused</string>
     <string name="home_stat_streak">streak</string>
     <string name="home_last_title">%1$s in %2$s</string>
+    <string name="home_last_just_now">Just now</string>
     <string name="home_last_none_title">Nothing blocked yet</string>
     <string name="home_last_none_body">When Focus steps in, it shows up here.</string>
     <string name="home_blocking_title">Being blocked</string>
@@ -155,9 +156,6 @@
     <string name="settings_card_summary">A short card after Focus steps in</string>
     <string name="settings_haptics">Haptics</string>
     <string name="settings_haptics_summary">A light tick when something is blocked</string>
-    <string name="settings_privacy">Privacy</string>
-    <string name="settings_privacy_summary">Everything stays on your phone</string>
-    <string name="settings_privacy_body">Focus has no account, no ads and no analytics, and it does not have internet access.\n\nIts accessibility service reads the screen of the apps it supports, and the address bar of browsers, only to recognise distractions. It presses Back, Home or a tab for you to leave them. Counts of what was blocked are stored on this phone and nowhere else.</string>
     <string name="settings_source">Open source</string>
     <string name="settings_source_summary">github.com/AryanVBW/focus</string>
     <string name="settings_footer">Focus %1$s · detection rules v%2$d · %3$d surfaces</string>
@@ -172,7 +170,7 @@
     <!-- Permission -->
     <string name="perm_title">Turn on protection</string>
     <string name="perm_body">Focus uses Android\'s Accessibility Service to notice distractions and step in. Here is exactly what that means:</string>
-    <string name="perm_reads">It reads what is on screen in supported apps (Instagram, YouTube, WhatsApp, Snapchat, Facebook, TikTok, X, LinkedIn) and the address bar of browsers.</string>
+    <string name="perm_reads">It reads what is on screen in supported apps (Instagram, YouTube, WhatsApp, Snapchat, Facebook, TikTok, X, LinkedIn, and Reddit, Threads and Pinterest for the scroll pause), the address bar of browsers, and apps you choose to close.</string>
     <string name="perm_acts">It presses Back, Home or a tab for you to leave a Reel, Short, Story or Status, and counts how long you scroll.</string>
     <string name="perm_private">It never reads your messages or passwords, and nothing you see leaves your phone.</string>
     <string name="perm_steps">In Settings, open Focus and switch it on.</string>

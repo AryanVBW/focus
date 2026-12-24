@@ -18,6 +18,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.aryanvbw.focus.R
 import com.aryanvbw.focus.databinding.ActivityOnboardingBinding
 import com.aryanvbw.focus.databinding.ItemOnboardingPageBinding
+import com.aryanvbw.focus.privacy.ScreenPrivacy
 import com.aryanvbw.focus.ui.MainActivity
 import com.aryanvbw.focus.ui.common.Motion
 import com.aryanvbw.focus.ui.common.dp
@@ -41,6 +42,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ScreenPrivacy.apply(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)

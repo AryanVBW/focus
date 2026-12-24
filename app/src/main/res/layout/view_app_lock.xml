@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Covers every Focus screen while App lock is waiting for the user. Takes all touches. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lock_screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_screen_glow"
+    android:clickable="true"
+    android:elevation="16dp"
+    android:focusable="true"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingHorizontal="32dp"
+    android:visibility="gone">
+
+    <com.aryanvbw.focus.ui.components.FocusLogoView
+        android:id="@+id/lock_logo"
+        android:layout_width="128dp"
+        android:layout_height="128dp"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/lock_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:text="@string/lock_title"
+        android:textAppearance="@style/TextAppearance.Focus.Headline" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="@string/lock_body"
+        android:textAppearance="@style/TextAppearance.Focus.Body" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_unlock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:text="@string/lock_unlock"
+        app:icon="@drawable/ic_lock"
+        app:iconGravity="textStart" />
+</LinearLayout>

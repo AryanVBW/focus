@@ -89,12 +89,14 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tv_protection_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/home_protection_off_title"
                         android:textAppearance="@style/TextAppearance.Focus.Subtitle" />
 
                     <TextView
+                        android:id="@+id/tv_protection_body"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"

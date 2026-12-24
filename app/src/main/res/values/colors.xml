@@ -26,6 +26,8 @@
     <color name="ink_800">#1E1E28</color>
     <color name="ink_700">#2A2A36</color>
     <color name="ink_600">#3A3A48</color>
+    <!-- 4.5:1 or more on bg, surface_1 and surface_2: the lightest tone small text may use -->
+    <color name="ink_450">#808094</color>
     <color name="ink_500">#5C5C6E</color>
     <color name="ink_400">#8A8A9E</color>
     <color name="ink_300">#B4B4C4</color>
@@ -41,8 +43,10 @@
     <color name="stroke_strong">@color/ink_600</color>
     <color name="text_1">@color/ink_100</color>
     <color name="text_2">@color/ink_400</color>
-    <color name="text_3">@color/ink_500</color>
+    <color name="text_3">@color/ink_450</color>
     <color name="brand">@color/iris_500</color>
+    <!-- Filled buttons: white text on it is 5.5:1 (WCAG AA) -->
+    <color name="brand_strong">@color/iris_600</color>
     <color name="brand_text">@color/iris_300</color>
     <color name="brand_container">@color/iris_900</color>
     <color name="brand_container_strong">@color/iris_800</color>

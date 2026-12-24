@@ -2,7 +2,9 @@ package com.aryanvbw.focus.ui
 
 import android.os.Bundle
 import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.biometric.BiometricPrompt
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -12,17 +14,36 @@ import androidx.navigation.ui.setupWithNavController
 import com.aryanvbw.focus.R
 import com.aryanvbw.focus.databinding.ActivityMainBinding
 import com.aryanvbw.focus.guard.Protection
+import com.aryanvbw.focus.privacy.AppLock
+import com.aryanvbw.focus.privacy.ScreenPrivacy
+import com.aryanvbw.focus.ui.common.Motion
 import com.aryanvbw.focus.util.AppSettings
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private lateinit var lockPrompt: BiometricPrompt
+    private var promptOnResume = false
+
+    /** While locked, Back leaves Focus instead of moving through the screens underneath. */
+    private val lockedBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = finish()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        ScreenPrivacy.apply(this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // Must exist before the activity resumes (BiometricPrompt attaches a fragment).
+        lockPrompt = AppLock.prompt(this) { ok -> if (ok) hideLock() }
+        binding.appLock.btnUnlock.setOnClickListener { askToUnlock() }
+        ViewCompat.setAccessibilityHeading(binding.appLock.lockTitle, true)
+        binding.appLock.lockLogo.showOrbit = false
+        binding.appLock.lockLogo.hapticsOnImpact = false
+        onBackPressedDispatcher.addCallback(this, lockedBack)
 
         AppSettings(this).apply {
             setOnboardingCompleted(true)
@@ -57,6 +78,63 @@ class MainActivity : AppCompatActivity() {
         ) {
             nav.navigate(R.id.navigation_permission_accessibility)
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        ScreenPrivacy.apply(this)
+        if (AppLock.onForeground(this)) {
+            showLock()
+            promptOnResume = true
+        } else if (binding.appLock.root.visibility == View.VISIBLE) {
+            hideLock(animate = false)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (promptOnResume) {
+            promptOnResume = false
+            binding.root.post { if (!isFinishing && lockShown()) askToUnlock() }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) AppLock.markLeft()
+    }
+
+    private fun lockShown() = binding.appLock.root.visibility == View.VISIBLE
+
+    private fun askToUnlock() {
+        runCatching { lockPrompt.authenticate(AppLock.promptInfo(this)) }
+    }
+
+    private fun showLock() {
+        val lock = binding.appLock.root
+        lock.animate().cancel()
+        lock.alpha = 1f
+        lock.visibility = View.VISIBLE
+        binding.appLock.lockLogo.setActive(false, animate = false)
+        // Screen readers see only the lock while it is shown.
+        binding.navHostFragment.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        binding.navView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        lockedBack.isEnabled = true
+    }
+
+    private fun hideLock(animate: Boolean = true) {
+        val lock = binding.appLock.root
+        binding.navHostFragment.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        binding.navView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        lockedBack.isEnabled = false
+        if (!animate) {
+            lock.visibility = View.GONE
+            return
+        }
+        binding.appLock.lockLogo.setActive(true)
+        lock.animate().alpha(0f).setStartDelay(420).setDuration(260).setInterpolator(Motion.exit)
+            .withEndAction { lock.visibility = View.GONE; lock.alpha = 1f }
+            .start()
     }
 
     companion object {

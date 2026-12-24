@@ -84,6 +84,13 @@
             android:layout_marginTop="4dp"
             android:text="@string/perm_not_now" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_policy"
+            style="@style/Widget.Focus.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/perm_privacy_policy" />
+
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_restricted"
             style="@style/Widget.Focus.Card"

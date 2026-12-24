@@ -29,4 +29,8 @@ interface AppLimitDao {
     
     @Query("DELETE FROM app_limits WHERE packageName = :packageName")
     suspend fun deleteLimitByPackage(packageName: String)
+
+    /** Older versions filled this table; the current app doesn't use it, so it is emptied. */
+    @Query("DELETE FROM app_limits")
+    suspend fun deleteAll()
 }

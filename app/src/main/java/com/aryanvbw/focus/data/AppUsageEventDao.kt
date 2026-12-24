@@ -36,6 +36,10 @@ interface AppUsageEventDao {
     
     @Query("DELETE FROM app_usage_events WHERE timestamp < :cutoffDate")
     suspend fun deleteOldEvents(cutoffDate: Date)
+
+    /** Older versions filled this table; the current app doesn't use it, so it is emptied. */
+    @Query("DELETE FROM app_usage_events")
+    suspend fun deleteAll()
 }
 
 /**

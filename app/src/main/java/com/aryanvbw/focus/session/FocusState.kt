@@ -78,6 +78,30 @@ class FocusState(context: Context) {
 
     fun streak(now: Long = System.currentTimeMillis()): Int = FocusMath.streak(date(now)) { minutesOn(it) }
 
+    /**
+     * History retention: forgets per-day focus totals before [firstKept], except the days of the
+     * current streak, which stay until the streak ends.
+     */
+    fun pruneHistory(firstKept: LocalDate, now: Long = System.currentTimeMillis()) {
+        val keepFrom = FocusMath.retentionStart(firstKept, date(now), streak(now)) { minutesOn(it) }
+        val editor = prefs.edit()
+        for (key in prefs.all.keys) {
+            val d = dayOf(key) ?: continue
+            if (d.isBefore(keepFrom)) editor.remove(key)
+        }
+        editor.apply()
+    }
+
+    /** "Delete history": forgets focus totals and the streak. A running session keeps going. */
+    fun clearHistory() {
+        val editor = prefs.edit()
+        for (key in prefs.all.keys) if (dayOf(key) != null) editor.remove(key)
+        editor.remove(KEY_LAST_COMPLETED).apply()
+    }
+
+    private fun dayOf(key: String): LocalDate? =
+        DAY_KEY.matchEntire(key)?.let { runCatching { LocalDate.parse(it.groupValues[1]) }.getOrNull() }
+
     companion object {
         const val PREFS = "focus_state"
         private const val KEY_MANUAL = "manual_on"
@@ -85,6 +109,7 @@ class FocusState(context: Context) {
         private const val KEY_END = "session_end"
         private const val KEY_LENGTH = "session_minutes"
         private const val KEY_LAST_COMPLETED = "last_completed"
+        private val DAY_KEY = Regex("^(?:min|count)_(\\d{4}-\\d{2}-\\d{2})$")
 
         fun date(now: Long): LocalDate = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate()
         fun day(now: Long): String = date(now).toString()
@@ -118,6 +143,17 @@ object FocusMath {
     /** Last [days] dates, oldest first, ending today. */
     fun lastDays(today: LocalDate, days: Int = 7): List<LocalDate> =
         (days - 1 downTo 0).map { today.minusDays(it.toLong()) }
+
+    /**
+     * First day to keep when only the last [firstKept]..today window is wanted: moves earlier
+     * when the current streak (of [streak] days) started before the window.
+     */
+    fun retentionStart(firstKept: LocalDate, today: LocalDate, streak: Int, minutesOn: (LocalDate) -> Int): LocalDate {
+        if (streak <= 0) return firstKept
+        val lastStreakDay = if (minutesOn(today) > 0) today else today.minusDays(1)
+        val streakStart = lastStreakDay.minusDays(streak - 1L)
+        return if (streakStart.isBefore(firstKept)) streakStart else firstKept
+    }
 
     /** "24:59" or "1:05:00". */
     fun clock(ms: Long): String {

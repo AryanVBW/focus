@@ -6,7 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Focus is an Android app that backs the user out of distracting surfaces (Instagram Reels, YouTube Shorts, Stories, WhatsApp Status, Snapchat Spotlight, short-video websites) using Android's Accessibility Service, while the rest of each app keeps working. **Focus Mode** (switched on by hand or by a timed focus session) blocks every surface, closes the apps the user picked and turns passes off.
 
-Package: `com.aryanvbw.focus` | Min SDK 26 | Target SDK 35 | Kotlin + Java 17 | Views + ViewBinding (no Compose)
+Package: `com.aryanvbw.focus` | Min SDK 26 | Target and compile SDK 37 (Android 17) | Kotlin + Java 17 | Views + ViewBinding (no Compose)
+
+Build: AGP 9.5 with built-in Kotlin (no `kotlin-android` plugin), Kotlin 2.5, KSP for Room (no kapt), Gradle 9.9 (checksum-pinned wrapper), JDK 21. Release builds are shrunk with R8 (`app/proguard-rules.pro`) and signed only when `keystore.properties` exists (CI creates it from secrets; it and `keystore/` are git-ignored).
 
 ## Build Commands
 
@@ -43,9 +45,21 @@ Research behind the selectors and the roadmap: `docs/research/`. Feature audit a
 - **`session/FocusNotifications`**: one low-importance notification per session, with a system chronometer countdown and a timeout at the end.
 - **`util/AppSettings`** (default prefs): first run, onboarding and the default session length only.
 
+### Privacy (`privacy/`)
+
+- **`PrivacySettings`** (prefs `focus_privacy`): App lock, Block screenshots, history retention (7/30/90/365 days).
+- **`PrivacyData`**: retention (daily, keeps the days of the current streak), Delete history, Erase all data (`clearApplicationUserData`), and a one-time purge of data older versions stored (usage and notification tables, unused settings).
+- **`AppLock`**: androidx.biometric with `BIOMETRIC_WEAK or DEVICE_CREDENTIAL`; in-memory unlock state, 30 s grace after leaving. `MainActivity` covers everything with `view_app_lock` while locked. **`ScreenPrivacy`**: `FLAG_SECURE` and the recents preview.
+- The policy is `PRIVACY.md`, copied to `assets/privacy_policy.md` and shown by `PrivacyPolicyFragment` through `MarkdownLite`. `PrivacyPolicySyncTest` fails if the two differ: edit `PRIVACY.md`, then copy it. Keep both in line with the code (`docs/play-compliance.md` lists what Play Console needs).
+- Backups are off (`allowBackup=false`, `data_extraction_rules.xml`, `backup_rules.xml`).
+
+### Protection health
+
+`guard/Protection.status()` is the one place the UI asks about blocking: `ON`, `OFF`, `STALLED` (switched on but not connected for 4 s) or `BLOCKED_BY_ADVANCED_PROTECTION` (Android 17 Advanced Protection allows only accessibility tools; Focus must keep `isAccessibilityTool="false"`). The service sets `serviceInfo.packageNames` to the apps the guard acts on, and posts a "protection stopped" notification if it is destroyed during Focus Mode.
+
 ### Data
 
-- Room database `focus_database` (version 2). Only `blocked_content_events` is in use, read through `data/BlockStats` with local-day bounds. The other entities (`AppUsageEvent`, `AppLimit`, `NotificationEvent`, `AppMode`) are unused but kept, because dropping them needs a migration.
+- Room database `focus_database` (version 2, schema exported to `app/schemas/`). Only `blocked_content_events` is in use, read through `data/BlockStats` with local-day bounds. The other tables (`app_usage_events`, `app_limits`, `notification_events`, `app_modes`) are emptied once by `PrivacyData.purgeLegacyOnce` and otherwise unused; dropping them needs a migration.
 
 ### UI and navigation
 

@@ -22,9 +22,24 @@ The redesign on `feature/distraction-guard`, the commit after `793bcd7`, applied
 | 7. Background services | Done | `FocusMonitorService` and `UsageAnalyticsService` are deleted. The session notification uses the system chronometer and a timeout, so no service is needed. |
 | 8. A real focus session | Done | The Focus tab starts a 15 to 90 minute session that turns Focus Mode on until a stored end time. The countdown runs in the shade. Minutes and session counts are saved per day for Progress and the streak. Ending early does not count. |
 | 9. Dead code | Done | Everything in §9 is deleted, except the Room entities (dropping them needs a migration). Compose and dataBinding are removed. 83 unused drawables (old gradients and the coral and indigo icons), the Poppins font and the old pulse animations are removed too. |
-| 10. Lifecycle and accessibility | Mostly done | There are no ViewModels with `observeForever` left. Coroutines run on `viewLifecycleOwner.lifecycleScope`. Back is handled with `OnBackPressedDispatcher` and the splash can be skipped. Insets are handled for edge-to-edge. Still open: state descriptions for the Home mark for TalkBack. |
+| 10. Lifecycle and accessibility | Done | There are no ViewModels with `observeForever` left. Coroutines run on `viewLifecycleOwner.lifecycleScope`. Back is handled with `OnBackPressedDispatcher` and the splash can be skipped. Insets are handled for edge-to-edge. The Home mark has a state description for TalkBack. |
 
 Also fixed: `QUERY_ALL_PACKAGES`, `SYSTEM_ALERT_WINDOW` and the unused `BIND_ACCESSIBILITY_SERVICE` uses-permission are removed from the manifest (package visibility now uses `<queries>`). The two lint errors (`MissingPermission`, `NewApi`) are fixed and the stale lint baseline is regenerated.
+
+### Production, privacy and Android 17 (follow-up)
+
+| Area | What changed |
+|---|---|
+| Android 17 | `compileSdk`/`targetSdk` 37, build tools 37. AGP 9.5 with built-in Kotlin, Kotlin 2.5, KSP for Room, Gradle 9.9 with a pinned checksum. Predictive back is on. Checked on an Android 17 (API 37) emulator. |
+| Advanced Protection | On Android 17, Advanced Protection switches non-tool accessibility services off. Focus detects this (`AdvancedProtectionManager`) and says so on Home, Block, Settings and the permission screen. It doesn't pretend to be an accessibility tool. |
+| Protection health | One status for the whole UI: on, off, not running (switched on but not connected) or blocked by Advanced Protection. A notification appears if protection stops during a focus session. |
+| Service scope | `serviceInfo.packageNames` is limited to the supported apps, the browsers and the apps the user picked, so no other app's events reach Focus. |
+| Privacy controls | Settings › Privacy & data: App lock (biometric or screen lock), Block screenshots, Keep history (7/30/90/365 days, default 30), Delete history, Erase all data, and the privacy policy. |
+| Retention and clean-up | History older than the chosen window is deleted daily, except the current streak. A one-time purge removes the usage and notification history older versions stored. |
+| Backups | Off: `allowBackup=false`, plus data extraction and backup rules that exclude everything. |
+| Privacy policy | `PRIVACY.md`, shown in the app as well (a test keeps the two copies identical), and linked from the disclosure. Play Console answers are in `docs/play-compliance.md`. |
+| Release build | R8 shrinking and obfuscation (`proguard-rules.pro` strips debug logs). Signing happens only when `keystore.properties` exists. The keystore and passwords are no longer tracked in git. CI uses JDK 21. |
+| Accessibility of the UI | Tertiary text is at least 4.5:1 on every background it is used on. White text on filled buttons is 5.5:1. Settings switches expose their role and state, the Home mark has an on/off state description, and headings are marked. |
 
 ---
 

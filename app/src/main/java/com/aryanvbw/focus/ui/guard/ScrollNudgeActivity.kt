@@ -8,6 +8,7 @@ import androidx.core.view.WindowCompat
 import com.aryanvbw.focus.R
 import com.aryanvbw.focus.databinding.ActivityScrollNudgeBinding
 import com.aryanvbw.focus.guard.GuardBus
+import com.aryanvbw.focus.privacy.ScreenPrivacy
 import com.aryanvbw.focus.ui.common.Motion
 import com.aryanvbw.focus.ui.common.padForSystemBars
 import com.aryanvbw.focus.ui.common.staggerIn
@@ -23,6 +24,7 @@ class ScrollNudgeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ScreenPrivacy.apply(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityScrollNudgeBinding.inflate(layoutInflater)
         setContentView(binding.root)

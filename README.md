@@ -82,12 +82,21 @@ Focus reads the screen of the apps it supports, and the address bar of browsers,
 
 - **On-device only**: Focus has no account, no ads, no analytics and no internet permission
 - **No personal data**: it does not read messages or passwords; it stores only what was blocked (app, kind and time) and your focus minutes
+- **Your controls** (Settings › Privacy & data):
+  - **App lock**: your fingerprint, face or screen lock to open Focus
+  - **Block screenshots**: hides Focus from screenshots, recordings and recent apps
+  - **Keep history**: 7, 30, 90 days or 1 year; older history is deleted automatically
+  - **Delete history** and **Erase all data**: delete history or everything at once
+- **No backups**: Focus data is excluded from cloud backup and device transfer
+- **Privacy policy**: [PRIVACY.md](PRIVACY.md), also in the app under Settings › Privacy & data
 
 ### Permissions
 
-- **Accessibility Service** (required): to recognise distractions and press Back, Home or a tab for you
-- **Notifications** (optional, Android 13+): for the focus-session countdown
+- **Accessibility Service** (required): to recognise distractions and press Back, Home or a tab for you. Focus asks Android only for events from the apps it acts on.
+- **Notifications** (optional, Android 13+): for the focus-session countdown, and an alert if protection stops during a session
+- **Biometric / screen lock** (only with App lock): Android checks it and only tells Focus whether it matched
 - **Vibrate**: for the light tick when something is blocked
+- **Advanced Protection status** (Android 17): no prompt; lets Focus explain when Android's Advanced Protection switches non-accessibility-tool services off
 
 ## 💾 Installation & Setup
 
@@ -112,11 +121,13 @@ See [Deployment Documentation](.github/DEPLOYMENT_QUICK_REFERENCE.md) for detail
 
 ## 💻 Technical Details
 
-- **Kotlin**, Views with ViewBinding, Material 3 (dark theme), Navigation component
+- **Targets Android 17** (API 37), runs on Android 8.0 and later
+- **Kotlin**, Views with ViewBinding, Material 3 (dark theme), Navigation component; AGP 9 with built-in Kotlin, KSP for Room
+- **Release builds** are shrunk and obfuscated with R8
 - **Accessibility guard** (`guard/`): a rule engine over the accessibility tree, unit-tested with real UI dumps
 - **State**: small SharedPreferences stores for blocking choices and Focus Mode, Room for the block history
 - **Coroutines** for background work; no background services
-- Architecture notes for contributors: [CLAUDE.md](CLAUDE.md)
+- Architecture notes for contributors: [CLAUDE.md](CLAUDE.md); Play Console answers: [docs/play-compliance.md](docs/play-compliance.md)
 
 ## 👏 Acknowledgments
 
@@ -126,7 +137,7 @@ See [Deployment Documentation](.github/DEPLOYMENT_QUICK_REFERENCE.md) for detail
 
 ## 📝 Future Roadmap
 
-- **Health checks**: a notification when the accessibility service stops, and a "Test now" button per app
+- **Health checks**: a "Test now" button per app
 - **Remote rule updates**: signed rule files, so selectors can be fixed without an app update
 - **Block schedules**: Focus Mode on a timetable
 - **Custom websites**: your own list of domains to block in browsers

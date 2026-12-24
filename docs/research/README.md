@@ -67,20 +67,22 @@ Covered in this version:
 1. **Check every surface on a phone with real accounts.** Instagram, WhatsApp, Snapchat and
    Facebook need a logged-in device. Save the `uiautomator dump` files as test fixtures, as the
    YouTube ones in `app/src/test/resources/fixtures/` are.
-2. **Health checks.** Notify when the accessibility service stops. Add a "Test now" button per
-   app. Flag a supported app that is opened repeatedly with no detection on its installed version.
+2. **Health checks.** Add a "Test now" button per app. Flag a supported app that is opened
+   repeatedly with no detection on its installed version. (Done: the app now shows when the
+   service is switched on but not running, or blocked by Android 17 Advanced Protection, and
+   notifies when protection stops during a focus session.)
 3. **Remote rule updates.** Serve `guard_rules.json` from this repository, verify a signature,
    and fall back to the bundled copy. This needs the INTERNET permission, which the app does
    not have today.
-4. **Scope the service.** Set `packageNames` at runtime to the apps that need it. Inspect
-   picture-in-picture and split-screen windows: today only the active window is checked, so a
-   Short that keeps playing in YouTube's mini player after a pass is not caught.
+4. **Inspect other windows.** Picture-in-picture and split-screen windows: today only the
+   active window is checked, so a Short that keeps playing in YouTube's mini player after a pass
+   is not caught. (Done: `packageNames` is set at runtime to the supported apps, browsers and
+   the apps the user picked.)
 5. **More surfaces.** Instagram Explore and the feed's Shorts shelf (both need an overlay),
    Instagram Lite and Facebook Lite, ShareChat, Moj, JioHotstar Tadka and Netflix Clips.
-6. **Google Play readiness.** See section 7 of [03-android-platform.md](03-android-platform.md):
-   the declaration video and the Android 17 Advanced Protection notice. `QUERY_ALL_PACKAGES`,
-   `KILL_BACKGROUND_PROCESSES` and `SYSTEM_ALERT_WINDOW` are already gone, and the in-app
-   disclosure screen comes before the system setting.
+6. **Google Play readiness.** Record the declaration video described in
+   [../play-compliance.md](../play-compliance.md). The Play Console answers, the privacy policy,
+   the Advanced Protection notice and the target API (37) are done.
 
 Done since the first version: the legacy detectors (`ContentDetector`, `VideoContentDetector`,
 `ScrollBlockingHandler`, gesture injection) are deleted, and whole-app blocking runs through

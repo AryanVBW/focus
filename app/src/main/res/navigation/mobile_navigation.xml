@@ -46,6 +46,12 @@
         tools:layout="@layout/fragment_blocked_apps"/>
 
     <fragment
+        android:id="@+id/navigation_privacy_policy"
+        android:name="com.aryanvbw.focus.ui.settings.PrivacyPolicyFragment"
+        android:label="@string/policy_title"
+        tools:layout="@layout/fragment_privacy_policy" />
+
+    <fragment
         android:id="@+id/navigation_permission_accessibility"
         android:name="com.aryanvbw.focus.ui.AccessibilityPermissionFragment"
         android:label="@string/perm_title" />
