@@ -82,9 +82,12 @@
           "id": "whatsapp.channels",
           "title": "Channels",
           "kind": "channels",
-          "description": "Opening a channel or browsing the channel directory.",
+          "description": "Opening a channel or browsing the channel directory. The Updates tab itself stays usable.",
           "default": "block",
-          "detect": { "viewId": ["newsletter_quick_forwarding_pill_container_key", "follow_channel_button"] },
+          "detect": { "anyOf": [
+            { "viewId": ["newsletter_quick_forwarding_pill_container_key"] },
+            { "allOf": [ { "viewId": ["follow_channel_button"] }, { "not": { "viewId": ["updates_list"] } } ] }
+          ]},
           "exit": [ { "action": "back" } ]
         },
         {
@@ -118,9 +121,12 @@
           "id": "whatsapp_business.channels",
           "title": "Channels",
           "kind": "channels",
-          "description": "Opening a channel or browsing the channel directory.",
+          "description": "Opening a channel or browsing the channel directory. The Updates tab itself stays usable.",
           "default": "block",
-          "detect": { "viewId": ["newsletter_quick_forwarding_pill_container_key", "follow_channel_button"] },
+          "detect": { "anyOf": [
+            { "viewId": ["newsletter_quick_forwarding_pill_container_key"] },
+            { "allOf": [ { "viewId": ["follow_channel_button"] }, { "not": { "viewId": ["updates_list"] } } ] }
+          ]},
           "exit": [ { "action": "back" } ]
         }
       ]

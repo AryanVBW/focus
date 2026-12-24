@@ -136,6 +136,22 @@ class RuleEvaluatorTest {
     }
 
     @Test
+    fun `channel suggestions on the updates tab do not block the tab`() {
+        val wa = "com.whatsapp"
+        val updatesTab = screen(
+            wa,
+            n(id = "$wa:id/updates_list", bounds = Bounds(0, 250, 1080, 2200)),
+            n(id = "$wa:id/follow_channel_button", bounds = Bounds(800, 1500, 1040, 1580)),
+        )
+        val channels = rules.rule("whatsapp.channels")!!
+        assertFalse(RuleEvaluator.matches(channels.detect, EvalScope(updatesTab)))
+        // Only the opt-in "whole Updates tab" rule may claim this screen.
+        assertEquals("whatsapp.updates", detect(updatesTab))
+        val insideChannel = screen(wa, n(id = "$wa:id/newsletter_quick_forwarding_pill_container_key", bounds = Bounds(900, 900, 1040, 980)))
+        assertEquals("whatsapp.channels", detect(insideChannel))
+    }
+
+    @Test
     fun `whatsapp updates tab is off by default but detectable`() {
         val wa = "com.whatsapp"
         val rule = rules.rule("whatsapp.updates")!!

@@ -45,7 +45,9 @@ class GuardController(
     private val lastEvalAt = HashMap<String, Long>()
     private val interactedAt = HashMap<String, Long>()
     private val visits = HashMap<String, Visit>()
+    private val endedVisits = HashMap<String, EndedVisit>()
     private val lastChatScreenAt = HashMap<String, Long>()
+    private val nonChatSince = HashMap<String, Long>()
     private val suppressUntil = HashMap<String, Long>()
     private val recentExits = HashMap<String, ArrayDeque<Long>>()
     private val pendingUsage = HashMap<String, Long>()
@@ -62,6 +64,9 @@ class GuardController(
         var missingSince = 0L
         var swiped = false
     }
+
+    /** What an allowed visit had earned, kept briefly so an interruption doesn't reset it. */
+    private class EndedVisit(val ruleId: String, val openedFromChat: Boolean, val swiped: Boolean, val endedAt: Long)
 
     private class Incident(val pkg: String, val rule: SurfaceRule) {
         var step = 0
@@ -166,10 +171,9 @@ class GuardController(
         val tree = A11yUiTree(root)
         val fg = tree.packageName ?: return
         if (fg == ownPackage) return
-        if (fg != pkg && !rules.watches(fg)) {
-            endVisit(pkg, now, force = true)
-            return
-        }
+        // Only one app is in front: visits in any other app are over.
+        if (visits.keys.any { it != fg }) visits.keys.filter { it != fg }.forEach { endVisit(it, now, force = true) }
+        if (fg != pkg && !rules.watches(fg)) return
 
         val app = rules.appsByPackage[fg]
         val candidates = app?.surfaces ?: if (fg in rules.browsersByPackage) rules.webRules else return
@@ -181,10 +185,17 @@ class GuardController(
         if (hit == null) {
             endVisit(fg, now, force = false)
             val chat = app?.chatContext
-            if (app != null && chat != null && app.surfaces.any { settings.mode(it) == GuardMode.ALLOW_FROM_CHATS } &&
-                RuleEvaluator.matches(chat, scope)
-            ) {
-                lastChatScreenAt[fg] = now
+            if (app != null && chat != null && app.surfaces.any { settings.mode(it) == GuardMode.ALLOW_FROM_CHATS }) {
+                // Remember whether the screen before the surface was a chat, so leaving a chat and
+                // opening the Reels tab is not mistaken for "opened from a chat". A non-chat screen
+                // must last NON_CHAT_CONFIRM_MS: the frames of the chat-to-player transition don't count.
+                if (RuleEvaluator.matches(chat, scope)) {
+                    lastChatScreenAt[fg] = now
+                    nonChatSince.remove(fg)
+                } else {
+                    val since = nonChatSince.getOrPut(fg) { now }
+                    if (now - since >= NON_CHAT_CONFIRM_MS) lastChatScreenAt.remove(fg)
+                }
             }
             return
         }
@@ -210,6 +221,7 @@ class GuardController(
                 accrue(visit, now)
                 flushUsage(now, force = true)
                 visits.remove(fg)
+                endedVisits.remove(fg)
                 publishChatVisits()
                 startIncident(fg, hit, decision.reason)
             }
@@ -224,13 +236,19 @@ class GuardController(
 
     private fun visitFor(pkg: String, rule: SurfaceRule, now: Long): Visit {
         visits[pkg]?.let {
-            if (it.rule.id == rule.id) {
+            val stale = it.missingSince != 0L && now - it.missingSince >= VISIT_GRACE_MS
+            if (it.rule.id == rule.id && !stale) {
                 it.missingSince = 0L
                 return it
             }
         }
-        val fromChat = now - (lastChatScreenAt[pkg] ?: 0L) < CHAT_CONTEXT_TTL_MS
+        // Coming back to the same surface soon after an interruption (Recents, the share sheet,
+        // a call) resumes the old visit's state instead of judging it afresh.
+        val resumed = endedVisits.remove(pkg)?.takeIf { it.ruleId == rule.id && now - it.endedAt < RESUME_WINDOW_MS }
+        val fromChat = resumed?.openedFromChat ?: (now - (lastChatScreenAt[pkg] ?: 0L) < CHAT_CONTEXT_TTL_MS)
+        nonChatSince.remove(pkg)
         return Visit(rule, now, fromChat).also {
+            it.swiped = resumed?.swiped ?: false
             visits[pkg] = it
             publishChatVisits()
         }
@@ -248,6 +266,7 @@ class GuardController(
             if (now - v.missingSince < VISIT_GRACE_MS) return
         }
         visits.remove(pkg)
+        endedVisits[pkg] = EndedVisit(v.rule.id, v.openedFromChat, v.swiped, now)
         publishChatVisits()
         flushUsage(now, force = true)
     }
@@ -412,6 +431,8 @@ class GuardController(
         private const val POST_EXIT_COOLDOWN_MS = 350L
         private const val VISIT_GRACE_MS = 1_500L
         private const val CHAT_CONTEXT_TTL_MS = 15_000L
+        private const val NON_CHAT_CONFIRM_MS = 700L
+        private const val RESUME_WINDOW_MS = 60_000L
         private const val SWIPE_IGNORE_MS = 800L
         private const val TICK_MS = 4_000L
         private const val MAX_TICK_MS = 5_000L

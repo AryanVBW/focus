@@ -20,6 +20,8 @@ Date: 24 Dec 2026. Companion to [01-competitors.md](01-competitors.md) (market a
   its view hierarchy dumped with `uiautomator` on Home, on the Shorts tab, and after Back.
   Instagram, WhatsApp, Snapchat and Facebook need an account, so they were checked only through
   their resource tables.
+- **Tools the request named.** The "REA from Open" toolkit could not be identified, so the
+  standard open tools above were used instead.
 - **What is stored.** Decompiled code stays outside the repository (`~/focus-re`). This file
   records only techniques and the names of view ids, which describe the target apps' UI.
   No competitor code was copied into Focus.
@@ -63,6 +65,23 @@ keeps its logic in Dart and only exposes browser address-bar ids in Java.
 5. **The best exits switch tabs before pressing Back.** On a tab, Back may leave the app
    entirely, for example when Instagram opens straight into Reels. Tapping the Home tab keeps
    the user in the app. Block Scroll and the best apps check again afterwards and fall back to Back.
+
+## Running the competitors on the emulator
+
+All runs used a throwaway Android 16 (API 36, arm64) test emulator with YouTube 20.10.41 signed
+out. Only one blocker was enabled at a time.
+
+| App | Result |
+|---|---|
+| NoScroll, Curizic (`com.newswarajya.noswipe.reelshortblocker` 2.1.4) | Could not run. APKPure only has its 32-bit (`armeabi-v7a`) native split, and Android 16 emulator images are 64-bit only. The base APK refuses to install without that split. Making it run would mean re-signing someone else's app, which was not done. Its behaviour above comes from static analysis only. |
+| NoScroll (`uz.ravshanbaxranov.noscroll` 1.8.0) | Installs, then exits: Google Play's licence check (PairIP) fails without the Play Store and kills the process, so the accessibility service never binds. |
+| 12 of the 16 apps | Contain the same PairIP licence check, so they only run when installed from Google Play. |
+| No Shorts (`com.app.noshorts` 1.3) | Ran. Its service asks for every event type and every feedback type. Blocking is off until the user flips a per-app switch. With Shorts switched on, YouTube was back on Home within 0.9 s in 3 of 3 runs, and no message was shown. |
+| Focus (this build) | Detects the Shorts tab 200–300 ms after the tap (the guard's own log), taps Home, and shows the block card. 3 of 3 runs, plus daily limit, pass, browser and scroll-nudge runs. |
+
+One platform detail showed up during these runs: force-stopping an app unbinds its
+accessibility service, and the system did not bind it again until the setting was toggled.
+A crash, by contrast, is restarted automatically. Focus should tell users not to force-stop it.
 
 ## Selectors checked against the current target versions
 
