@@ -24,22 +24,20 @@ on:
         default: '100'
         type: string
   
-  # Automatic deployment on push to specific branches
+  # Automatic deployment: pushes to the release branches go to their testing track, and a
+  # version tag goes to production. (One "push" key: YAML does not allow it twice.)
   push:
     branches:
       - 'release/internal'    # Auto-deploy to internal testing
       - 'release/alpha'        # Auto-deploy to alpha testing
       - 'release/beta'         # Auto-deploy to beta testing
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'  # e.g., v2.0.4
     paths-ignore:
       - '**.md'
       - 'docs/**'
       - '.gitignore'
       - 'LICENSE'
-  
-  # Production deployment on version tags
-  push:
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'  # e.g., v2.0.4
 
 jobs:
   # Job to determine the release track based on trigger
@@ -49,6 +47,8 @@ jobs:
     outputs:
       track: ${{ steps.set-track.outputs.track }}
       rollout: ${{ steps.set-track.outputs.rollout }}
+      status: ${{ steps.rollout.outputs.status }}
+      fraction: ${{ steps.rollout.outputs.fraction }}
     
     steps:
       - name: Set release track
@@ -81,6 +81,27 @@ jobs:
             echo "track=internal" >> $GITHUB_OUTPUT
             echo "rollout=100" >> $GITHUB_OUTPUT
             echo "⚠️ Unknown trigger - defaulting to internal track"
+          fi
+
+      # Play wants a staged rollout as status "inProgress" plus a fraction between 0 and 1.
+      # GitHub expressions can't divide, so it is worked out here. Testing tracks always
+      # roll out to everyone on them.
+      - name: Work out rollout status
+        id: rollout
+        env:
+          TRACK: ${{ steps.set-track.outputs.track }}
+          ROLLOUT: ${{ steps.set-track.outputs.rollout }}
+        run: |
+          if ! [[ "$ROLLOUT" =~ ^[0-9]+$ ]] || [ "$ROLLOUT" -lt 1 ] || [ "$ROLLOUT" -gt 100 ]; then
+            echo "Rollout percentage must be a whole number from 1 to 100 (got '$ROLLOUT')" >&2
+            exit 1
+          fi
+          if [ "$TRACK" = "production" ] && [ "$ROLLOUT" -lt 100 ]; then
+            echo "status=inProgress" >> $GITHUB_OUTPUT
+            echo "fraction=$(awk -v r="$ROLLOUT" 'BEGIN { printf "%.2f", r / 100 }')" >> $GITHUB_OUTPUT
+          else
+            echo "status=completed" >> $GITHUB_OUTPUT
+            echo "fraction=" >> $GITHUB_OUTPUT
           fi
 
   # Main build and deploy job
@@ -216,15 +237,15 @@ jobs:
       # Using the official Google Play upload action
       # The service account JSON is passed directly from secrets (more secure than creating a file)
       - name: Deploy to Google Play Console
-        uses: r0adkll/upload-google-play@v1.1.3
+        uses: r0adkll/upload-google-play@v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
           packageName: com.aryanvbw.focus
           releaseFiles: ${{ steps.verify_build.outputs.aab_path }}
           track: ${{ needs.determine-track.outputs.track }}
-          status: completed
+          status: ${{ needs.determine-track.outputs.status }}
           inAppUpdatePriority: 2
-          userFraction: ${{ needs.determine-track.outputs.rollout != '100' && (needs.determine-track.outputs.rollout / 100.0) || '' }}
+          userFraction: ${{ needs.determine-track.outputs.fraction }}
           whatsNewDirectory: .github/whatsnew  # Optional: Release notes directory
           mappingFile: app/build/outputs/mapping/release/mapping.txt  # ProGuard mapping file
       
