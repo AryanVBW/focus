@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.preference.PreferenceManager
 import com.aryanvbw.focus.session.FocusMath
+import com.aryanvbw.focus.ui.theme.Palette
 
 /**
  * App-level preferences that are not about blocking: first run, onboarding and the default
@@ -27,6 +28,11 @@ class AppSettings(context: Context) {
     fun getTimerLength(): Int = FocusMath.nearestLength(prefs.getInt(KEY_TIMER_LENGTH, FocusMath.DEFAULT_LENGTH))
     fun setTimerLength(minutes: Int) = prefs.edit().putInt(KEY_TIMER_LENGTH, FocusMath.nearestLength(minutes)).apply()
 
+    /** The colour theme chosen in Settings › Appearance. */
+    var palette: Palette
+        get() = Palette.fromKey(prefs.getString(KEY_PALETTE, null))
+        set(v) = prefs.edit().putString(KEY_PALETTE, v.key).apply()
+
     /**
      * Older builds switched Focus Mode on silently when accessibility was granted, using these
      * keys. Focus Mode is now explicit, so clear them once.
@@ -46,5 +52,6 @@ class AppSettings(context: Context) {
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         private const val KEY_TIMER_LENGTH = "timer_length"
         private const val KEY_LEGACY_CLEARED = "legacy_focus_mode_cleared"
+        private const val KEY_PALETTE = "palette"
     }
 }

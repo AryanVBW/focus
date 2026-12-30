@@ -17,6 +17,7 @@ import com.aryanvbw.focus.guard.Protection
 import com.aryanvbw.focus.privacy.AppLock
 import com.aryanvbw.focus.privacy.ScreenPrivacy
 import com.aryanvbw.focus.ui.common.Motion
+import com.aryanvbw.focus.ui.theme.applyPalette
 import com.aryanvbw.focus.util.AppSettings
 
 class MainActivity : AppCompatActivity() {
@@ -31,6 +32,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        applyPalette()
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         ScreenPrivacy.apply(this)

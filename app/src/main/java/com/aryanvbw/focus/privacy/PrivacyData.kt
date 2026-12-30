@@ -23,7 +23,7 @@ object PrivacyData {
 
     /** Keys older versions kept in the default preferences that this version still reads. */
     private val CURRENT_DEFAULT_KEYS = setOf(
-        "first_time_user", "onboarding_completed", "timer_length", "legacy_focus_mode_cleared",
+        "first_time_user", "onboarding_completed", "timer_length", "legacy_focus_mode_cleared", "palette",
     )
 
     /** Removes history older than the chosen window. Runs at most once a day unless [force]. */

@@ -105,7 +105,7 @@
                     android:padding="12dp"
                     android:text="@string/guard_focus_banner"
                     android:textAppearance="@style/TextAppearance.Focus.BodySmall"
-                    android:textColor="@color/iris_100"
+                    android:textColor="?attr/fxAccent100"
                     android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -168,6 +168,6 @@
             android:layout_marginTop="20dp"
             android:gravity="center"
             android:textAppearance="@style/TextAppearance.Focus.BodySmall"
-            android:textColor="@color/text_3" />
+            android:textColor="?attr/fxText3" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

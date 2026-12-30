@@ -52,7 +52,7 @@
                 android:fontFamily="@font/inter_semibold"
                 android:gravity="center_vertical"
                 android:paddingHorizontal="12dp"
-                android:textColor="@color/text_2"
+                android:textColor="?attr/fxText2"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -79,7 +79,7 @@
                     android:contentDescription="@null"
                     android:padding="9dp"
                     android:src="@drawable/ic_shield"
-                    app:tint="@color/iris_100" />
+                    app:tint="?attr/fxAccent100" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -102,7 +102,7 @@
                         android:layout_marginTop="2dp"
                         android:text="@string/home_protection_off_body"
                         android:textAppearance="@style/TextAppearance.Focus.BodySmall"
-                        android:textColor="@color/iris_200" />
+                        android:textColor="?attr/fxAccent200" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
@@ -152,7 +152,7 @@
                 android:gravity="center"
                 android:minLines="2"
                 android:textAppearance="@style/TextAppearance.Focus.BodySmall"
-                android:textColor="@color/iris_200" />
+                android:textColor="?attr/fxAccent200" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -175,7 +175,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
-                    android:backgroundTint="@color/iris_950"
+                    android:backgroundTint="@color/frost"
                     android:maxLines="1"
                     android:text="@string/home_focus_on" />
             </LinearLayout>
@@ -242,7 +242,7 @@
                     android:contentDescription="@null"
                     android:padding="10dp"
                     android:src="@drawable/ic_block"
-                    app:tint="@color/iris_300" />
+                    app:tint="?attr/fxAccent300" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -302,7 +302,7 @@
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="center_vertical"
                         android:text="@string/home_manage"
-                        android:textColor="@color/brand_text"
+                        android:textColor="?attr/fxBrandText"
                         android:textSize="13sp" />
                 </LinearLayout>
 

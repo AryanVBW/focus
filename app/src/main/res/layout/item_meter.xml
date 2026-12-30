@@ -18,7 +18,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textAppearance="@style/TextAppearance.Focus.Body"
-            android:textColor="@color/text_1"
+            android:textColor="?attr/fxText1"
             android:textSize="14sp" />
 
         <TextView
@@ -27,7 +27,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/inter_semibold"
             android:fontFeatureSettings="tnum"
-            android:textColor="@color/text_2"
+            android:textColor="?attr/fxText2"
             android:textSize="14sp" />
     </LinearLayout>
 

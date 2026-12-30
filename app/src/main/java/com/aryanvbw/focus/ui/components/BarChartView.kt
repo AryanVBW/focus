@@ -11,12 +11,12 @@ import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.PathInterpolator
-import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import com.aryanvbw.focus.R
+import com.aryanvbw.focus.ui.theme.themeColor
 import kotlin.math.max
 
-/** Seven rounded bars in Iris: today in full brand, earlier days in a deep tone. Bars grow in. */
+/** Seven rounded bars: today in full accent, earlier days in a deep tone. Bars grow in. */
 class BarChartView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
     private var values: List<Float> = emptyList()
@@ -26,20 +26,20 @@ class BarChartView @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     private val density = resources.displayMetrics.density
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val emptyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ContextCompat.getColor(context, R.color.surface_3) }
-    private val dimColor = ContextCompat.getColor(context, R.color.iris_800)
-    private val brandTop = ContextCompat.getColor(context, R.color.iris_300)
-    private val brandBottom = ContextCompat.getColor(context, R.color.iris_600)
+    private val emptyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.themeColor(R.attr.fxSurface3) }
+    private val dimColor = context.themeColor(R.attr.fxAccent800)
+    private val brandTop = context.themeColor(R.attr.fxAccent300)
+    private val brandBottom = context.themeColor(R.attr.fxAccent600)
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         textSize = 12f * density
-        color = ContextCompat.getColor(context, R.color.text_3)
+        color = context.themeColor(R.attr.fxText3)
         typeface = ResourcesCompat.getFont(context, R.font.inter_medium)
     }
-    private val todayLabelPaint = Paint(labelPaint).apply { color = ContextCompat.getColor(context, R.color.iris_200) }
+    private val todayLabelPaint = Paint(labelPaint).apply { color = context.themeColor(R.attr.fxAccent200) }
     private val valuePaint = Paint(labelPaint).apply {
         textSize = 11f * density
-        color = ContextCompat.getColor(context, R.color.text_2)
+        color = context.themeColor(R.attr.fxText2)
         typeface = ResourcesCompat.getFont(context, R.font.inter_semibold)
     }
     private val rect = RectF()

@@ -25,6 +25,7 @@ import com.aryanvbw.focus.ui.common.dp
 import com.aryanvbw.focus.ui.common.padForSystemBars
 import com.aryanvbw.focus.ui.common.tick
 import com.aryanvbw.focus.ui.components.FocusLogoView
+import com.aryanvbw.focus.ui.theme.applyPalette
 import com.aryanvbw.focus.util.AppSettings
 
 /** Three short pages, each with its own moving illustration, then the protection set-up. */
@@ -41,6 +42,7 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        applyPalette()
         super.onCreate(savedInstanceState)
         ScreenPrivacy.apply(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)

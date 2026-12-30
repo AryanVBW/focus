@@ -38,7 +38,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/inter_semibold"
-                    android:textColor="@color/text_1"
+                    android:textColor="?attr/fxText1"
                     android:textSize="15sp" />
 
                 <TextView
@@ -47,7 +47,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:fontFamily="@font/inter_regular"
-                    android:textColor="@color/text_2"
+                    android:textColor="?attr/fxText2"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -62,7 +62,7 @@
                 android:minWidth="0dp"
                 android:paddingHorizontal="14dp"
                 android:textAllCaps="false"
-                android:textColor="@color/iris_100"
+                android:textColor="?attr/fxAccent100"
                 android:textSize="13sp" />
         </LinearLayout>
 

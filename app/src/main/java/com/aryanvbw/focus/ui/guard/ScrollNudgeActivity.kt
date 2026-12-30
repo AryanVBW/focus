@@ -12,6 +12,7 @@ import com.aryanvbw.focus.privacy.ScreenPrivacy
 import com.aryanvbw.focus.ui.common.Motion
 import com.aryanvbw.focus.ui.common.padForSystemBars
 import com.aryanvbw.focus.ui.common.staggerIn
+import com.aryanvbw.focus.ui.theme.applyPalette
 
 /**
  * Full-screen pause after a long scrolling session, with a paced breathing guide.
@@ -23,6 +24,7 @@ class ScrollNudgeActivity : AppCompatActivity() {
     private var answered = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        applyPalette()
         super.onCreate(savedInstanceState)
         ScreenPrivacy.apply(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)

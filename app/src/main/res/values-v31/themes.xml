@@ -1,11 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12+ system splash: same Ink background and the Focus mark, so the hand-off
-         to the in-app logo animation is seamless. -->
+    <!-- Android 12+ system splash: the palette's background and mark, so the hand-off to the
+         in-app logo animation is seamless. The system draws it before the app runs, so these
+         are fixed colours; SplashScreen.setSplashScreenTheme picks the chosen one. -->
     <style name="Theme.Focus.Splash">
-        <item name="android:navigationBarColor">@color/bg</item>
-        <item name="android:windowSplashScreenBackground">@color/bg</item>
+        <item name="android:navigationBarColor">@color/moss_950</item>
+        <item name="android:windowSplashScreenBackground">@color/moss_950</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">@color/bg</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/moss_950</item>
+    </style>
+    <style name="Theme.Focus.Splash.KPop">
+        <item name="android:navigationBarColor">@color/ink_950</item>
+        <item name="android:windowSplashScreenBackground">@color/ink_950</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_kpop</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/ink_950</item>
+    </style>
+    <style name="Theme.Focus.Splash.Sand">
+        <item name="android:navigationBarColor">@color/clay_950</item>
+        <item name="android:windowSplashScreenBackground">@color/clay_950</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_sand</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/clay_950</item>
     </style>
 </resources>

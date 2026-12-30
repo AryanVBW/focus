@@ -1,8 +1,8 @@
 package com.aryanvbw.focus.guard
 
 import android.accessibilityservice.AccessibilityService
-import android.annotation.SuppressLint
 import android.animation.ObjectAnimator
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.PixelFormat
 import android.os.Build
@@ -11,7 +11,6 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.util.Log
-import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -25,6 +24,7 @@ import android.widget.Toast
 import com.aryanvbw.focus.R
 import com.aryanvbw.focus.ui.components.FocusLogoView
 import com.aryanvbw.focus.ui.guard.ScrollNudgeActivity
+import com.aryanvbw.focus.ui.theme.paletteContext
 
 /** Main-thread UI shown by the guard: the "blocked" card, toasts, haptics and the scroll nudge. */
 class GuardFeedback(private val service: AccessibilityService) {
@@ -38,7 +38,7 @@ class GuardFeedback(private val service: AccessibilityService) {
     fun showBlocked(title: String, subtitle: String, actionLabel: String?, onAction: () -> Unit) {
         dismiss()
         try {
-            val ctx = ContextThemeWrapper(service, R.style.Theme_Focus)
+            val ctx = service.paletteContext()
             // Added straight to WindowManager, so there is no parent to inflate against.
             @SuppressLint("InflateParams")
             val view = LayoutInflater.from(ctx).inflate(R.layout.overlay_guard_feedback, null)

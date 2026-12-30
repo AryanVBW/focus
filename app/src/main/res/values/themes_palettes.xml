@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The three palettes. Sage is the default and lives in the base theme; K-pop and Sand are
+  overlays applied on top of it (ui/theme/Palette.kt). Each must set every attribute.
+-->
+<resources>
+    <!-- Sage (default): muted green on warm olive-grey -->
+    <style name="Theme.Focus.Base" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="fxAccent50">@color/sage_50</item>
+        <item name="fxAccent100">@color/sage_100</item>
+        <item name="fxAccent200">@color/sage_200</item>
+        <item name="fxAccent300">@color/sage_300</item>
+        <item name="fxAccent400">@color/sage_400</item>
+        <item name="fxAccent500">@color/sage_500</item>
+        <item name="fxAccent600">@color/sage_600</item>
+        <item name="fxAccent700">@color/sage_700</item>
+        <item name="fxAccent800">@color/sage_800</item>
+        <item name="fxAccent900">@color/sage_900</item>
+        <item name="fxAccent950">@color/sage_950</item>
+        <item name="fxNeutral100">@color/moss_100</item>
+        <item name="fxNeutral200">@color/moss_200</item>
+        <item name="fxNeutral300">@color/moss_300</item>
+        <item name="fxNeutral400">@color/moss_400</item>
+        <item name="fxNeutral450">@color/moss_450</item>
+        <item name="fxNeutral500">@color/moss_500</item>
+        <item name="fxNeutral600">@color/moss_600</item>
+        <item name="fxNeutral700">@color/moss_700</item>
+        <item name="fxNeutral800">@color/moss_800</item>
+        <item name="fxNeutral850">@color/moss_850</item>
+        <item name="fxNeutral900">@color/moss_900</item>
+        <item name="fxNeutral950">@color/moss_950</item>
+        <item name="fxBrand">@color/sage_400</item>
+        <item name="fxButton">@color/sage_300</item>
+        <item name="fxOnButton">@color/moss_950</item>
+        <item name="fxGlow">#1E2B20</item>
+        <item name="fxGlowFade">#00141511</item>
+        <item name="fxHeroStart">#233024</item>
+        <item name="fxHeroStroke">#269DBEA2</item>
+        <item name="fxOverlay">#F21B1C17</item>
+    </style>
+
+    <!-- K-pop: the Iris violet on cool grey -->
+    <style name="ThemeOverlay.Focus.KPop" parent="">
+        <item name="fxAccent50">@color/iris_50</item>
+        <item name="fxAccent100">@color/iris_100</item>
+        <item name="fxAccent200">@color/iris_200</item>
+        <item name="fxAccent300">@color/iris_300</item>
+        <item name="fxAccent400">@color/iris_400</item>
+        <item name="fxAccent500">@color/iris_500</item>
+        <item name="fxAccent600">@color/iris_600</item>
+        <item name="fxAccent700">@color/iris_700</item>
+        <item name="fxAccent800">@color/iris_800</item>
+        <item name="fxAccent900">@color/iris_900</item>
+        <item name="fxAccent950">@color/iris_950</item>
+        <item name="fxNeutral100">@color/ink_100</item>
+        <item name="fxNeutral200">@color/ink_200</item>
+        <item name="fxNeutral300">@color/ink_300</item>
+        <item name="fxNeutral400">@color/ink_400</item>
+        <item name="fxNeutral450">@color/ink_450</item>
+        <item name="fxNeutral500">@color/ink_500</item>
+        <item name="fxNeutral600">@color/ink_600</item>
+        <item name="fxNeutral700">@color/ink_700</item>
+        <item name="fxNeutral800">@color/ink_800</item>
+        <item name="fxNeutral850">@color/ink_850</item>
+        <item name="fxNeutral900">@color/ink_900</item>
+        <item name="fxNeutral950">@color/ink_950</item>
+        <item name="fxBrand">@color/iris_500</item>
+        <item name="fxButton">@color/iris_600</item>
+        <item name="fxOnButton">@color/white</item>
+        <item name="fxGlow">#3A2F7A</item>
+        <item name="fxGlowFade">#000A0A10</item>
+        <item name="fxHeroStart">#2A2363</item>
+        <item name="fxHeroStroke">#33A99FFF</item>
+        <item name="fxOverlay">#F2111119</item>
+    </style>
+
+    <!-- Sand: warm tan on brown-grey, soft for evenings -->
+    <style name="ThemeOverlay.Focus.Sand" parent="">
+        <item name="fxAccent50">@color/sand_50</item>
+        <item name="fxAccent100">@color/sand_100</item>
+        <item name="fxAccent200">@color/sand_200</item>
+        <item name="fxAccent300">@color/sand_300</item>
+        <item name="fxAccent400">@color/sand_400</item>
+        <item name="fxAccent500">@color/sand_500</item>
+        <item name="fxAccent600">@color/sand_600</item>
+        <item name="fxAccent700">@color/sand_700</item>
+        <item name="fxAccent800">@color/sand_800</item>
+        <item name="fxAccent900">@color/sand_900</item>
+        <item name="fxAccent950">@color/sand_950</item>
+        <item name="fxNeutral100">@color/clay_100</item>
+        <item name="fxNeutral200">@color/clay_200</item>
+        <item name="fxNeutral300">@color/clay_300</item>
+        <item name="fxNeutral400">@color/clay_400</item>
+        <item name="fxNeutral450">@color/clay_450</item>
+        <item name="fxNeutral500">@color/clay_500</item>
+        <item name="fxNeutral600">@color/clay_600</item>
+        <item name="fxNeutral700">@color/clay_700</item>
+        <item name="fxNeutral800">@color/clay_800</item>
+        <item name="fxNeutral850">@color/clay_850</item>
+        <item name="fxNeutral900">@color/clay_900</item>
+        <item name="fxNeutral950">@color/clay_950</item>
+        <item name="fxBrand">@color/sand_400</item>
+        <item name="fxButton">@color/sand_300</item>
+        <item name="fxOnButton">@color/clay_950</item>
+        <item name="fxGlow">#2C2317</item>
+        <item name="fxGlowFade">#00171310</item>
+        <item name="fxHeroStart">#34291C</item>
+        <item name="fxHeroStroke">#26CDAF8A</item>
+        <item name="fxOverlay">#F21E1A17</item>
+    </style>
+</resources>

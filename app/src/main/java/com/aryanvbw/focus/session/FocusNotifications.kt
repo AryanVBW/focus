@@ -13,6 +13,8 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.aryanvbw.focus.R
 import com.aryanvbw.focus.ui.SplashActivity
+import com.aryanvbw.focus.ui.theme.paletteContext
+import com.aryanvbw.focus.ui.theme.themeColor
 
 /**
  * One quiet, ongoing notification while a focus session runs. The system draws the
@@ -40,7 +42,7 @@ object FocusNotifications {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_focus)
-            .setColor(ContextCompat.getColor(context, R.color.iris_500))
+            .setColor(context.paletteContext().themeColor(R.attr.fxBrand))
             .setContentTitle(context.getString(R.string.session_notification_title, minutes))
             .setContentText(context.getString(R.string.session_notification_text))
             .setWhen(endAt)
@@ -86,7 +88,7 @@ object FocusNotifications {
         )
         val notification = NotificationCompat.Builder(context, ALERT_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_focus)
-            .setColor(ContextCompat.getColor(context, R.color.iris_500))
+            .setColor(context.paletteContext().themeColor(R.attr.fxBrand))
             .setContentTitle(context.getString(R.string.protection_stopped_title))
             .setContentText(context.getString(R.string.protection_stopped_text))
             .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.protection_stopped_text)))

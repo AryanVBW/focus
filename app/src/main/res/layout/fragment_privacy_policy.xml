@@ -23,7 +23,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/action_back"
             android:src="@drawable/ic_arrow_back"
-            app:tint="@color/text_1" />
+            app:tint="?attr/fxText1" />
 
         <TextView
             android:id="@+id/tv_title"

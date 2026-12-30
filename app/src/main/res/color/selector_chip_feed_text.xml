@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@color/iris_200" android:state_selected="true" />
-    <item android:color="@color/text_1" />
+    <item android:color="?attr/fxAccent200" android:state_selected="true" />
+    <item android:color="?attr/fxText1" />
 </selector>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Colours that change with the chosen theme (Settings › Appearance). A palette defines the
+  accent and neutral ramps plus a few special tones; Theme.Focus builds the semantic tokens
+  (fxBg, fxText1, ...) from them. Layouts and drawables use ?attr/fx..., never a fixed colour.
+-->
+<resources>
+    <attr name="fxAccent50" format="color" />
+    <attr name="fxAccent100" format="color" />
+    <attr name="fxAccent200" format="color" />
+    <attr name="fxAccent300" format="color" />
+    <attr name="fxAccent400" format="color" />
+    <attr name="fxAccent500" format="color" />
+    <attr name="fxAccent600" format="color" />
+    <attr name="fxAccent700" format="color" />
+    <attr name="fxAccent800" format="color" />
+    <attr name="fxAccent900" format="color" />
+    <attr name="fxAccent950" format="color" />
+
+    <attr name="fxNeutral100" format="color" />
+    <attr name="fxNeutral200" format="color" />
+    <attr name="fxNeutral300" format="color" />
+    <attr name="fxNeutral400" format="color" />
+    <attr name="fxNeutral450" format="color" />
+    <attr name="fxNeutral500" format="color" />
+    <attr name="fxNeutral600" format="color" />
+    <attr name="fxNeutral700" format="color" />
+    <attr name="fxNeutral800" format="color" />
+    <attr name="fxNeutral850" format="color" />
+    <attr name="fxNeutral900" format="color" />
+    <attr name="fxNeutral950" format="color" />
+
+    <!-- Special tones: each palette sets these too -->
+    <attr name="fxBrand" format="color" />
+    <attr name="fxButton" format="color" />
+    <attr name="fxOnButton" format="color" />
+    <attr name="fxGlow" format="color" />
+    <attr name="fxGlowFade" format="color" />
+    <attr name="fxHeroStart" format="color" />
+    <attr name="fxHeroStroke" format="color" />
+    <attr name="fxOverlay" format="color" />
+
+    <!-- Semantic tokens, defined once in Theme.Focus from the ramps above -->
+    <attr name="fxBg" format="color" />
+    <attr name="fxSurface1" format="color" />
+    <attr name="fxSurface2" format="color" />
+    <attr name="fxSurface3" format="color" />
+    <attr name="fxStroke" format="color" />
+    <attr name="fxStrokeStrong" format="color" />
+    <attr name="fxText1" format="color" />
+    <attr name="fxText2" format="color" />
+    <attr name="fxText3" format="color" />
+    <attr name="fxBrandText" format="color" />
+    <attr name="fxBrandContainer" format="color" />
+    <attr name="fxBrandContainerStrong" format="color" />
+</resources>

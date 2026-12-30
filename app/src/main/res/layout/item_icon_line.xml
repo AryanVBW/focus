@@ -15,7 +15,7 @@
         android:background="@drawable/bg_icon_tile"
         android:contentDescription="@null"
         android:padding="7dp"
-        app:tint="@color/iris_300" />
+        app:tint="?attr/fxAccent300" />
 
     <TextView
         android:id="@+id/tv_text"
@@ -24,6 +24,6 @@
         android:layout_marginStart="14dp"
         android:layout_weight="1"
         android:textAppearance="@style/TextAppearance.Focus.BodySmall"
-        android:textColor="@color/text_1"
+        android:textColor="?attr/fxText1"
         android:textSize="14sp" />
 </LinearLayout>

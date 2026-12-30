@@ -17,7 +17,7 @@
         android:background="@drawable/bg_icon_tile"
         android:contentDescription="@null"
         android:padding="8dp"
-        app:tint="@color/iris_300" />
+        app:tint="?attr/fxAccent300" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.Focus.Body"
-            android:textColor="@color/text_1"
+            android:textColor="?attr/fxText1"
             android:textSize="15sp" />
 
         <TextView
@@ -47,7 +47,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="@font/inter_semibold"
-        android:textColor="@color/brand_text"
+        android:textColor="?attr/fxBrandText"
         android:textSize="13sp"
         android:visibility="gone" />
 
@@ -66,5 +66,5 @@
         android:contentDescription="@null"
         android:src="@drawable/ic_chevron_right"
         android:visibility="gone"
-        app:tint="@color/text_3" />
+        app:tint="?attr/fxText3" />
 </LinearLayout>

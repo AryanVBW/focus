@@ -2,16 +2,22 @@ package com.aryanvbw.focus.ui.settings
 
 import android.Manifest
 import android.content.Intent
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.SpannableStringBuilder
+import android.text.style.TextAppearanceSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.biometric.BiometricPrompt
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
@@ -35,9 +41,12 @@ import com.aryanvbw.focus.session.FocusNotifications
 import com.aryanvbw.focus.ui.common.dp
 import com.aryanvbw.focus.ui.common.snack
 import com.aryanvbw.focus.ui.common.tick
+import com.aryanvbw.focus.ui.theme.Palette
+import com.aryanvbw.focus.ui.theme.themeColor
 import com.aryanvbw.focus.util.AppSettings
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.radiobutton.MaterialRadioButton
 import com.google.android.material.transition.MaterialFadeThrough
 import kotlinx.coroutines.launch
 
@@ -107,6 +116,10 @@ class SettingsFragment : Fragment() {
                     startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
                 }
             }
+        }
+
+        section(R.string.settings_section_appearance) {
+            row(R.drawable.ic_palette, R.string.settings_theme, getString(app.palette.title), value = true) { chooseTheme() }
         }
 
         section(R.string.settings_section_focus) {
@@ -194,6 +207,57 @@ class SettingsFragment : Fragment() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    // ------------------------------------------------------------------ appearance
+
+    /** One radio button per palette, with a swatch, so it reads and works as a single choice. */
+    private fun chooseTheme() {
+        val ctx = requireContext()
+        val current = app.palette
+        val group = RadioGroup(ctx).apply { setPadding(ctx.dp(20), ctx.dp(8), ctx.dp(20), 0) }
+        var dialog: AlertDialog? = null
+        Palette.entries.forEach { palette ->
+            val option = MaterialRadioButton(ctx).apply {
+                id = View.generateViewId()
+                text = paletteLabel(palette)
+                isChecked = palette == current
+                minHeight = ctx.dp(64)
+                setPaddingRelative(ctx.dp(8), 0, 0, 0)
+                compoundDrawablePadding = ctx.dp(12)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, swatch(palette), null)
+                setOnClickListener {
+                    dialog?.dismiss()
+                    if (palette != current) usePalette(palette)
+                }
+            }
+            group.addView(option, RadioGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        dialog = MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.settings_theme)
+            .setView(group)
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun paletteLabel(palette: Palette): CharSequence = SpannableStringBuilder()
+        .append(getString(palette.title), TextAppearanceSpan(requireContext(), R.style.TextAppearance_Focus_Subtitle), 0)
+        .append('\n')
+        .append(getString(palette.summary), TextAppearanceSpan(requireContext(), R.style.TextAppearance_Focus_BodySmall), 0)
+
+    private fun swatch(palette: Palette): Drawable = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(requireContext().getColor(palette.swatchLight), requireContext().getColor(palette.swatchDeep)),
+    ).apply {
+        shape = GradientDrawable.OVAL
+        setSize(requireContext().dp(28), requireContext().dp(28))
+    }
+
+    private fun usePalette(palette: Palette) {
+        app.palette = palette
+        val activity = requireActivity()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) activity.splashScreen.setSplashScreenTheme(palette.splashTheme)
+        activity.recreate()
     }
 
     // ------------------------------------------------------------------ privacy
@@ -326,7 +390,7 @@ class SettingsFragment : Fragment() {
         // hairline dividers between rows
         for (i in list.childCount - 1 downTo 1) {
             list.addView(View(ctx).apply {
-                setBackgroundColor(ctx.getColor(R.color.stroke))
+                setBackgroundColor(ctx.themeColor(R.attr.fxStroke))
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = ctx.dp(66) }
             }, i)
         }

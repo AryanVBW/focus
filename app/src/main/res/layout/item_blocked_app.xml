@@ -23,7 +23,7 @@
         android:ellipsize="end"
         android:maxLines="1"
         android:textAppearance="@style/TextAppearance.Focus.Body"
-        android:textColor="@color/text_1" />
+        android:textColor="?attr/fxText1" />
 
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/sw"

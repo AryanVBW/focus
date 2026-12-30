@@ -2,8 +2,8 @@
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/ripple_light">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/brand_container" />
-            <stroke android:width="1dp" android:color="@color/brand_container_strong" />
+            <solid android:color="?attr/fxBrandContainer" />
+            <stroke android:width="1dp" android:color="?attr/fxBrandContainerStrong" />
             <corners android:radius="999dp" />
         </shape>
     </item>

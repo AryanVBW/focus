@@ -1,12 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Focus colour system: one hue ("Iris", about 248°) plus cool neutrals that lean toward it.
-  Every screen uses these tokens; there are no other hues in the app. The single
-  exception is `error`, reserved for real failures (it is not used for "blocked").
-  App icons of other apps are drawn in greyscale so they don't add colour either.
+  Raw colour ramps for the three themes. Screens never use these directly: they use the
+  ?attr/fx... tokens, which themes.xml points at one of these ramps. The only exceptions are
+  the launcher icon, the Android 12+ system splash and the theme picker's swatches.
+
+  Each ramp keeps the same lightness steps, so text contrast holds in every theme
+  (checked by PaletteContrastTest).
 -->
 <resources>
-    <!-- Iris: the only brand hue -->
+    <!-- Sage (default): muted green, low saturation -->
+    <color name="sage_50">#ECF4ED</color>
+    <color name="sage_100">#D9E7DB</color>
+    <color name="sage_200">#BAD2BE</color>
+    <color name="sage_300">#9DBEA2</color>
+    <color name="sage_400">#83AA8A</color>
+    <color name="sage_500">#6A9172</color>
+    <color name="sage_600">#577A5E</color>
+    <color name="sage_700">#46634B</color>
+    <color name="sage_800">#344A38</color>
+    <color name="sage_900">#243327</color>
+    <color name="sage_950">#1B261D</color>
+
+    <!-- Sage neutrals: warm olive-grey rather than cool blue-grey -->
+    <color name="moss_100">#E9EAE4</color>
+    <color name="moss_200">#D7D8D2</color>
+    <color name="moss_300">#BDBEB9</color>
+    <color name="moss_400">#A7A9A2</color>
+    <color name="moss_450">#93958E</color>
+    <color name="moss_500">#6A6B65</color>
+    <color name="moss_600">#4B4C48</color>
+    <color name="moss_700">#363733</color>
+    <color name="moss_800">#2A2B26</color>
+    <color name="moss_850">#21221E</color>
+    <color name="moss_900">#1B1C17</color>
+    <color name="moss_950">#141511</color>
+
+    <!-- K-pop: the Iris violet -->
     <color name="iris_50">#F1EFFF</color>
     <color name="iris_100">#E2DEFF</color>
     <color name="iris_200">#C8C1FF</color>
@@ -19,40 +48,51 @@
     <color name="iris_900">#1F1A47</color>
     <color name="iris_950">#15122F</color>
 
-    <!-- Ink: neutrals with a trace of Iris -->
-    <color name="ink_950">#0A0A10</color>
-    <color name="ink_900">#111119</color>
-    <color name="ink_850">#17171F</color>
-    <color name="ink_800">#1E1E28</color>
-    <color name="ink_700">#2A2A36</color>
-    <color name="ink_600">#3A3A48</color>
-    <!-- 4.5:1 or more on bg, surface_1 and surface_2: the lightest tone small text may use -->
+    <!-- K-pop neutrals: cool grey with a trace of violet -->
+    <color name="ink_100">#EDEDF4</color>
+    <color name="ink_200">#D4D4DF</color>
+    <color name="ink_300">#B4B4C4</color>
+    <color name="ink_400">#8A8A9E</color>
     <color name="ink_450">#808094</color>
     <color name="ink_500">#5C5C6E</color>
-    <color name="ink_400">#8A8A9E</color>
-    <color name="ink_300">#B4B4C4</color>
-    <color name="ink_200">#D4D4DF</color>
-    <color name="ink_100">#EDEDF4</color>
+    <color name="ink_600">#3A3A48</color>
+    <color name="ink_700">#2A2A36</color>
+    <color name="ink_800">#1E1E28</color>
+    <color name="ink_850">#17171F</color>
+    <color name="ink_900">#111119</color>
+    <color name="ink_950">#0A0A10</color>
 
-    <!-- Semantic tokens: use these in layouts and code -->
-    <color name="bg">@color/ink_950</color>
-    <color name="surface_1">@color/ink_900</color>
-    <color name="surface_2">@color/ink_850</color>
-    <color name="surface_3">@color/ink_800</color>
-    <color name="stroke">@color/ink_700</color>
-    <color name="stroke_strong">@color/ink_600</color>
-    <color name="text_1">@color/ink_100</color>
-    <color name="text_2">@color/ink_400</color>
-    <color name="text_3">@color/ink_450</color>
-    <color name="brand">@color/iris_500</color>
-    <!-- Filled buttons: white text on it is 5.5:1 (WCAG AA) -->
-    <color name="brand_strong">@color/iris_600</color>
-    <color name="brand_text">@color/iris_300</color>
-    <color name="brand_container">@color/iris_900</color>
-    <color name="brand_container_strong">@color/iris_800</color>
-    <color name="on_brand">#FFFFFFFF</color>
-    <color name="ripple_light">#1FFFFFFF</color>
+    <!-- Sand: warm, soft tan -->
+    <color name="sand_50">#F7F0E7</color>
+    <color name="sand_100">#EEE0D0</color>
+    <color name="sand_200">#DDC6AB</color>
+    <color name="sand_300">#CDAF8A</color>
+    <color name="sand_400">#B9986F</color>
+    <color name="sand_500">#A17F56</color>
+    <color name="sand_600">#876A45</color>
+    <color name="sand_700">#6E5638</color>
+    <color name="sand_800">#52402A</color>
+    <color name="sand_900">#392D1E</color>
+    <color name="sand_950">#2A2117</color>
+
+    <!-- Sand neutrals: warm brown-grey -->
+    <color name="clay_100">#EEE8E4</color>
+    <color name="clay_200">#DCD6D2</color>
+    <color name="clay_300">#C2BCB8</color>
+    <color name="clay_400">#ADA6A0</color>
+    <color name="clay_450">#99928C</color>
+    <color name="clay_500">#706963</color>
+    <color name="clay_600">#4F4B47</color>
+    <color name="clay_700">#3A3632</color>
+    <color name="clay_800">#2D2926</color>
+    <color name="clay_850">#25211D</color>
+    <color name="clay_900">#1E1A17</color>
+    <color name="clay_950">#171310</color>
+
     <color name="white">#FFFFFFFF</color>
+    <color name="ripple_light">#1FFFFFFF</color>
+    <!-- A soft light fill for secondary buttons on tinted cards, visible in every palette -->
+    <color name="frost">#17FFFFFF</color>
 
     <!-- Real failures only (for example a missing permission), never for "blocked" -->
     <color name="error">#F07A8A</color>

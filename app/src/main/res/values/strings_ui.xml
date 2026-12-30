@@ -160,6 +160,16 @@
     <string name="settings_source_summary">github.com/AryanVBW/focus</string>
     <string name="settings_footer">Focus %1$s · detection rules v%2$d · %3$d surfaces</string>
 
+    <!-- Settings › Appearance -->
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="palette_sage">Sage</string>
+    <string name="palette_sage_summary">Default · calm, muted green</string>
+    <string name="palette_kpop">K-pop</string>
+    <string name="palette_kpop_summary">The violet Focus started with</string>
+    <string name="palette_sand">Sand</string>
+    <string name="palette_sand_summary">Warm and soft, for evenings</string>
+
     <!-- Apps list -->
     <string name="apps_title">Apps to close</string>
     <string name="apps_subtitle_focus">Focus closes these apps while Focus Mode is on. Change this in Settings.</string>

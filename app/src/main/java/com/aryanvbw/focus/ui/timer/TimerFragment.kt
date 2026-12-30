@@ -21,6 +21,7 @@ import com.aryanvbw.focus.session.FocusState
 import com.aryanvbw.focus.ui.common.confirm
 import com.aryanvbw.focus.ui.common.snack
 import com.aryanvbw.focus.ui.common.tick
+import com.aryanvbw.focus.ui.theme.themeColor
 import com.aryanvbw.focus.util.AppSettings
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -185,9 +186,9 @@ class TimerFragment : Fragment() {
             b.logo.progress = 1f - focus.sessionProgress(now)
             b.btnStart.setText(R.string.timer_end_early)
             b.btnStart.setIconResource(R.drawable.ic_stop)
-            b.btnStart.backgroundTintList = android.content.res.ColorStateList.valueOf(requireContext().getColor(R.color.surface_3))
-            b.btnStart.setTextColor(requireContext().getColor(R.color.text_1))
-            b.btnStart.iconTint = android.content.res.ColorStateList.valueOf(requireContext().getColor(R.color.text_1))
+            b.btnStart.backgroundTintList = android.content.res.ColorStateList.valueOf(requireContext().themeColor(R.attr.fxSurface3))
+            b.btnStart.setTextColor(requireContext().themeColor(R.attr.fxText1))
+            b.btnStart.iconTint = android.content.res.ColorStateList.valueOf(requireContext().themeColor(R.attr.fxText1))
             b.chipsLength.visibility = View.GONE
         } else {
             val minutes = selectedMinutes()
@@ -198,8 +199,8 @@ class TimerFragment : Fragment() {
             b.btnStart.setText(R.string.timer_start)
             b.btnStart.setIconResource(R.drawable.ic_play)
             b.btnStart.backgroundTintList = requireContext().getColorStateList(R.color.selector_button_brand)
-            b.btnStart.setTextColor(requireContext().getColor(R.color.on_brand))
-            b.btnStart.iconTint = android.content.res.ColorStateList.valueOf(requireContext().getColor(R.color.on_brand))
+            b.btnStart.setTextColor(requireContext().themeColor(R.attr.fxOnButton))
+            b.btnStart.iconTint = android.content.res.ColorStateList.valueOf(requireContext().themeColor(R.attr.fxOnButton))
             b.chipsLength.visibility = View.VISIBLE
         }
         val today = FocusState.date(now)

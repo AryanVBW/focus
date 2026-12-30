@@ -20,7 +20,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/action_back"
             android:src="@drawable/ic_arrow_back"
-            app:tint="@color/text_1" />
+            app:tint="?attr/fxText1" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -51,8 +51,8 @@
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:paddingHorizontal="14dp"
-            android:textColor="@color/text_1"
-            android:textColorHint="@color/text_3"
+            android:textColor="?attr/fxText1"
+            android:textColorHint="?attr/fxText3"
             android:textSize="15sp" />
     </LinearLayout>
 

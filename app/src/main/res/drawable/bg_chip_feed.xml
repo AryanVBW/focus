@@ -2,15 +2,15 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android" android:enterFadeDuration="220" android:exitFadeDuration="220">
     <item android:state_selected="true">
         <shape android:shape="rectangle">
-            <solid android:color="@color/brand_container" />
-            <stroke android:width="1dp" android:color="@color/brand_container_strong" />
+            <solid android:color="?attr/fxBrandContainer" />
+            <stroke android:width="1dp" android:color="?attr/fxBrandContainerStrong" />
             <corners android:radius="16dp" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/surface_2" />
-            <stroke android:width="1dp" android:color="@color/stroke" />
+            <solid android:color="?attr/fxSurface2" />
+            <stroke android:width="1dp" android:color="?attr/fxStroke" />
             <corners android:radius="16dp" />
         </shape>
     </item>

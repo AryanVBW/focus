@@ -18,7 +18,7 @@
         android:layout_marginTop="28dp"
         android:fontFamily="@font/inter_bold"
         android:text="@string/app_name"
-        android:textColor="@color/text_1"
+        android:textColor="?attr/fxText1"
         android:textSize="34sp" />
 
     <TextView
@@ -28,6 +28,6 @@
         android:layout_marginTop="6dp"
         android:fontFamily="@font/inter_medium"
         android:text="@string/tagline"
-        android:textColor="@color/text_2"
+        android:textColor="?attr/fxText2"
         android:textSize="15sp" />
 </LinearLayout>

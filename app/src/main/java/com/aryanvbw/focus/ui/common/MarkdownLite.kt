@@ -17,6 +17,7 @@ import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import com.aryanvbw.focus.R
+import com.aryanvbw.focus.ui.theme.themeColor
 
 /**
  * Renders the small Markdown subset used by PRIVACY.md into native text views: `#`/`##`
@@ -68,8 +69,8 @@ object MarkdownLite {
     fun inline(context: Context, text: String): CharSequence {
         val out = SpannableStringBuilder()
         val bold = ResourcesCompat.getFont(context, R.font.inter_semibold)
-        val strong = context.getColor(R.color.text_1)
-        val link = context.getColor(R.color.brand_text)
+        val strong = context.themeColor(R.attr.fxText1)
+        val link = context.themeColor(R.attr.fxBrandText)
         var i = 0
         while (i < text.length) {
             when {
@@ -114,7 +115,7 @@ object MarkdownLite {
             if (skipTitle && index == 0 && block is Block.Heading && block.level == 1) return@forEachIndexed
             val view = TextView(context).apply {
                 movementMethod = LinkMovementMethod.getInstance()
-                setLinkTextColor(context.getColor(R.color.brand_text))
+                setLinkTextColor(context.themeColor(R.attr.fxBrandText))
             }
             val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             when (block) {
@@ -137,7 +138,7 @@ object MarkdownLite {
                     // BulletSpan indents every line, so wrapped lines hang under the text.
                     val text = SpannableStringBuilder(inline(context, block.text))
                     val gap = (12 * dp).toInt()
-                    val color = context.getColor(R.color.brand_text)
+                    val color = context.themeColor(R.attr.fxBrandText)
                     val bullet = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) BulletSpan(gap, color, (2.5f * dp).toInt())
                     else BulletSpan(gap, color)
                     text.setSpan(bullet, 0, text.length, Spanned.SPAN_INCLUSIVE_EXCLUSIVE)

@@ -39,6 +39,6 @@
             android:layout_marginTop="24dp"
             android:gravity="center"
             android:textAppearance="@style/TextAppearance.Focus.BodySmall"
-            android:textColor="@color/text_3" />
+            android:textColor="?attr/fxText3" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

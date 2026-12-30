@@ -22,6 +22,7 @@ import com.aryanvbw.focus.ui.common.dp
 import com.aryanvbw.focus.ui.common.greyscale
 import com.aryanvbw.focus.ui.common.staggerIn
 import com.aryanvbw.focus.ui.common.tick
+import com.aryanvbw.focus.ui.theme.themeColor
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
@@ -146,7 +147,7 @@ class BlockFragment : Fragment() {
         val ctx = requireContext()
         if (divider) {
             parent.addView(View(ctx).apply {
-                setBackgroundColor(ctx.getColor(R.color.stroke))
+                setBackgroundColor(ctx.themeColor(R.attr.fxStroke))
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { marginStart = ctx.dp(16) }
             })
         }
@@ -162,7 +163,7 @@ class BlockFragment : Fragment() {
         row.tvSurfaceMode.text = modeLabel(rule, mode)
         val blocking = mode != GuardMode.OFF
         row.tvSurfaceMode.setBackgroundResource(if (blocking) R.drawable.bg_mode_pill_brand else R.drawable.bg_mode_pill)
-        row.tvSurfaceMode.setTextColor(requireContext().getColor(if (blocking) R.color.iris_100 else R.color.text_2))
+        row.tvSurfaceMode.setTextColor(requireContext().themeColor(if (blocking) R.attr.fxAccent100 else R.attr.fxText2))
     }
 
     private fun modeLabel(rule: SurfaceRule, mode: GuardMode): String = when (mode) {

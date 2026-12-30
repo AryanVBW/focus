@@ -1,57 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      Focus theme: dark only, one hue (Iris, see colors.xml), one typeface (Inter).
-      Material 3 roles are all mapped to Iris tones or Ink neutrals.
+      Focus theme: dark only, one typeface (Inter), one accent hue per palette.
+      Material 3 roles map to the palette's tones; palettes live in themes_palettes.xml.
     -->
-    <style name="Theme.Focus" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/iris_500</item>
-        <item name="colorOnPrimary">@color/on_brand</item>
-        <item name="colorPrimaryContainer">@color/iris_900</item>
-        <item name="colorOnPrimaryContainer">@color/iris_100</item>
-        <item name="colorPrimaryInverse">@color/iris_600</item>
-        <item name="colorPrimaryVariant">@color/iris_600</item>
-        <item name="colorSecondary">@color/iris_300</item>
-        <item name="colorOnSecondary">@color/iris_950</item>
-        <item name="colorSecondaryContainer">@color/iris_900</item>
-        <item name="colorOnSecondaryContainer">@color/iris_100</item>
-        <item name="colorSecondaryVariant">@color/iris_400</item>
-        <item name="colorTertiary">@color/iris_200</item>
-        <item name="colorOnTertiary">@color/iris_950</item>
-        <item name="colorTertiaryContainer">@color/iris_800</item>
-        <item name="colorOnTertiaryContainer">@color/iris_100</item>
-        <item name="colorError">@color/error</item>
-        <item name="colorOnError">@color/ink_950</item>
+    <style name="Theme.Focus" parent="Theme.Focus.Base">
+        <!-- Semantic tokens: the palette (themes_palettes.xml) provides the ramps -->
+        <item name="fxBg">?attr/fxNeutral950</item>
+        <item name="fxSurface1">?attr/fxNeutral900</item>
+        <item name="fxSurface2">?attr/fxNeutral850</item>
+        <item name="fxSurface3">?attr/fxNeutral800</item>
+        <item name="fxStroke">?attr/fxNeutral700</item>
+        <item name="fxStrokeStrong">?attr/fxNeutral600</item>
+        <item name="fxText1">?attr/fxNeutral100</item>
+        <item name="fxText2">?attr/fxNeutral400</item>
+        <item name="fxText3">?attr/fxNeutral450</item>
+        <item name="fxBrandText">?attr/fxAccent300</item>
+        <item name="fxBrandContainer">?attr/fxAccent900</item>
+        <item name="fxBrandContainerStrong">?attr/fxAccent800</item>
 
-        <item name="android:colorBackground">@color/bg</item>
-        <item name="colorOnBackground">@color/text_1</item>
-        <item name="colorSurface">@color/bg</item>
-        <item name="colorOnSurface">@color/text_1</item>
-        <item name="colorSurfaceVariant">@color/surface_3</item>
-        <item name="colorOnSurfaceVariant">@color/text_2</item>
-        <item name="colorSurfaceInverse">@color/ink_100</item>
-        <item name="colorOnSurfaceInverse">@color/ink_950</item>
-        <item name="colorSurfaceContainerLowest">@color/ink_950</item>
-        <item name="colorSurfaceContainerLow">@color/ink_900</item>
-        <item name="colorSurfaceContainer">@color/ink_900</item>
-        <item name="colorSurfaceContainerHigh">@color/ink_850</item>
-        <item name="colorSurfaceContainerHighest">@color/ink_800</item>
-        <item name="colorSurfaceBright">@color/ink_800</item>
-        <item name="colorSurfaceDim">@color/ink_950</item>
-        <item name="colorOutline">@color/stroke_strong</item>
-        <item name="colorOutlineVariant">@color/stroke</item>
+        <item name="colorPrimary">?attr/fxBrand</item>
+        <item name="colorOnPrimary">?attr/fxOnButton</item>
+        <item name="colorPrimaryContainer">?attr/fxAccent900</item>
+        <item name="colorOnPrimaryContainer">?attr/fxAccent100</item>
+        <item name="colorPrimaryInverse">?attr/fxAccent600</item>
+        <item name="colorPrimaryVariant">?attr/fxAccent600</item>
+        <item name="colorSecondary">?attr/fxAccent300</item>
+        <item name="colorOnSecondary">?attr/fxAccent950</item>
+        <item name="colorSecondaryContainer">?attr/fxAccent900</item>
+        <item name="colorOnSecondaryContainer">?attr/fxAccent100</item>
+        <item name="colorSecondaryVariant">?attr/fxAccent400</item>
+        <item name="colorTertiary">?attr/fxAccent200</item>
+        <item name="colorOnTertiary">?attr/fxAccent950</item>
+        <item name="colorTertiaryContainer">?attr/fxAccent800</item>
+        <item name="colorOnTertiaryContainer">?attr/fxAccent100</item>
+        <item name="colorError">@color/error</item>
+        <item name="colorOnError">?attr/fxNeutral950</item>
+
+        <item name="android:colorBackground">?attr/fxBg</item>
+        <item name="colorOnBackground">?attr/fxText1</item>
+        <item name="colorSurface">?attr/fxBg</item>
+        <item name="colorOnSurface">?attr/fxText1</item>
+        <item name="colorSurfaceVariant">?attr/fxSurface3</item>
+        <item name="colorOnSurfaceVariant">?attr/fxText2</item>
+        <item name="colorSurfaceInverse">?attr/fxNeutral100</item>
+        <item name="colorOnSurfaceInverse">?attr/fxNeutral950</item>
+        <item name="colorSurfaceContainerLowest">?attr/fxNeutral950</item>
+        <item name="colorSurfaceContainerLow">?attr/fxNeutral900</item>
+        <item name="colorSurfaceContainer">?attr/fxNeutral900</item>
+        <item name="colorSurfaceContainerHigh">?attr/fxNeutral850</item>
+        <item name="colorSurfaceContainerHighest">?attr/fxNeutral800</item>
+        <item name="colorSurfaceBright">?attr/fxNeutral800</item>
+        <item name="colorSurfaceDim">?attr/fxNeutral950</item>
+        <item name="colorOutline">?attr/fxStrokeStrong</item>
+        <item name="colorOutlineVariant">?attr/fxStroke</item>
         <item name="colorControlHighlight">@color/ripple_light</item>
 
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">?attr/fxBg</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:windowBackground">?attr/fxBg</item>
 
         <!-- Fonts come from text appearances; a theme-level fontFamily would override them. -->
         <item name="android:textViewStyle">@style/Widget.Focus.TextView</item>
-        <item name="android:textColorPrimary">@color/text_1</item>
-        <item name="android:textColorSecondary">@color/text_2</item>
-        <item name="android:textColorHint">@color/text_3</item>
+        <item name="android:textColorPrimary">?attr/fxText1</item>
+        <item name="android:textColorSecondary">?attr/fxText2</item>
+        <item name="android:textColorHint">?attr/fxText3</item>
         <item name="textAppearanceDisplaySmall">@style/TextAppearance.Focus.Display</item>
         <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Focus.Headline</item>
         <item name="textAppearanceTitleLarge">@style/TextAppearance.Focus.Title</item>
@@ -86,8 +100,11 @@
 
     <!-- In-app splash. Android 12+ also shows a system splash, styled in values-v31. -->
     <style name="Theme.Focus.Splash">
-        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">?attr/fxBg</item>
     </style>
+    <!-- System splash variants for the other palettes (values-v31 sets their colours) -->
+    <style name="Theme.Focus.Splash.KPop" />
+    <style name="Theme.Focus.Splash.Sand" />
 
     <style name="Widget.Focus.TextView" parent="android:Widget.TextView">
         <item name="android:textAppearance">@style/TextAppearance.Focus.Body</item>
@@ -99,28 +116,28 @@
         <item name="android:fontFamily">@font/inter_bold</item>
         <item name="android:textSize">40sp</item>
         <item name="android:letterSpacing">-0.03</item>
-        <item name="android:textColor">@color/text_1</item>
+        <item name="android:textColor">?attr/fxText1</item>
     </style>
     <style name="TextAppearance.Focus.Headline" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="fontFamily">@font/inter_bold</item>
         <item name="android:fontFamily">@font/inter_bold</item>
         <item name="android:textSize">28sp</item>
         <item name="android:letterSpacing">-0.02</item>
-        <item name="android:textColor">@color/text_1</item>
+        <item name="android:textColor">?attr/fxText1</item>
     </style>
     <style name="TextAppearance.Focus.Title" parent="TextAppearance.Material3.TitleLarge">
         <item name="fontFamily">@font/inter_semibold</item>
         <item name="android:fontFamily">@font/inter_semibold</item>
         <item name="android:textSize">20sp</item>
         <item name="android:letterSpacing">-0.01</item>
-        <item name="android:textColor">@color/text_1</item>
+        <item name="android:textColor">?attr/fxText1</item>
     </style>
     <style name="TextAppearance.Focus.Subtitle" parent="TextAppearance.Material3.TitleMedium">
         <item name="fontFamily">@font/inter_semibold</item>
         <item name="android:fontFamily">@font/inter_semibold</item>
         <item name="android:textSize">16sp</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:textColor">@color/text_1</item>
+        <item name="android:textColor">?attr/fxText1</item>
     </style>
     <style name="TextAppearance.Focus.Body" parent="TextAppearance.Material3.BodyLarge">
         <item name="fontFamily">@font/inter_regular</item>
@@ -128,7 +145,7 @@
         <item name="android:textSize">15sp</item>
         <item name="android:lineSpacingMultiplier">1.25</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:textColor">@color/text_2</item>
+        <item name="android:textColor">?attr/fxText2</item>
     </style>
     <style name="TextAppearance.Focus.BodySmall" parent="TextAppearance.Material3.BodyMedium">
         <item name="fontFamily">@font/inter_regular</item>
@@ -136,7 +153,7 @@
         <item name="android:textSize">13sp</item>
         <item name="android:lineSpacingMultiplier">1.2</item>
         <item name="android:letterSpacing">0</item>
-        <item name="android:textColor">@color/text_2</item>
+        <item name="android:textColor">?attr/fxText2</item>
     </style>
     <style name="TextAppearance.Focus.Label" parent="TextAppearance.Material3.LabelMedium">
         <item name="fontFamily">@font/inter_semibold</item>
@@ -144,7 +161,7 @@
         <item name="android:textSize">12sp</item>
         <item name="android:letterSpacing">0.06</item>
         <item name="android:textAllCaps">true</item>
-        <item name="android:textColor">@color/brand_text</item>
+        <item name="android:textColor">?attr/fxBrandText</item>
     </style>
     <style name="TextAppearance.Focus.Button" parent="TextAppearance.Material3.LabelLarge">
         <item name="fontFamily">@font/inter_semibold</item>
@@ -179,7 +196,7 @@
         <item name="android:insetBottom">0dp</item>
         <item name="android:textAppearance">@style/TextAppearance.Focus.Button</item>
         <item name="backgroundTint">@color/selector_button_brand</item>
-        <item name="android:textColor">@color/on_brand</item>
+        <item name="android:textColor">?attr/fxOnButton</item>
         <item name="shapeAppearance">@style/Shape.Focus.Medium</item>
         <item name="rippleColor">@color/ripple_light</item>
         <item name="android:stateListAnimator">@animator/press_scale</item>
@@ -189,21 +206,21 @@
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:textAppearance">@style/TextAppearance.Focus.Button</item>
-        <item name="backgroundTint">@color/surface_3</item>
-        <item name="android:textColor">@color/text_1</item>
+        <item name="backgroundTint">?attr/fxSurface3</item>
+        <item name="android:textColor">?attr/fxText1</item>
         <item name="shapeAppearance">@style/Shape.Focus.Medium</item>
         <item name="android:stateListAnimator">@animator/press_scale</item>
     </style>
     <style name="Widget.Focus.Button.Text" parent="Widget.Material3.Button.TextButton">
         <item name="android:minHeight">48dp</item>
         <item name="android:textAppearance">@style/TextAppearance.Focus.Button</item>
-        <item name="android:textColor">@color/brand_text</item>
+        <item name="android:textColor">?attr/fxBrandText</item>
         <item name="shapeAppearance">@style/Shape.Focus.Medium</item>
     </style>
     <style name="Widget.Focus.Card" parent="Widget.Material3.CardView.Filled">
-        <item name="cardBackgroundColor">@color/surface_1</item>
+        <item name="cardBackgroundColor">?attr/fxSurface1</item>
         <item name="cardElevation">0dp</item>
-        <item name="strokeColor">@color/stroke</item>
+        <item name="strokeColor">?attr/fxStroke</item>
         <item name="strokeWidth">1dp</item>
         <item name="shapeAppearance">@style/Shape.Focus.Large</item>
     </style>
@@ -214,12 +231,12 @@
         <item name="rippleColor">@color/ripple_light</item>
     </style>
     <style name="Widget.Focus.Card.Brand">
-        <item name="cardBackgroundColor">@color/brand_container</item>
-        <item name="strokeColor">@color/brand_container_strong</item>
+        <item name="cardBackgroundColor">?attr/fxBrandContainer</item>
+        <item name="strokeColor">?attr/fxBrandContainerStrong</item>
     </style>
     <style name="Widget.Focus.BottomNav" parent="Widget.Material3.BottomNavigationView">
-        <item name="android:background">@color/bg</item>
-        <item name="backgroundTint">@color/bg</item>
+        <item name="android:background">?attr/fxBg</item>
+        <item name="backgroundTint">?attr/fxBg</item>
         <item name="elevation">0dp</item>
         <item name="itemActiveIndicatorStyle">@style/Widget.Focus.BottomNav.Indicator</item>
         <item name="itemIconTint">@color/selector_nav_item</item>
@@ -230,7 +247,7 @@
         <item name="itemRippleColor">@color/ripple_light</item>
     </style>
     <style name="Widget.Focus.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">@color/brand_container</item>
+        <item name="android:color">?attr/fxBrandContainer</item>
     </style>
     <style name="TextAppearance.Focus.NavLabel" parent="TextAppearance.Material3.LabelMedium">
         <item name="fontFamily">@font/inter_medium</item>
@@ -251,9 +268,9 @@
         <item name="trackTint">@color/selector_switch_track_legacy</item>
     </style>
     <style name="ThemeOverlay.Focus.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorSurface">@color/surface_2</item>
-        <item name="colorSurfaceContainerHigh">@color/surface_2</item>
-        <item name="colorPrimary">@color/iris_300</item>
+        <item name="colorSurface">?attr/fxSurface2</item>
+        <item name="colorSurfaceContainerHigh">?attr/fxSurface2</item>
+        <item name="colorPrimary">?attr/fxAccent300</item>
         <item name="shapeAppearanceOverlay">@style/Shape.Focus.ExtraLarge</item>
         <item name="materialAlertDialogTitleTextStyle">@style/Focus.DialogTitle</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.Focus.Button.Text</item>
@@ -276,39 +293,39 @@
         <item name="rippleColor">@color/ripple_light</item>
     </style>
     <style name="Widget.Focus.Button.Text.Muted">
-        <item name="android:textColor">@color/text_2</item>
+        <item name="android:textColor">?attr/fxText2</item>
     </style>
     <!-- Dark snackbar, so its text and action use light tokens instead of the inverse ones -->
     <style name="Widget.Focus.Snackbar" parent="Widget.Material3.Snackbar">
-        <item name="backgroundTint">@color/surface_3</item>
+        <item name="backgroundTint">?attr/fxSurface3</item>
         <item name="shapeAppearance">@style/Shape.Focus.Medium</item>
     </style>
     <style name="Widget.Focus.Snackbar.Text" parent="Widget.Material3.Snackbar.TextView">
         <item name="android:textAppearance">@style/TextAppearance.Focus.BodySmall</item>
         <item name="android:textSize">14sp</item>
-        <item name="android:textColor">@color/text_1</item>
+        <item name="android:textColor">?attr/fxText1</item>
     </style>
     <style name="Widget.Focus.Snackbar.Action" parent="Widget.Material3.Button.TextButton.Snackbar">
-        <item name="android:textColor">@color/brand_text</item>
+        <item name="android:textColor">?attr/fxBrandText</item>
     </style>
     <style name="Widget.Focus.Toolbar" parent="Widget.Material3.Toolbar">
-        <item name="android:background">@color/bg</item>
+        <item name="android:background">?attr/fxBg</item>
         <item name="titleTextAppearance">@style/TextAppearance.Focus.Title</item>
-        <item name="titleTextColor">@color/text_1</item>
-        <item name="navigationIconTint">@color/text_1</item>
+        <item name="titleTextColor">?attr/fxText1</item>
+        <item name="navigationIconTint">?attr/fxText1</item>
     </style>
     <style name="Widget.Focus.CircularProgress" parent="Widget.Material3.CircularProgressIndicator">
-        <item name="indicatorColor">@color/brand</item>
-        <item name="trackColor">@color/surface_3</item>
+        <item name="indicatorColor">?attr/fxBrand</item>
+        <item name="trackColor">?attr/fxSurface3</item>
     </style>
     <style name="Widget.Focus.LinearProgress" parent="Widget.Material3.LinearProgressIndicator">
-        <item name="indicatorColor">@color/brand</item>
-        <item name="trackColor">@color/surface_3</item>
+        <item name="indicatorColor">?attr/fxBrand</item>
+        <item name="trackColor">?attr/fxSurface3</item>
         <item name="trackCornerRadius">4dp</item>
     </style>
     <style name="Widget.Focus.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxStrokeColor">@color/selector_input_stroke</item>
-        <item name="hintTextColor">@color/brand_text</item>
+        <item name="hintTextColor">?attr/fxBrandText</item>
         <item name="shapeAppearance">@style/Shape.Focus.Medium</item>
     </style>
 </resources>

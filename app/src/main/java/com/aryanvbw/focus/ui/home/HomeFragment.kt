@@ -1,5 +1,6 @@
 package com.aryanvbw.focus.ui.home
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -27,14 +28,15 @@ import com.aryanvbw.focus.ui.common.countUp
 import com.aryanvbw.focus.ui.common.snack
 import com.aryanvbw.focus.ui.common.staggerIn
 import com.aryanvbw.focus.ui.common.tick
+import com.aryanvbw.focus.ui.theme.themeColor
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
-import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.time.LocalTime
 import java.util.Date
+import kotlinx.coroutines.launch
 
 /** Home: Focus Mode at a glance, today's numbers, and what is being blocked. */
 class HomeFragment : Fragment() {
@@ -277,8 +279,8 @@ class HomeFragment : Fragment() {
                 text = getString(R.string.home_chip_surface, rule.appName, rule.title)
                 isClickable = false
                 isCheckable = false
-                setChipBackgroundColorResource(R.color.surface_3)
-                setTextColor(requireContext().getColor(R.color.text_1))
+                chipBackgroundColor = ColorStateList.valueOf(requireContext().themeColor(R.attr.fxSurface3))
+                setTextColor(requireContext().themeColor(R.attr.fxText1))
                 chipStrokeWidth = 0f
                 setEnsureMinTouchTargetSize(false)
             })
@@ -287,8 +289,8 @@ class HomeFragment : Fragment() {
             group.addView(Chip(requireContext()).apply {
                 text = getString(R.string.home_more, active.size - shown.size)
                 isClickable = false
-                setChipBackgroundColorResource(R.color.brand_container)
-                setTextColor(requireContext().getColor(R.color.iris_200))
+                chipBackgroundColor = ColorStateList.valueOf(requireContext().themeColor(R.attr.fxBrandContainer))
+                setTextColor(requireContext().themeColor(R.attr.fxAccent200))
                 chipStrokeWidth = 0f
                 setEnsureMinTouchTargetSize(false)
             })
@@ -297,8 +299,8 @@ class HomeFragment : Fragment() {
             group.addView(Chip(requireContext()).apply {
                 setText(R.string.home_blocking_none)
                 isClickable = false
-                setChipBackgroundColorResource(R.color.surface_3)
-                setTextColor(requireContext().getColor(R.color.text_2))
+                chipBackgroundColor = ColorStateList.valueOf(requireContext().themeColor(R.attr.fxSurface3))
+                setTextColor(requireContext().themeColor(R.attr.fxText2))
                 chipStrokeWidth = 0f
             })
         }

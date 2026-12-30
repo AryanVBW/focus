@@ -23,13 +23,13 @@ import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
 import android.view.animation.OvershootInterpolator
 import android.view.animation.PathInterpolator
-import androidx.core.content.ContextCompat
 import com.aryanvbw.focus.R
+import com.aryanvbw.focus.ui.theme.themeColor
 import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * The Focus mark: a target with scope ticks, a bullseye and an arrow, drawn in Iris.
+ * The Focus mark: a target with scope ticks, a bullseye and an arrow, drawn in the palette's accent.
  *
  * One view covers every place the logo moves:
  * - [playIntro]: rings draw in, ticks and bullseye pop, the arrow strikes, a shockwave rolls out.
@@ -80,13 +80,13 @@ class FocusLogoView @JvmOverloads constructor(
     var isActive: Boolean = true
         private set
 
-    private val brand = ContextCompat.getColor(context, R.color.iris_500)
-    private val brandLight = ContextCompat.getColor(context, R.color.iris_300)
-    private val brandDeep = ContextCompat.getColor(context, R.color.iris_700)
-    private val muted = ContextCompat.getColor(context, R.color.ink_600)
-    private val mutedLight = ContextCompat.getColor(context, R.color.ink_500)
-    private val track = ContextCompat.getColor(context, R.color.ink_800)
-    private val arrowColor = ContextCompat.getColor(context, R.color.iris_50)
+    private val brand = context.themeColor(R.attr.fxAccent500)
+    private val brandLight = context.themeColor(R.attr.fxAccent300)
+    private val brandDeep = context.themeColor(R.attr.fxAccent700)
+    private val muted = context.themeColor(R.attr.fxNeutral600)
+    private val mutedLight = context.themeColor(R.attr.fxNeutral500)
+    private val track = context.themeColor(R.attr.fxNeutral800)
+    private val arrowColor = context.themeColor(R.attr.fxAccent50)
 
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE

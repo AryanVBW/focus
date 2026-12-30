@@ -18,12 +18,13 @@ import com.aryanvbw.focus.session.FocusState
 import com.aryanvbw.focus.ui.common.Motion
 import com.aryanvbw.focus.ui.common.countUp
 import com.aryanvbw.focus.ui.common.tick
+import com.aryanvbw.focus.ui.theme.themeColor
 import com.google.android.material.transition.MaterialFadeThrough
+import java.time.format.TextStyle
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.format.TextStyle
-import java.util.Locale
 
 /** The last seven days: what Focus blocked, focus minutes, the streak, and where blocks came from. */
 class ProgressFragment : Fragment() {
@@ -130,7 +131,7 @@ class ProgressFragment : Fragment() {
         if (rows.isEmpty()) {
             val row = ItemMeterBinding.inflate(layoutInflater, list, true)
             row.tvName.text = empty
-            row.tvName.setTextColor(requireContext().getColor(R.color.text_2))
+            row.tvName.setTextColor(requireContext().themeColor(R.attr.fxText2))
             row.tvCount.text = ""
             row.bar.visibility = View.GONE
             return
