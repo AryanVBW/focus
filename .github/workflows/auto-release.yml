@@ -154,22 +154,16 @@ jobs:
           ### 📱 Installation
           
           1. Download the APK file below
-          2. Enable "Install from Unknown Sources" in your Android settings
-          3. Open the APK file and follow the installation prompts
-          4. Grant necessary permissions for Focus to work properly
+          2. Allow your browser or file manager to install apps when Android asks
+          3. Open the APK to install or update. You do not need to uninstall the old version, and your settings stay
+          4. Turn on the Focus accessibility service when the app asks
           
-          ### 🔐 Permissions Required
+          ### 🔐 Permissions
           
-          - **Accessibility Service**: To detect and block distracting content
-          - **Usage Stats**: For tracking app usage time
-          - **Display Over Other Apps**: To show blocking pages
-          - **Query All Packages**: To show list of installed apps
-          
-          ### ⚠️ Important Notes
-          
-          - This is an automated build from the latest commit
-          - Make sure to uninstall previous versions before installing
-          - Your settings and data will be preserved during updates
+          - **Accessibility service**: to see and close Reels, Shorts, Stories and Status
+          - **Notifications**: to warn you if protection stops
+          - **Vibration and screen lock**: for touch feedback and the optional app lock
+          - **No internet permission**: your data stays on the phone
           
           ---
           
