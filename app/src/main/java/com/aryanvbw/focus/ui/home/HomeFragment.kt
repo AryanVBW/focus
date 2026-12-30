@@ -82,6 +82,7 @@ class HomeFragment : Fragment() {
         binding.cardBlocking.setOnClickListener { openTab(R.id.navigation_block) }
         binding.cardLast.setOnClickListener { openTab(R.id.navigation_progress) }
 
+        binding.logo.heartbeat = true // the bolt beats while Focus Mode is on
         binding.logo.setIdle(true)
         binding.logo.setActive(focus.isActive(), animate = false)
         if (savedInstanceState == null) staggerIn(binding.content)

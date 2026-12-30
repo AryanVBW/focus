@@ -131,7 +131,7 @@ See [Deployment Documentation](.github/DEPLOYMENT_QUICK_REFERENCE.md) for detail
 
 ## 👏 Acknowledgments
 
-- The Focus mark is a target with an arrow in its bullseye, drawn in the chosen theme's colour. In the app it is animated: the arrow strikes when Focus Mode locks on.
+- The Focus mark is a target with scope ticks and a bullseye, drawn in the chosen theme's colour. In the app it is animated: it locks on when Focus Mode starts, and a lightning bolt beats in the middle while it is on.
 - The [Inter](https://github.com/rsms/inter) typeface by The Inter Project Authors, used under the SIL Open Font License 1.1 ([licence](app/src/main/assets/licenses/Inter-OFL.txt))
 - Thanks to all the users who provided feedback and helped improve the app
 

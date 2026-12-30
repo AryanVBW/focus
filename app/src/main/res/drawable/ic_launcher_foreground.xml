@@ -23,11 +23,6 @@
                     android:startColor="@color/sage_300" android:endColor="@color/sage_600" />
             </aapt:attr>
         </path>
-        <!-- channel so the arrow reads as passing in front of the rings -->
-        <path android:pathData="M44.34,44.34L21.01,21.01"
-            android:strokeColor="#1E2B20" android:strokeWidth="9.6" android:strokeLineCap="round" />
         <path android:pathData="M44.50,50.00a5.50,5.50 0 1,0 11.00,0a5.50,5.50 0 1,0 -11.00,0" android:fillColor="@color/sage_50" />
-        <path android:pathData="M48.94,48.94L21.01,21.01" android:strokeColor="@color/sage_50" android:strokeWidth="4.6" android:strokeLineCap="round" />
-        <path android:pathData="M28.79,28.79 L29.49,19.59 L26.67,16.77 L25.96,25.96ZM28.79,28.79 L19.59,29.49 L16.77,26.67 L25.96,25.96Z" android:fillColor="@color/sage_50" />
     </group>
 </vector>

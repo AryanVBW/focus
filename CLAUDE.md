@@ -71,7 +71,7 @@ Entry: `SplashActivity` (logo intro, tap to skip) → `OnboardingActivity` (firs
 - **Dark only.** `Theme.Focus` (Material 3 Dark); there is no `values-night`. Colour reasoning: `docs/design/colour.md`.
 - **Type.** Inter 400/500/600/700 (`res/font/inter_*`) through `TextAppearance.Focus.*` (Display, Headline, Title, Subtitle, Body, BodySmall, Label, Button). Don't set a theme-level `fontFamily`, because it overrides the text appearances.
 - **Motion.** `ui/common/Ui.kt` provides `Motion` curves, `staggerIn`, `countUp`, `tick()` / `confirm()` haptics, `snack()` (anchored above the bottom bar) and `padForSystemBars` for edge-to-edge. Tabs use `MaterialFadeThrough`; buttons and cards use `animator/press_scale`.
-- **The mark.** `ui/components/FocusLogoView` draws the logo and runs all its animations: `playIntro` (rings draw in, arrow strikes, shockwave), `setActive` (lock on or release), `setIdle` (breathing glow and orbit), `progress` (session ring), `startBreathing` (scroll pause guide) and `celebrate` (finished session). The launcher icon (`drawable/ic_launcher_*`) uses the same geometry.
+- **The mark.** `ui/components/FocusLogoView` draws the logo (rings, scope ticks, bullseye; no arrow) and runs all its animations: `playIntro`, `setActive` (lock on or release), `setIdle` (breathing glow and orbit), `heartbeat` (a lightning bolt that beats while Focus Mode is on, used on Home), `progress` (session ring), `startBreathing` (scroll pause guide) and `celebrate` (finished session). Loops stop when the view isn't visible or animations are off. The launcher and notification icons (`drawable/ic_launcher_*`, `ic_splash_*`, `ic_stat_focus`) use the same geometry.
 - Charts are drawn by `ui/components/BarChartView` (no chart library).
 
 ## CI/CD

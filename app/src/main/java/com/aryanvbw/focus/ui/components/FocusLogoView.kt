@@ -10,8 +10,6 @@ import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
@@ -29,15 +27,16 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * The Focus mark: a target with scope ticks, a bullseye and an arrow, drawn in the palette's accent.
+ * The Focus mark: a target with scope ticks and a bullseye, drawn in the palette's accent.
  *
  * One view covers every place the logo moves:
- * - [playIntro]: rings draw in, ticks and bullseye pop, the arrow strikes, a shockwave rolls out.
- * - [setActive]: "lock on" (arrow strike plus glow) or "release" (arrow leaves, rings go quiet).
+ * - [playIntro]: rings draw in, ticks and bullseye pop, then it locks on with a shockwave.
+ * - [setActive]: "lock on" (ticks snap in, shockwave, glow) or "release" (rings go quiet).
  * - [setIdle]: slow breathing glow and an orbiting dashed ring while protection is on.
+ * - [heartbeat]: while active, a lightning bolt replaces the bullseye and beats like a heart.
  * - [progress]: a progress ring around the mark, for focus sessions.
  * - [startBreathing]: a paced inhale/exhale guide, for the scroll nudge.
- * - [celebrate]: a finished session, the strike again and then a calm release.
+ * - [celebrate]: a finished session, the lock-on again and then a calm release.
  *
  * Geometry lives in a 100 x 100 box centred in the view.
  */
@@ -52,14 +51,14 @@ class FocusLogoView @JvmOverloads constructor(
     private var inner = 1f
     private var ticks = 1f
     private var dot = 1f
-    private var arrow = 1f // 1 = stuck in the bullseye, 0 = far away
-    private var arrowAlpha = 1f
     private var shock = 0f
     private var kick = 1f // scale multiplier
     private var activeFraction = 1f
     private var glow = 0f
     private var orbitAngle = 0f
     private var breath = 1f // ring scale while breathing
+    private var beat = 0f // heartbeat envelope
+    private var echo = -1f // heartbeat ripple progress; negative hides it
 
     /** Session progress 0..1 drawn as a ring; negative hides it. */
     var progress: Float = -1f
@@ -75,6 +74,16 @@ class FocusLogoView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** A lightning bolt in the centre that beats while active (the Home mark). */
+    var heartbeat: Boolean = false
+        set(value) {
+            field = value
+            val wasRunning = orbitAnim != null
+            stopIdleLoops()
+            if (wasRunning) startIdleLoops()
+            invalidate()
+        }
+
     var hapticsOnImpact: Boolean = true
 
     var isActive: Boolean = true
@@ -86,7 +95,7 @@ class FocusLogoView @JvmOverloads constructor(
     private val muted = context.themeColor(R.attr.fxNeutral600)
     private val mutedLight = context.themeColor(R.attr.fxNeutral500)
     private val track = context.themeColor(R.attr.fxNeutral800)
-    private val arrowColor = context.themeColor(R.attr.fxAccent50)
+    private val highlight = context.themeColor(R.attr.fxAccent50)
 
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -99,21 +108,11 @@ class FocusLogoView @JvmOverloads constructor(
         shader = LinearGradient(12f, 12f, 88f, 88f, mutedLight, muted, Shader.TileMode.CLAMP)
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-        strokeWidth = SHAFT
-        color = arrowColor
-    }
-    private val featherPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = arrowColor
-    }
-    private val cutPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-        strokeWidth = SHAFT + 5f
-        xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+    private val boltPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL_AND_STROKE
+        strokeWidth = 1.6f // rounds the bolt's corners
+        strokeJoin = Paint.Join.ROUND
+        color = highlight
     }
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         shader = RadialGradient(
@@ -145,31 +144,42 @@ class FocusLogoView @JvmOverloads constructor(
         style = Paint.Style.STROKE
         color = brandLight
     }
+    private val echoPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = brandLight
+    }
 
     private val oval = RectF()
     private val tickPath = Path()
-    private val featherPath = Path()
+    private val boltPath = Path().apply {
+        moveTo(52.5f, 38f)
+        lineTo(43.5f, 51.5f)
+        lineTo(49f, 51.5f)
+        lineTo(47.5f, 62f)
+        lineTo(56.5f, 48.5f)
+        lineTo(51f, 48.5f)
+        close()
+    }
 
     private var intro: Animator? = null
     private var stateAnim: Animator? = null
     private var glowAnim: ValueAnimator? = null
+    private var beatAnim: ValueAnimator? = null
     private var orbitAnim: ValueAnimator? = null
     private var breathAnim: Animator? = null
     private var idleWanted = false
 
     init {
-        // CLEAR needs an offscreen layer to cut only our own pixels.
-        setLayerType(LAYER_TYPE_HARDWARE, null)
         isClickable = false
     }
 
     // ------------------------------------------------------------------ public API
 
-    /** Full entrance: rings, ticks, bullseye, arrow strike, shockwave. About 1.6 s. */
+    /** Full entrance: rings, ticks, bullseye, lock-on shockwave. About 1.4 s. */
     fun playIntro(onImpact: (() -> Unit)? = null, onEnd: (() -> Unit)? = null) {
         removeCallbacks(release)
         cancelAll()
-        outer = 0f; inner = 0f; ticks = 0f; dot = 0f; arrow = 0f; arrowAlpha = 0f; shock = 0f
+        outer = 0f; inner = 0f; ticks = 0f; dot = 0f; shock = 0f
         kick = 1f; activeFraction = 1f; isActive = true
         val set = AnimatorSet()
         set.playTogether(
@@ -177,7 +187,7 @@ class FocusLogoView @JvmOverloads constructor(
             anim(160, 560, EASE_OUT) { inner = it },
             anim(420, 420, OvershootInterpolator(2.2f)) { ticks = it },
             anim(560, 360, OvershootInterpolator(3f)) { dot = it },
-            strike(860, onImpact),
+            lockPulse(900, onImpact),
         )
         set.addListener(object : AnimatorListenerAdapter() {
             private var cancelled = false
@@ -192,7 +202,7 @@ class FocusLogoView @JvmOverloads constructor(
         set.start()
     }
 
-    /** Animate to on (lock on: arrow strike, glow) or off (release: arrow leaves, rings mute). */
+    /** Animate to on (lock on: ticks snap in, shockwave, glow) or off (release: rings mute). */
     fun setActive(active: Boolean, animate: Boolean = true, onImpact: (() -> Unit)? = null) {
         removeCallbacks(release)
         if (intro?.isRunning == true) {
@@ -212,21 +222,25 @@ class FocusLogoView @JvmOverloads constructor(
         }
         val set = AnimatorSet()
         if (active) {
-            arrow = 0f
-            arrowAlpha = 0f
             set.playTogether(
                 anim(0, 380, EASE_OUT, from = activeFraction) { activeFraction = it },
-                strike(120, onImpact),
+                anim(0, 420, OvershootInterpolator(3f), from = 0.35f) { ticks = it },
+                anim(0, 420, OvershootInterpolator(3f), from = 0.2f) { dot = it },
+                lockPulse(160, onImpact),
             )
         } else {
+            stopIdleLoops()
             set.playTogether(
                 anim(0, 420, EASE_IN_OUT, from = activeFraction, to = 0f) { activeFraction = it },
-                anim(0, 360, EASE_IN, from = arrow, to = 0f) { arrow = it; arrowAlpha = it },
                 anim(0, 300, EASE_OUT, from = glow, to = 0f) { glow = it },
             )
         }
         set.addListener(object : AnimatorListenerAdapter() {
+            private var cancelled = false
+            override fun onAnimationCancel(animation: Animator) { cancelled = true }
             override fun onAnimationEnd(animation: Animator) {
+                if (cancelled) return
+                ticks = 1f; dot = 1f
                 if (isActive && idleWanted) startIdleLoops() else stopIdleLoops()
             }
         })
@@ -235,18 +249,17 @@ class FocusLogoView @JvmOverloads constructor(
     }
 
     /**
-     * A finished focus session: the full strike and shockwave, a short hold, then a calm
+     * A finished focus session: the full lock-on and shockwave, a short hold, then a calm
      * release to the resting state. With [rest] false the mark stays locked on, for when
      * Focus Mode is still on by hand. Any later [setActive] or [playIntro] cancels the release.
      */
     fun celebrate(rest: Boolean = true, holdMs: Long = 900) {
-        idleWanted = !rest && idleWanted
         playIntro(onEnd = { if (rest) postDelayed(release, holdMs) })
     }
 
     private val release = Runnable { if (isAttachedToWindow) setActive(false) }
 
-    /** Breathing glow and orbit while active. Safe to call repeatedly. */
+    /** Breathing glow (or heartbeat) and orbit while active. Safe to call repeatedly. */
     fun setIdle(enabled: Boolean) {
         idleWanted = enabled
         if (enabled && isActive && intro?.isRunning != true) startIdleLoops() else if (!enabled) stopIdleLoops()
@@ -326,23 +339,24 @@ class FocusLogoView @JvmOverloads constructor(
             canvas.restore()
         }
 
-        // Mark: rings, ticks, bullseye, then cut a channel for the arrow.
+        // Mark: rings, ticks and bullseye (or bolt).
         canvas.save()
-        val k = kick * breath
+        val k = kick * breath * (1f + 0.018f * beat)
         canvas.scale(k, k, 50f, 50f)
-        drawMark(canvas, mutedRingPaint, muted, 1f - activeFraction)
-        drawMark(canvas, ringPaint, brand, activeFraction)
-
-        val reach = (1f - arrow) * FLY_DISTANCE
-        if (arrowAlpha > 0.01f && arrow > 0.02f) {
-            val a = arrowStart(reach + CUT_FROM)
-            val b = arrowStart(reach + CUT_TO)
-            canvas.drawLine(a, a, b, b, cutPaint)
-        }
-        drawArrow(canvas, reach)
+        drawMark(canvas, mutedRingPaint, muted, 1f - activeFraction, centreDot = true)
+        drawMark(canvas, ringPaint, highlight, activeFraction, centreDot = !heartbeat)
+        if (heartbeat) drawBolt(canvas)
         canvas.restore()
 
-        // Impact shockwave.
+        // Heartbeat ripple, spreading from the bolt.
+        if (echo in 0f..1f) {
+            val fade = (1f - echo) * (1f - echo)
+            echoPaint.alpha = (115 * fade * activeFraction).toInt()
+            echoPaint.strokeWidth = 1.4f * (1f - echo) + 0.4f
+            canvas.drawCircle(50f, 50f, 11f + 25f * echo, echoPaint)
+        }
+
+        // Lock-on shockwave.
         if (shock > 0f && shock < 1f) {
             shockPaint.alpha = (200 * (1f - shock)).toInt()
             shockPaint.strokeWidth = 2.4f * (1f - shock) + 0.4f
@@ -351,7 +365,7 @@ class FocusLogoView @JvmOverloads constructor(
         canvas.restore()
     }
 
-    private fun drawMark(canvas: Canvas, ring: Paint, solid: Int, alpha: Float) {
+    private fun drawMark(canvas: Canvas, ring: Paint, dotColor: Int, alpha: Float, centreDot: Boolean) {
         if (alpha <= 0.01f) return
         val a = (255 * alpha).toInt()
         ring.alpha = a
@@ -380,82 +394,48 @@ class FocusLogoView @JvmOverloads constructor(
                 canvas.restore()
             }
         }
-        if (dot > 0f) {
+        if (centreDot && dot > 0f) {
             fillPaint.shader = null
-            fillPaint.color = if (ring === ringPaint) arrowColor else solid
+            fillPaint.color = dotColor
             fillPaint.alpha = a
             canvas.drawCircle(50f, 50f, DOT_R * dot, fillPaint)
         }
     }
 
-    private fun drawArrow(canvas: Canvas, reach: Float) {
-        if (arrowAlpha <= 0.01f) return
-        val alpha = (255 * arrowAlpha).toInt()
-        arrowPaint.alpha = alpha
-        featherPaint.alpha = alpha
-        val tip = arrowStart(reach + 1.5f)
-        val tail = arrowStart(reach + TAIL)
-        canvas.drawLine(tip, tip, tail, tail, arrowPaint)
-
-        // Fletching: two angled feathers either side of the shaft.
-        featherPath.reset()
-        feather(reach, +1f)
-        feather(reach, -1f)
-        canvas.drawPath(featherPath, featherPaint)
+    private fun drawBolt(canvas: Canvas) {
+        if (activeFraction <= 0.01f || dot <= 0f) return
+        boltPaint.alpha = (255 * activeFraction).toInt()
+        val s = dot * (1f + 0.16f * beat)
+        canvas.save()
+        canvas.scale(s, s, 50f, 50f)
+        canvas.drawPath(boltPath, boltPaint)
+        canvas.restore()
     }
-
-    private fun feather(reach: Float, side: Float) {
-        // Direction toward the tail is (-1,-1)/sqrt2; perpendicular is (1,-1)/sqrt2.
-        fun pt(dist: Float, offset: Float): Pair<Float, Float> {
-            val d = (reach + dist) * INV_SQRT2
-            val o = offset * side * INV_SQRT2
-            return (50f - d + o) to (50f - d - o)
-        }
-        val (x1, y1) = pt(37f, 0f)
-        val (x2, y2) = pt(43f, 7f)
-        val (x3, y3) = pt(53f, 7f)
-        val (x4, y4) = pt(47f, 0f)
-        featherPath.moveTo(x1, y1)
-        featherPath.lineTo(x2, y2)
-        featherPath.lineTo(x3, y3)
-        featherPath.lineTo(x4, y4)
-        featherPath.close()
-    }
-
-    /** Point at [dist] from the centre along the arrow's axis (toward the top-left); x == y. */
-    private fun arrowStart(dist: Float): Float = 50f - dist * INV_SQRT2
 
     // ------------------------------------------------------------------ animation helpers
 
-    private fun strike(delay: Long, onImpact: (() -> Unit)?): Animator {
-        val fly = anim(delay, 300, PathInterpolator(0.3f, 0f, 0.1f, 1f)) {
-            arrow = it
-            arrowAlpha = (it * 3f).coerceAtMost(1f)
+    /** The moment the mark locks on: a shockwave, a small damped squeeze, a glow and a buzz. */
+    private fun lockPulse(delay: Long, onImpact: (() -> Unit)?): Animator = ValueAnimator.ofFloat(0f, 1f).apply {
+        startDelay = delay
+        duration = 520
+        interpolator = DecelerateInterpolator(1.6f)
+        addUpdateListener {
+            val t = it.animatedValue as Float
+            shock = t
+            kick = 1f - 0.07f * sin(t * Math.PI.toFloat()) * (1f - t)
+            glow = (1f - t) * 0.9f
+            invalidate()
         }
-        val impact = ValueAnimator.ofFloat(0f, 1f).apply {
-            startDelay = delay + 300
-            duration = 520
-            interpolator = DecelerateInterpolator(1.6f)
-            addUpdateListener {
-                val t = it.animatedValue as Float
-                shock = t
-                // A damped kick: squeeze then settle.
-                kick = 1f - 0.07f * sin(t * Math.PI.toFloat()) * (1f - t)
-                glow = (1f - t) * 0.9f
-                invalidate()
+        addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationStart(animation: Animator) {
+                if (hapticsOnImpact) buzz()
+                onImpact?.invoke()
             }
-            addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationStart(animation: Animator) {
-                    if (hapticsOnImpact) buzz()
-                    onImpact?.invoke()
-                }
-                override fun onAnimationEnd(animation: Animator) {
-                    shock = 0f
-                    kick = 1f
-                }
-            })
-        }
-        return AnimatorSet().apply { playTogether(fly, impact) }
+            override fun onAnimationEnd(animation: Animator) {
+                shock = 0f
+                kick = 1f
+            }
+        })
     }
 
     private fun anim(
@@ -476,32 +456,45 @@ class FocusLogoView @JvmOverloads constructor(
     }
 
     private fun startIdleLoops() {
-        if (glowAnim == null) {
-            glowAnim = ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = 2600
-                repeatMode = ValueAnimator.REVERSE
-                repeatCount = ValueAnimator.INFINITE
-                interpolator = EASE_IN_OUT
-                addUpdateListener { glow = it.animatedValue as Float; invalidate() }
-                start()
+        // With animations turned off (accessibility or battery saver) the mark stays still.
+        if (!ValueAnimator.areAnimatorsEnabled()) return
+        if (heartbeat) {
+            if (beatAnim == null) beatAnim = loop(BEAT_MS, LinearInterpolator()) { p ->
+                beat = pulse(p, 0f, 0.16f) + 0.55f * pulse(p, 0.22f, 0.14f) // lub-dub
+                echo = if (p < 0.55f) p / 0.55f else -1f
+                glow = 0.3f + 0.7f * beat
             }
+        } else if (glowAnim == null) {
+            glowAnim = loop(2600, EASE_IN_OUT, ValueAnimator.REVERSE) { glow = it }
         }
         if (orbitAnim == null) {
-            orbitAnim = ValueAnimator.ofFloat(0f, 360f).apply {
-                duration = 24_000
-                repeatCount = ValueAnimator.INFINITE
-                interpolator = LinearInterpolator()
-                addUpdateListener { orbitAngle = it.animatedValue as Float; invalidate() }
-                start()
-            }
+            orbitAnim = loop(24_000, LinearInterpolator()) { orbitAngle = 360f * it }
         }
+    }
+
+    private fun loop(
+        durationMs: Long,
+        interpolator: android.animation.TimeInterpolator,
+        mode: Int = ValueAnimator.RESTART,
+        update: (Float) -> Unit,
+    ): ValueAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = durationMs
+        this.interpolator = interpolator
+        repeatMode = mode
+        repeatCount = ValueAnimator.INFINITE
+        addUpdateListener { update(it.animatedValue as Float); invalidate() }
+        start()
     }
 
     private fun stopIdleLoops() {
         glowAnim?.cancel()
         glowAnim = null
+        beatAnim?.cancel()
+        beatAnim = null
         orbitAnim?.cancel()
         orbitAnim = null
+        beat = 0f
+        echo = -1f
         if (!isActive) glow = 0f
         invalidate()
     }
@@ -509,9 +502,7 @@ class FocusLogoView @JvmOverloads constructor(
     private fun snapTo(active: Boolean) {
         isActive = active
         outer = 1f; inner = 1f; ticks = 1f; dot = 1f; shock = 0f; kick = 1f
-        arrow = if (active) 1f else 0f
-        arrowAlpha = arrow
-        activeFraction = arrow
+        activeFraction = if (active) 1f else 0f
         if (active && idleWanted) startIdleLoops() else stopIdleLoops()
         invalidate()
     }
@@ -536,6 +527,13 @@ class FocusLogoView @JvmOverloads constructor(
         if (idleWanted && isActive) startIdleLoops()
     }
 
+    /** No beating or spinning while nobody can see it. */
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        if (!isVisible) stopIdleLoops()
+        else if (idleWanted && isActive && intro?.isRunning != true && stateAnim?.isRunning != true) startIdleLoops()
+    }
+
     override fun onDetachedFromWindow() {
         removeCallbacks(release)
         intro?.cancel()
@@ -553,18 +551,17 @@ class FocusLogoView @JvmOverloads constructor(
         private const val DOT_R = 5.5f
         private const val TICK_LEN = 6.5f
         private const val TICK_HALF = 3.6f
-        private const val SHAFT = 4.6f
-        private const val TAIL = 50f
-        private const val CUT_FROM = 8f
-        private const val CUT_TO = 45f
-        private const val FLY_DISTANCE = 75f
-        private const val INV_SQRT2 = 0.70710677f
+        private const val BEAT_MS = 1600L
 
         private val EASE_OUT = PathInterpolator(0.2f, 0f, 0f, 1f)
-        private val EASE_IN = PathInterpolator(0.4f, 0f, 1f, 1f)
         private val EASE_IN_OUT = PathInterpolator(0.45f, 0f, 0.25f, 1f)
 
         private fun withAlpha(color: Int, alpha: Float): Int =
             (color and 0x00FFFFFF) or ((255 * alpha).toInt() shl 24)
+
+        /** A smooth bump from 0 to 1 and back while [phase] is inside [start, start + length]. */
+        private fun pulse(phase: Float, start: Float, length: Float): Float =
+            if (phase < start || phase > start + length) 0f
+            else sin(Math.PI.toFloat() * (phase - start) / length)
     }
 }

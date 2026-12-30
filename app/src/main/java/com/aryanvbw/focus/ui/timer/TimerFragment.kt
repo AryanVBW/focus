@@ -31,7 +31,7 @@ import java.util.Date
 
 /**
  * A focus session: Focus Mode on until the timer ends. The mark's ring shows the time left,
- * the arrow strikes when it starts, and the system notification counts down in the shade.
+ * the mark locks on when it starts, and the system notification counts down in the shade.
  */
 class TimerFragment : Fragment() {
 
