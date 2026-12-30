@@ -115,17 +115,17 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Hero: the mark itself is the Focus Mode switch -->
+        <!-- Hero: the mark itself is the Focus Mode switch. No card around it: the mark's own
+             glow, waves and lightning are the only decoration. -->
         <LinearLayout
             android:id="@+id/hero"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/bg_card_hero"
+            android:layout_marginTop="8dp"
             android:gravity="center_horizontal"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
-            android:paddingBottom="22dp">
+            android:paddingBottom="8dp">
 
             <!-- The padding leaves room around the mark for its waves and lightning -->
             <com.aryanvbw.focus.ui.components.FocusLogoView
