@@ -153,10 +153,12 @@ jobs:
           echo "📦 Building version: $VERSION_NAME (build $VERSION_CODE)"
       
       # Step 6: Decode and setup signing keystore
+      # Play only accepts the upload key it already knows. It differs from the key that signs the
+      # GitHub releases, so it has its own PLAY_UPLOAD_* secrets.
       # The keystore is stored as a base64-encoded secret for security
       - name: Decode signing keystore
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "❌ Error: KEYSTORE_BASE64 secret is not set"
@@ -168,9 +170,9 @@ jobs:
       # Step 7: Create keystore.properties file for Gradle
       - name: Create keystore.properties
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
         run: |
           # Validate that all required secrets are present
           if [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
