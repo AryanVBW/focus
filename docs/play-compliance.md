@@ -85,6 +85,12 @@ These forms exist only in the Play Console website. The API can't fill them.
 | Accessibility API | Not an accessibility tool. Use the declaration text above and the video |
 | Grow › Store presence › Store settings | App category: Productivity |
 
+## Signing and uploading
+
+- Play accepts uploads signed with its **upload key** only. That is the key from April 2025 (SHA-1 `3A:74:D3:28…`), held in the `PLAY_UPLOAD_*` repository secrets. GitHub releases are signed with a different key (`KEYSTORE_*`), so a phone can't update from one to the other without uninstalling.
+- The upload key was once committed to this public repository. Ask Play for an upload key reset (**Test and release › App integrity**), then update the `PLAY_UPLOAD_*` secrets.
+- Upload with `gh workflow run play-store-deploy.yml --ref app-main -f track=internal`.
+
 ## Android 17 Advanced Protection
 
 When a user turns on Advanced Protection on Android 17, Android allows only verified accessibility tools to use the Accessibility Service. It switches Focus's service off, and it can't be switched back on while the mode is on. Focus detects this with `AdvancedProtectionManager` (the normal permission `QUERY_ADVANCED_PROTECTION_MODE`, no prompt) and shows "Blocked by Advanced Protection" on Home, Block, Settings and the permission screen. That message explains the situation, links to the security settings, and says that settings and progress keep working. Focus doesn't claim to be an accessibility tool to get around this.
