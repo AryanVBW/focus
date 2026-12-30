@@ -64,4 +64,4 @@ If this policy changes, the new version is published in the app and in the Focus
 
 ## Contact
 
-For questions about privacy, open an issue at https://github.com/AryanVBW/focus/issues.
+For questions about privacy, email vivek.aryanvbw@gmail.com or open an issue at https://github.com/AryanVBW/focus/issues.

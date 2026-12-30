@@ -82,6 +82,17 @@ class AccessibilityPermissionFragment : Fragment() {
         if (savedInstanceState == null) staggerIn(binding.content)
     }
 
+    private fun installedFromPlay(): Boolean = runCatching {
+        val context = requireContext()
+        val installer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.getInstallerPackageName(context.packageName)
+        }
+        installer == "com.android.vending"
+    }.getOrDefault(false)
+
     private fun open(action: String) {
         runCatching { startActivity(Intent(action)) }
             .onFailure { Toast.makeText(requireContext(), R.string.perm_open_failed, Toast.LENGTH_LONG).show() }
@@ -126,7 +137,8 @@ class AccessibilityPermissionFragment : Fragment() {
                 b.textSteps.setText(R.string.perm_steps)
                 b.textSteps.visibility = View.VISIBLE
                 b.buttonNotNow.visibility = View.VISIBLE
-                b.cardRestricted.visibility = View.VISIBLE
+                // Android only restricts the setting for apps installed outside a store.
+                b.cardRestricted.visibility = if (installedFromPlay()) View.GONE else View.VISIBLE
             }
             Protection.Status.STALLED -> {
                 b.logo.setActive(false, animate = wasShown != null)

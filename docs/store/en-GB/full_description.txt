@@ -1,0 +1,30 @@
+Short videos are built to keep you swiping. Focus steps in the moment one opens and takes you back, while the rest of the app keeps working.
+
+KEEP THE APP, LOSE THE FEED
+• YouTube Shorts: you are taken back, and the rest of YouTube still works
+• Short-video pages in your web browser are closed too
+• Rules for Instagram Reels and Stories, WhatsApp Status and Channels, Snapchat Spotlight and Stories, and Facebook Reels
+• Choose for each one: block it, give it a daily limit, or allow it
+• Allow the reel a friend sends you, without opening the whole feed
+• A few short passes a day, and a breathing pause after long scrolling
+
+YouTube Shorts and browser pages are tested. The other apps change often and are still being checked, so please tell us if something slips through.
+
+FOCUS MODE
+Tap the Focus logo. Every supported short-video feed is blocked, passes are off, and the apps you pick are closed as soon as they open. Tap again to turn it off.
+
+SEE YOUR PROGRESS
+What was blocked and how long you stayed focused over the last 7 days, plus your streak.
+
+MAKE IT YOURS
+Four themes: Sage, K-pop, Sand and Crimson. The app icon matches the theme you choose.
+
+HOW FOCUS USES THE ACCESSIBILITY SERVICE
+Focus uses Android's Accessibility Service to recognise Reels, Shorts, Stories and Status in supported apps, and short-video pages in browsers, and to press Back or Home for you so you leave them. It also notices when an app you chose to close opens, and measures how long you scroll. You turn the service on yourself, after Focus explains what it does, and you can turn it off at any time. Focus is not an accessibility tool.
+
+PRIVATE BY DESIGN
+Everything happens on your phone. Focus has no internet permission, no account, no ads and no analytics. You choose how long history is kept, and you can delete it all with one button.
+
+On Android 17, Advanced Protection switches off accessibility services like this one. Focus tells you when that happens.
+
+Focus is independent and is not affiliated with Google, YouTube, Meta, Instagram, Facebook, WhatsApp or Snapchat.

@@ -36,7 +36,7 @@ Supporting facts:
 ### The prominent disclosure
 
 The disclosure is the accessibility permission screen (`AccessibilityPermissionFragment`). It:
-- is shown in normal use: at the end of onboarding, and from Home, Block, Focus and Settings whenever protection is off;
+- is shown in normal use: at the end of onboarding, and from Home, Block and Settings whenever protection is off;
 - comes before the system setting and is separate from other disclosures;
 - states what is read, what is done on the user's behalf, and that nothing leaves the phone;
 - needs an affirmative tap, "Agree and open settings", with "Not now" as an alternative, and links to the full privacy policy;
@@ -55,16 +55,35 @@ The disclosure is the accessibility permission screen (`AccessibilityPermissionF
 
 ### Video for the declaration (YouTube unlisted, or an MP4 on Google Drive)
 
-Record on a phone with the release build:
+Record with a release-equivalent build (the current recording is from an Android 17 emulator):
 1. Open Focus for the first time and go through onboarding to the disclosure. Scroll slowly so the whole text is readable.
 2. Tap "Not now" (the decline path), then show the disclosure again from the Home "Turn on" button.
 3. Tap "Agree and open settings", switch Focus on in Android's Accessibility settings, and return to "Protection is on".
-4. Open YouTube and tap Shorts: Focus backs out to Home and shows the block card. Repeat for an Instagram Reel.
+4. Open YouTube and tap Shorts: Focus backs out to Home and shows the block card. On a phone signed in to Instagram, add an Instagram Reel.
 5. Show Settings › Privacy & data and the privacy policy.
 
-## Store listing text (must document the accessibility use)
+## Store listing
 
-> Focus uses Android's Accessibility Service to recognise Reels, Shorts, Stories and Status in supported apps, and short-video pages in browsers, and to press Back or Home for you so you leave them. Everything is processed on your phone: Focus has no internet access, no account and no analytics. You turn the service on yourself, and you can turn it off at any time.
+Text and images are in [store/en-GB](store/en-GB). The full description documents the accessibility use, which Play requires. Keep its claims to what has been tested: today that is YouTube Shorts and short-video pages in browsers.
+
+## Play Console answers
+
+These forms exist only in the Play Console website. The API can't fill them.
+
+| Page (Policy and programs › App content, unless noted) | Answer |
+|---|---|
+| Privacy policy | `https://github.com/AryanVBW/focus/blob/app-main/PRIVACY.md` |
+| Ads | No, the app has no ads |
+| App access | All functionality is available without special access (no login) |
+| Content rating | Category: utility or productivity. Answer **No** to every content question |
+| Target audience | 13–15, 16–17 and 18+. Don't select anyone under 13 |
+| News app | No |
+| Data safety | No data collected or shared (see above) |
+| Government app | No |
+| Financial features | None |
+| Health | No health features |
+| Accessibility API | Not an accessibility tool. Use the declaration text above and the video |
+| Grow › Store presence › Store settings | App category: Productivity |
 
 ## Android 17 Advanced Protection
 
