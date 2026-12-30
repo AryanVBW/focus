@@ -85,7 +85,7 @@ class BlockFragment : Fragment() {
     private fun renderStatus(animate: Boolean) {
         val status = Protection.status(requireContext())
         val serviceOn = status == Protection.Status.ON
-        val focusOn = focus.isActive()
+        val focusOn = focus.isOn
         binding.btnEnableService.visibility = if (serviceOn) View.GONE else View.VISIBLE
         binding.btnEnableService.setText(if (status == Protection.Status.OFF) R.string.guard_turn_on else R.string.protection_fix)
         binding.switchGuard.visibility = if (serviceOn) View.VISIBLE else View.GONE

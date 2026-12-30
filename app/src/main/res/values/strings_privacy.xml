@@ -50,15 +50,15 @@
     <string name="protection_aapm_title">Blocked by Advanced Protection</string>
     <!-- Short version for the Home and Block banners; the permission screen explains in full -->
     <string name="protection_aapm_short">Android allows only accessibility tools while it is on. Tap Fix to see your options.</string>
-    <string name="protection_aapm_body">Android\'s Advanced Protection lets only accessibility tools use the Accessibility Service, so Focus can\'t block anything while it is on. Your settings, sessions and progress keep working.</string>
+    <string name="protection_aapm_body">Android\'s Advanced Protection lets only accessibility tools use the Accessibility Service, so Focus can\'t block anything while it is on. Your settings and progress keep working.</string>
     <string name="protection_aapm_steps">To use blocking, turn off or pause Advanced Protection in Settings › Security &amp; privacy, then turn Focus back on here.</string>
     <string name="protection_aapm_open">Open security settings</string>
     <string name="settings_service_stalled">Not running · tap to fix</string>
     <string name="settings_service_aapm">Blocked by Advanced Protection</string>
     <string name="protection_stopped_channel">Protection alerts</string>
-    <string name="protection_stopped_channel_description">Tells you when protection stops during a focus session</string>
+    <string name="protection_stopped_channel_description">Tells you when protection stops while Focus Mode is on</string>
     <string name="protection_stopped_title">Focus protection stopped</string>
-    <string name="protection_stopped_text">Your focus session can\'t block distractions until Focus is turned back on.</string>
+    <string name="protection_stopped_text">Focus Mode can\'t block distractions until Focus is turned back on.</string>
 
     <!-- Disclosure screen -->
     <string name="perm_privacy_policy">Read the privacy policy</string>

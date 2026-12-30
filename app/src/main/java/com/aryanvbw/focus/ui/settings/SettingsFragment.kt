@@ -36,7 +36,6 @@ import com.aryanvbw.focus.privacy.AppLock
 import com.aryanvbw.focus.privacy.PrivacyData
 import com.aryanvbw.focus.privacy.PrivacySettings
 import com.aryanvbw.focus.privacy.ScreenPrivacy
-import com.aryanvbw.focus.session.FocusMath
 import com.aryanvbw.focus.session.FocusNotifications
 import com.aryanvbw.focus.ui.common.dp
 import com.aryanvbw.focus.ui.common.snack
@@ -123,7 +122,6 @@ class SettingsFragment : Fragment() {
         }
 
         section(R.string.settings_section_focus) {
-            row(R.drawable.ic_hourglass, R.string.settings_session_length, getString(R.string.settings_minutes, app.getTimerLength()), value = true) { chooseSessionLength() }
             val apps = guard.blockedApps.size
             row(R.drawable.ic_apps, R.string.settings_apps, resources.getQuantityString(R.plurals.settings_apps_count, apps, apps), chevron = true) {
                 findNavController().navigate(R.id.navigation_blocked_apps)
@@ -168,11 +166,6 @@ class SettingsFragment : Fragment() {
     }
 
     // ------------------------------------------------------------------ dialogs
-
-    private fun chooseSessionLength() = pick(
-        R.string.settings_session_length, FocusMath.SESSION_LENGTHS, app.getTimerLength(),
-        { getString(R.string.settings_minutes, it) },
-    ) { app.setTimerLength(it) }
 
     private fun chooseAppsWhen() {
         val labels = arrayOf(getString(R.string.settings_apps_when_focus), getString(R.string.settings_apps_when_always))

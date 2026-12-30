@@ -4,14 +4,12 @@
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
-    <string name="nav_focus">Focus</string>
     <string name="nav_block">Block</string>
     <string name="nav_progress">Progress</string>
     <string name="nav_settings">Settings</string>
     <string name="action_back">Back</string>
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
-    <string name="minutes_short">%1$dm</string>
 
     <plurals name="days">
         <item quantity="one">%1$d day</item>
@@ -37,7 +35,7 @@
     </string-array>
     <string name="onb3_eyebrow">Deep work</string>
     <string name="onb3_title">Focus Mode when it matters</string>
-    <string name="onb3_body">Start a session and every distraction closes until the timer ends. No account, nothing leaves your phone.</string>
+    <string name="onb3_body">Tap the Focus logo and every distraction closes until you tap it again. No account, nothing leaves your phone.</string>
 
     <!-- Home -->
     <string name="home_greeting_night">Late night</string>
@@ -49,16 +47,11 @@
     <string name="home_chip_off">Off</string>
     <string name="home_protection_off_title">Protection is off</string>
     <string name="home_protection_off_body">Turn on the Focus service so it can block distractions.</string>
-    <string name="home_logo_desc">Focus Mode. Double-tap to switch it on or off.</string>
+    <string name="home_logo_desc">Focus Mode</string>
     <string name="home_focus_on_title">Focus Mode is on</string>
     <string name="home_focus_off_title">Focus Mode is off</string>
-    <string name="home_focus_off_body">Tap the mark to block every distraction.\nReels, Shorts and Stories stay blocked either way.</string>
-    <string name="home_focus_manual">Until you turn it off</string>
-    <string name="home_focus_session_left">%1$s left · ends at %2$s</string>
-    <string name="home_start_session">Start session</string>
-    <string name="home_focus_on">Focus Mode</string>
-    <string name="home_focus_off">Turn off</string>
-    <string name="home_end_session">End session</string>
+    <string name="home_focus_off_body">Tap the logo to block every distraction.\nReels, Shorts and Stories stay blocked either way.</string>
+    <string name="home_focus_on_body">On since %1$s\nTap the logo to turn it off.</string>
     <string name="home_today">Today</string>
     <string name="home_stat_blocked">blocked</string>
     <string name="home_stat_focus">focused</string>
@@ -73,51 +66,20 @@
     <string name="home_more">+%1$d more</string>
     <string name="home_blocking_none">Nothing is set to block</string>
 
-    <!-- Focus session -->
-    <string name="timer_eyebrow">Focus session</string>
-    <string name="timer_title_idle">Pick a length</string>
-    <string name="timer_title_running">Deep focus</string>
-    <string name="timer_caption_idle">Focus Mode stays on until the timer ends</string>
-    <string name="timer_caption_running">Focus Mode ends at %1$s</string>
-    <string name="timer_start">Start focus</string>
-    <string name="timer_end_early">End early</string>
-    <string name="timer_end_title">End this session?</string>
-    <string name="timer_end_body">Sessions only count toward your streak when they run to the end.</string>
-    <string name="timer_end_confirm">End session</string>
-    <string name="timer_keep_going">Keep going</string>
-    <string name="timer_rules_title">During a session</string>
-    <string name="timer_rule_surfaces">Every Reel, Short, Story and Status is blocked</string>
-    <plurals name="timer_rule_apps">
-        <item quantity="one">%1$d app from Apps to close is closed</item>
-        <item quantity="other">%1$d apps from Apps to close are closed</item>
-    </plurals>
-    <string name="timer_rule_apps_none">Pick apps in Settings › Apps to close to shut them too</string>
-    <string name="timer_rule_passes">Passes are off until it ends</string>
-    <string name="timer_today_none">No sessions yet today</string>
-    <plurals name="timer_today">
-        <item quantity="one">%1$d session today · %2$s</item>
-        <item quantity="other">%1$d sessions today · %2$s</item>
-    </plurals>
-    <string name="timer_done">Session complete · %1$d minutes of focus</string>
-    <string name="session_notification_title">Focus session · %1$d min</string>
-    <string name="session_notification_text">Distractions are blocked until the timer ends</string>
-    <string name="session_channel_name">Focus sessions</string>
-    <string name="session_channel_description">A quiet countdown while a focus session runs</string>
-
     <!-- Progress -->
     <string name="progress_eyebrow">Last 7 days</string>
     <string name="progress_title">Progress</string>
     <string name="progress_tab_blocks">Blocked</string>
     <string name="progress_tab_focus">Focus time</string>
     <string name="progress_blocks_caption">distractions blocked this week</string>
-    <string name="progress_focus_caption">of completed focus sessions this week</string>
+    <string name="progress_focus_caption">with Focus Mode on this week</string>
     <string name="progress_streak_none">No streak yet</string>
     <plurals name="progress_streak">
         <item quantity="one">%1$d-day streak</item>
         <item quantity="other">%1$d-day streak</item>
     </plurals>
-    <string name="progress_streak_hint_start">Finish one focus session today to start one.</string>
-    <string name="progress_streak_hint">Finish a focus session each day to keep it going.</string>
+    <string name="progress_streak_hint_start">Turn on Focus Mode today to start one.</string>
+    <string name="progress_streak_hint">Use Focus Mode each day to keep it going.</string>
     <string name="progress_what">What was blocked</string>
     <string name="progress_apps">Where</string>
     <string name="progress_empty_kinds">Nothing blocked this week yet</string>
@@ -132,10 +94,8 @@
     <string name="settings_service">Accessibility service</string>
     <string name="settings_service_off">Off · tap to turn on</string>
     <string name="settings_notifications">Notifications</string>
-    <string name="settings_notifications_on">Session countdown in the shade</string>
+    <string name="settings_notifications_on">An alert if protection stops</string>
     <string name="settings_notifications_off">Off · tap to allow</string>
-    <string name="settings_session_length">Session length</string>
-    <string name="settings_minutes">%1$d min</string>
     <string name="settings_apps">Apps to close</string>
     <plurals name="settings_apps_count">
         <item quantity="one">%1$d app</item>

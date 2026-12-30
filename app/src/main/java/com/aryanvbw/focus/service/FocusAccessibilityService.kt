@@ -106,8 +106,8 @@ class FocusAccessibilityService : AccessibilityService() {
         if (GuardBus.controller === guard) GuardBus.controller = null
         guard = null
         // Switched off (by the user, Advanced Protection or the system) during Focus Mode:
-        // say so, because the session can no longer block anything.
-        runCatching { if (FocusState(this).isActive()) FocusNotifications.showProtectionStopped(this) }
+        // say so, because Focus Mode can no longer block anything.
+        runCatching { if (FocusState(this).isOn) FocusNotifications.showProtectionStopped(this) }
         io.cancel()
         super.onDestroy()
     }

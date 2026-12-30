@@ -70,7 +70,7 @@ Covered in this version:
 2. **Health checks.** Add a "Test now" button per app. Flag a supported app that is opened
    repeatedly with no detection on its installed version. (Done: the app now shows when the
    service is switched on but not running, or blocked by Android 17 Advanced Protection, and
-   notifies when protection stops during a focus session.)
+   notifies when protection stops while Focus Mode is on.)
 3. **Remote rule updates.** Serve `guard_rules.json` from this repository, verify a signature,
    and fall back to the bundled copy. This needs the INTERNET permission, which the app does
    not have today.

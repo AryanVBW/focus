@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective 24 December 2026. This policy covers the Focus app for Android (package `com.aryanvbw.focus`), developed by AryanVBW.
+Effective 30 December 2026. This policy covers the Focus app for Android (package `com.aryanvbw.focus`), developed by AryanVBW.
 
 ## In short
 
@@ -21,10 +21,10 @@ Focus uses Android's Accessibility Service API. This is how it notices Reels, Sh
 
 All of this lives in Focus's private storage, which other apps can't read:
 
-- **Your choices:** what to block, limits, passes, the apps to close, session length and other settings.
+- **Your choices:** what to block, limits, passes, the apps to close, the colour theme and other settings.
 - **Block history:** for each time Focus steps in, the app, the kind of feature (for example "Shorts") and the time. Focus doesn't store any screen content with it.
 - **Daily counters:** how many times Focus stepped in today, minutes used against a daily limit, and passes used.
-- **Focus sessions:** the minutes and number of completed sessions per day, for Progress and your streak.
+- **Focus Mode time:** how long Focus Mode was on each day, for Progress and your streak.
 
 ## How long it is kept, and how to delete it
 
@@ -41,7 +41,7 @@ Focus doesn't sell, share or transfer data to anyone, because it doesn't collect
 ## Permissions
 
 - **Accessibility service** (required for blocking): described above.
-- **Notifications** (optional, Android 13 and later): shows the countdown of a running focus session. You can say no and Focus still blocks.
+- **Notifications** (optional, Android 13 and later): an alert if protection stops while Focus Mode is on. You can say no and Focus still blocks.
 - **Biometric and screen lock** (only if you turn on App lock): Android checks your fingerprint, face or screen lock and only tells Focus whether it matched. Focus never receives your biometric data or your PIN.
 - **Vibration:** a light tick when something is blocked. You can turn it off in Settings.
 - **Advanced Protection status** (Android 17): lets Focus see whether Android's Advanced Protection is on, so it can tell you why blocking stopped. It shows no prompt, and Focus learns only "on" or "off".

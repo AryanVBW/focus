@@ -56,11 +56,11 @@ How it works: [docs/research](docs/research/README.md).
 
 ### 🚫 Focus Mode
 
-When you need to concentrate, switch on Focus Mode from Home or start a timed session on the **Focus** tab:
+When you need to concentrate, tap the Focus logo on Home. The mark locks on and beats with waves and lightning while Focus Mode is on; tap it again to turn it off.
 
 - Every Reel, Short, Story and Status is blocked, whatever the Block tab says, and passes are off
 - The apps you picked in Settings → Apps to close are closed as soon as they open
-- A countdown runs in the notification shade, and completed sessions build your streak
+- The time it is on builds your focus stats and streak
 
 ## ✨ Key Features
 
@@ -68,7 +68,7 @@ When you need to concentrate, switch on Focus Mode from Home or start a timed se
 - **Rules as data**: every supported surface is described in [`guard_rules.json`](app/src/main/assets/guard_rules.json), so a broken selector after an app update is a small JSON fix
 - **Progress**: what was blocked and your focus time over the last 7 days, by kind and by app, plus your streak
 - **Block card**: a short card says what was blocked, with a pass button when passes are allowed
-- **Three calm themes**: Sage (default, muted green), K-pop (violet) and Sand (warm tan), chosen in Settings › Appearance ([why these colours](docs/design/colour.md)); the Inter typeface, and an animated logo that locks on when Focus Mode starts and breathes with you during a scroll pause
+- **Three calm themes**: Sage (default, muted green), K-pop (violet) and Sand (warm tan), chosen in Settings › Appearance ([why these colours](docs/design/colour.md)); the Inter typeface, and an animated logo that is the Focus Mode switch and breathes with you during a scroll pause
 
 ## 📱 How It Works
 
@@ -93,7 +93,7 @@ Focus reads the screen of the apps it supports, and the address bar of browsers,
 ### Permissions
 
 - **Accessibility Service** (required): to recognise distractions and press Back, Home or a tab for you. Focus asks Android only for events from the apps it acts on.
-- **Notifications** (optional, Android 13+): for the focus-session countdown, and an alert if protection stops during a session
+- **Notifications** (optional, Android 13+): an alert if protection stops while Focus Mode is on
 - **Biometric / screen lock** (only with App lock): Android checks it and only tells Focus whether it matched
 - **Vibrate**: for the light tick when something is blocked
 - **Advanced Protection status** (Android 17): no prompt; lets Focus explain when Android's Advanced Protection switches non-accessibility-tool services off
@@ -108,7 +108,7 @@ Focus reads the screen of the apps it supports, and the address bar of browsers,
    - Turn on the Focus accessibility service (the app walks you through it)
    - Choose what to block on the **Block** tab
    - Optionally pick apps to close during Focus Mode in **Settings**
-4. **Focus**: start a session on the **Focus** tab whenever you need deep work
+4. **Focus**: tap the logo on Home whenever you need deep work
 
 ### For Developers
 

@@ -68,7 +68,7 @@ Record on a phone with the release build:
 
 ## Android 17 Advanced Protection
 
-When a user turns on Advanced Protection on Android 17, Android allows only verified accessibility tools to use the Accessibility Service. It switches Focus's service off, and it can't be switched back on while the mode is on. Focus detects this with `AdvancedProtectionManager` (the normal permission `QUERY_ADVANCED_PROTECTION_MODE`, no prompt) and shows "Blocked by Advanced Protection" on Home, Block, Settings and the permission screen. That message explains the situation, links to the security settings, and says that sessions, settings and progress keep working. Focus doesn't claim to be an accessibility tool to get around this.
+When a user turns on Advanced Protection on Android 17, Android allows only verified accessibility tools to use the Accessibility Service. It switches Focus's service off, and it can't be switched back on while the mode is on. Focus detects this with `AdvancedProtectionManager` (the normal permission `QUERY_ADVANCED_PROTECTION_MODE`, no prompt) and shows "Blocked by Advanced Protection" on Home, Block, Settings and the permission screen. That message explains the situation, links to the security settings, and says that settings and progress keep working. Focus doesn't claim to be an accessibility tool to get around this.
 
 ## Data deletion
 

@@ -32,13 +32,13 @@ import com.aryanvbw.focus.util.AppSettings
 class OnboardingActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityOnboardingBinding
-    private val pages = listOf(Page.WELCOME, Page.FEEDS, Page.SESSIONS)
+    private val pages = listOf(Page.WELCOME, Page.FEEDS, Page.FOCUS_MODE)
     private val dots = mutableListOf<View>()
 
     private enum class Page(val eyebrow: Int, val title: Int, val body: Int) {
         WELCOME(R.string.onb1_eyebrow, R.string.onb1_title, R.string.onb1_body),
         FEEDS(R.string.onb2_eyebrow, R.string.onb2_title, R.string.onb2_body),
-        SESSIONS(R.string.onb3_eyebrow, R.string.onb3_title, R.string.onb3_body),
+        FOCUS_MODE(R.string.onb3_eyebrow, R.string.onb3_title, R.string.onb3_body),
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -156,10 +156,15 @@ class OnboardingActivity : AppCompatActivity() {
             b.art.removeAllViews()
             chips.clear()
             when (p) {
-                Page.WELCOME, Page.SESSIONS -> {
+                Page.WELCOME, Page.FOCUS_MODE -> {
+                    // The Focus Mode page shows the switched-on mark, with room for its waves.
+                    val electricPage = p == Page.FOCUS_MODE
                     logo = FocusLogoView(this@OnboardingActivity).apply {
                         hapticsOnImpact = false
-                        layoutParams = FrameLayout.LayoutParams(dp(200), dp(200), Gravity.CENTER)
+                        electric = electricPage
+                        val size = if (electricPage) dp(300) else dp(200)
+                        layoutParams = FrameLayout.LayoutParams(size, size, Gravity.CENTER)
+                        if (electricPage) setPadding(dp(50), dp(50), dp(50), dp(50))
                     }
                     b.art.addView(logo)
                 }
@@ -185,15 +190,9 @@ class OnboardingActivity : AppCompatActivity() {
         fun play() {
             when (page) {
                 Page.WELCOME -> logo?.apply { setIdle(true); playIntro() }
-                Page.SESSIONS -> logo?.let { l ->
-                    l.setIdle(false)
-                    l.setActive(true, animate = false)
-                    ValueAnimator.ofFloat(0f, 1f).apply {
-                        duration = 2400
-                        interpolator = Motion.standard
-                        addUpdateListener { l.progress = it.animatedValue as Float }
-                        start()
-                    }
+                Page.FOCUS_MODE -> logo?.apply {
+                    setActive(true, animate = false)
+                    setIdle(true)
                 }
                 Page.FEEDS -> chips.forEachIndexed { i, chip ->
                     chip.alpha = 0f

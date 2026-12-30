@@ -11,6 +11,8 @@ Commit `793bcd7` on `feature/distraction-guard`. Scope: what each screen does, w
 
 The redesign on `feature/distraction-guard`, the commit after `793bcd7`, applied the fixes in §8 as follows. Line numbers in the rest of this document refer to the old code.
 
+Focus sessions (fix 8, the session length setting and the countdown notification) were removed later. The logo on Home is now the only Focus Mode switch.
+
 | Fix (§8) | Status | What changed |
 |---|---|---|
 | 1. One honest Focus Mode | Done | `session/FocusState` is the only source: a manual switch on Home, or a running session. The permission screen no longer turns it on. `AppSettings.clearLegacyFocusMode()` removes `focus_mode`, `current_app_mode` and `service_enabled` once. The Block tab shows a banner while Focus Mode is on. |

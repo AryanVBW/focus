@@ -33,12 +33,12 @@ import kotlin.math.sin
  * - [playIntro]: rings draw in, ticks and bullseye pop, then it locks on with a shockwave.
  * - [setActive]: "lock on" (ticks snap in, shockwave, glow) or "release" (rings go quiet).
  * - [setIdle]: slow breathing glow and an orbiting dashed ring while protection is on.
- * - [heartbeat]: while active, a lightning bolt replaces the bullseye and beats like a heart.
- * - [progress]: a progress ring around the mark, for focus sessions.
+ * - [electric]: while active, a lightning bolt beats in the centre, waves spread from the mark
+ *   and short lightning arcs flash around it on each beat (Home's Focus Mode switch).
  * - [startBreathing]: a paced inhale/exhale guide, for the scroll nudge.
- * - [celebrate]: a finished session, the lock-on again and then a calm release.
  *
- * Geometry lives in a 100 x 100 box centred in the view.
+ * Geometry lives in a 100 x 100 box centred inside the padding. Waves and lightning reach into
+ * the padding, so give an [electric] mark about a quarter of its size as padding.
  */
 class FocusLogoView @JvmOverloads constructor(
     context: Context,
@@ -58,14 +58,9 @@ class FocusLogoView @JvmOverloads constructor(
     private var orbitAngle = 0f
     private var breath = 1f // ring scale while breathing
     private var beat = 0f // heartbeat envelope
-    private var echo = -1f // heartbeat ripple progress; negative hides it
-
-    /** Session progress 0..1 drawn as a ring; negative hides it. */
-    var progress: Float = -1f
-        set(value) {
-            field = value
-            invalidate()
-        }
+    private var flash = 0f // lightning brightness
+    private var beatCount = 0
+    private var wavePhase = -1f // continuous beat clock for the waves; negative hides them
 
     /** Draw the orbiting dashed ring while idle and active. */
     var showOrbit: Boolean = true
@@ -74,11 +69,11 @@ class FocusLogoView @JvmOverloads constructor(
             invalidate()
         }
 
-    /** A lightning bolt in the centre that beats while active (the Home mark). */
-    var heartbeat: Boolean = false
+    /** Bolt, waves and lightning while active (the Home mark). */
+    var electric: Boolean = false
         set(value) {
             field = value
-            val wasRunning = orbitAnim != null
+            val wasRunning = orbitAnim != null || beatAnim != null
             stopIdleLoops()
             if (wasRunning) startIdleLoops()
             invalidate()
@@ -94,7 +89,6 @@ class FocusLogoView @JvmOverloads constructor(
     private val brandDeep = context.themeColor(R.attr.fxAccent700)
     private val muted = context.themeColor(R.attr.fxNeutral600)
     private val mutedLight = context.themeColor(R.attr.fxNeutral500)
-    private val track = context.themeColor(R.attr.fxNeutral800)
     private val highlight = context.themeColor(R.attr.fxAccent50)
 
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -129,25 +123,20 @@ class FocusLogoView @JvmOverloads constructor(
         color = brandLight
         pathEffect = DashPathEffect(floatArrayOf(1.6f, 4.2f), 0f)
     }
-    private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 2.6f
-        color = track
-    }
-    private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 2.6f
-        strokeCap = Paint.Cap.ROUND
-        shader = LinearGradient(12f, 12f, 88f, 88f, brandLight, brand, Shader.TileMode.CLAMP)
-    }
     private val shockPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         color = brandLight
     }
-    private val echoPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         color = brandLight
     }
+    private val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val arcPath = Path()
 
     private val oval = RectF()
     private val tickPath = Path()
@@ -177,7 +166,6 @@ class FocusLogoView @JvmOverloads constructor(
 
     /** Full entrance: rings, ticks, bullseye, lock-on shockwave. About 1.4 s. */
     fun playIntro(onImpact: (() -> Unit)? = null, onEnd: (() -> Unit)? = null) {
-        removeCallbacks(release)
         cancelAll()
         outer = 0f; inner = 0f; ticks = 0f; dot = 0f; shock = 0f
         kick = 1f; activeFraction = 1f; isActive = true
@@ -204,7 +192,6 @@ class FocusLogoView @JvmOverloads constructor(
 
     /** Animate to on (lock on: ticks snap in, shockwave, glow) or off (release: rings mute). */
     fun setActive(active: Boolean, animate: Boolean = true, onImpact: (() -> Unit)? = null) {
-        removeCallbacks(release)
         if (intro?.isRunning == true) {
             if (active == isActive) return // the intro already ends locked on
             intro?.cancel()
@@ -247,17 +234,6 @@ class FocusLogoView @JvmOverloads constructor(
         stateAnim = set
         set.start()
     }
-
-    /**
-     * A finished focus session: the full lock-on and shockwave, a short hold, then a calm
-     * release to the resting state. With [rest] false the mark stays locked on, for when
-     * Focus Mode is still on by hand. Any later [setActive] or [playIntro] cancels the release.
-     */
-    fun celebrate(rest: Boolean = true, holdMs: Long = 900) {
-        playIntro(onEnd = { if (rest) postDelayed(release, holdMs) })
-    }
-
-    private val release = Runnable { if (isAttachedToWindow) setActive(false) }
 
     /** Breathing glow (or heartbeat) and orbit while active. Safe to call repeatedly. */
     fun setIdle(enabled: Boolean) {
@@ -315,6 +291,17 @@ class FocusLogoView @JvmOverloads constructor(
         )
         canvas.scale(scale, scale)
 
+        // Waves spreading from the mark, three at a time, in step with the heartbeat.
+        if (wavePhase >= 0f && activeFraction > 0.01f) {
+            for (i in 0 until 3) {
+                val t = (wavePhase / 2f + i / 3f) % 1f
+                val fade = (1f - t) * kotlin.math.sqrt(1f - t)
+                wavePaint.alpha = (105 * fade * activeFraction).toInt()
+                wavePaint.strokeWidth = 2.4f * (1f - t) + 0.5f
+                canvas.drawCircle(50f, 50f, WAVE_FROM + (WAVE_TO - WAVE_FROM) * t, wavePaint)
+            }
+        }
+
         // Glow behind everything.
         val glowAlpha = (0.55f + 0.45f * glow) * activeFraction
         if (glowAlpha > 0.01f) {
@@ -326,12 +313,8 @@ class FocusLogoView @JvmOverloads constructor(
             canvas.restore()
         }
 
-        // Progress ring, or the orbit while idle.
-        if (progress >= 0f) {
-            oval.set(3f, 3f, 97f, 97f)
-            canvas.drawOval(oval, trackPaint)
-            canvas.drawArc(oval, -90f, 360f * progress.coerceIn(0f, 1f), false, progressPaint)
-        } else if (showOrbit && activeFraction > 0.01f) {
+        // Orbit while idle; an electric mark has its waves instead.
+        if (showOrbit && !electric && activeFraction > 0.01f) {
             orbitPaint.alpha = (150 * activeFraction).toInt()
             canvas.save()
             canvas.rotate(orbitAngle, 50f, 50f)
@@ -344,17 +327,11 @@ class FocusLogoView @JvmOverloads constructor(
         val k = kick * breath * (1f + 0.018f * beat)
         canvas.scale(k, k, 50f, 50f)
         drawMark(canvas, mutedRingPaint, muted, 1f - activeFraction, centreDot = true)
-        drawMark(canvas, ringPaint, highlight, activeFraction, centreDot = !heartbeat)
-        if (heartbeat) drawBolt(canvas)
+        drawMark(canvas, ringPaint, highlight, activeFraction, centreDot = !electric)
+        if (electric) drawBolt(canvas)
         canvas.restore()
 
-        // Heartbeat ripple, spreading from the bolt.
-        if (echo in 0f..1f) {
-            val fade = (1f - echo) * (1f - echo)
-            echoPaint.alpha = (115 * fade * activeFraction).toInt()
-            echoPaint.strokeWidth = 1.4f * (1f - echo) + 0.4f
-            canvas.drawCircle(50f, 50f, 11f + 25f * echo, echoPaint)
-        }
+        if (flash > 0.01f && activeFraction > 0.01f) drawLightning(canvas)
 
         // Lock-on shockwave.
         if (shock > 0f && shock < 1f) {
@@ -412,6 +389,39 @@ class FocusLogoView @JvmOverloads constructor(
         canvas.restore()
     }
 
+    /**
+     * Three thin lightning arcs just outside the mark. Their places come from the beat count,
+     * so each beat strikes somewhere new, and they hold still while a flash fades.
+     */
+    private fun drawLightning(canvas: Canvas) {
+        val flicker = 0.75f + 0.25f * sin(flash * 40f)
+        val strength = flash * flicker * activeFraction
+        for (k in 0 until 3) {
+            val angle = Math.toRadians(((beatCount * 137.5f) + k * 120f + (k * 23f)).toDouble() % 360.0)
+            val dx = kotlin.math.cos(angle).toFloat()
+            val dy = kotlin.math.sin(angle).toFloat()
+            arcPath.reset()
+            for (step in 0..ARC_STEPS) {
+                val t = step / ARC_STEPS.toFloat()
+                val r = ARC_FROM + (ARC_TO - ARC_FROM) * t
+                // zig-zag across the radius, a little different for every arc and beat
+                val side = if (step == 0 || step == ARC_STEPS) 0f
+                else (if (step % 2 == 0) -1f else 1f) * (2.2f + ((beatCount * 7 + k * 3 + step) % 3))
+                val x = 50f + dx * r - dy * side
+                val y = 50f + dy * r + dx * side
+                if (step == 0) arcPath.moveTo(x, y) else arcPath.lineTo(x, y)
+            }
+            arcPaint.color = brandLight // soft glow under a bright core
+            arcPaint.alpha = (70 * strength).toInt()
+            arcPaint.strokeWidth = 3.4f
+            canvas.drawPath(arcPath, arcPaint)
+            arcPaint.color = highlight
+            arcPaint.alpha = (225 * strength).toInt()
+            arcPaint.strokeWidth = 1.05f
+            canvas.drawPath(arcPath, arcPaint)
+        }
+    }
+
     // ------------------------------------------------------------------ animation helpers
 
     /** The moment the mark locks on: a shockwave, a small damped squeeze, a glow and a buzz. */
@@ -458,11 +468,16 @@ class FocusLogoView @JvmOverloads constructor(
     private fun startIdleLoops() {
         // With animations turned off (accessibility or battery saver) the mark stays still.
         if (!ValueAnimator.areAnimatorsEnabled()) return
-        if (heartbeat) {
+        if (electric) {
             if (beatAnim == null) beatAnim = loop(BEAT_MS, LinearInterpolator()) { p ->
                 beat = pulse(p, 0f, 0.16f) + 0.55f * pulse(p, 0.22f, 0.14f) // lub-dub
-                echo = if (p < 0.55f) p / 0.55f else -1f
+                flash = if (p < FLASH_SPAN) 1f - p / FLASH_SPAN else 0f
+                wavePhase = beatCount + p
                 glow = 0.3f + 0.7f * beat
+            }.also { anim ->
+                anim.addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationRepeat(animation: Animator) { beatCount++ }
+                })
             }
         } else if (glowAnim == null) {
             glowAnim = loop(2600, EASE_IN_OUT, ValueAnimator.REVERSE) { glow = it }
@@ -494,7 +509,8 @@ class FocusLogoView @JvmOverloads constructor(
         orbitAnim?.cancel()
         orbitAnim = null
         beat = 0f
-        echo = -1f
+        flash = 0f
+        wavePhase = -1f
         if (!isActive) glow = 0f
         invalidate()
     }
@@ -535,7 +551,6 @@ class FocusLogoView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
-        removeCallbacks(release)
         intro?.cancel()
         stateAnim?.cancel()
         breathAnim?.cancel()
@@ -552,6 +567,12 @@ class FocusLogoView @JvmOverloads constructor(
         private const val TICK_LEN = 6.5f
         private const val TICK_HALF = 3.6f
         private const val BEAT_MS = 1600L
+        private const val FLASH_SPAN = 0.36f
+        private const val WAVE_FROM = 42f
+        private const val WAVE_TO = 76f
+        private const val ARC_FROM = 43f
+        private const val ARC_TO = 64f
+        private const val ARC_STEPS = 4
 
         private val EASE_OUT = PathInterpolator(0.2f, 0f, 0f, 1f)
         private val EASE_IN_OUT = PathInterpolator(0.45f, 0f, 0.25f, 1f)

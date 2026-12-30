@@ -91,8 +91,6 @@
 
     <color name="white">#FFFFFFFF</color>
     <color name="ripple_light">#1FFFFFFF</color>
-    <!-- A soft light fill for secondary buttons on tinted cards, visible in every palette -->
-    <color name="frost">#17FFFFFF</color>
 
     <!-- Real failures only (for example a missing permission), never for "blocked" -->
     <color name="error">#F07A8A</color>

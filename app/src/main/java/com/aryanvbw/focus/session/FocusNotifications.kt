@@ -17,13 +17,9 @@ import com.aryanvbw.focus.ui.theme.paletteContext
 import com.aryanvbw.focus.ui.theme.themeColor
 
 /**
- * One quiet, ongoing notification while a focus session runs. The system draws the
- * countdown (chronometer) and removes the notification at the end, so no service is needed.
- * A second, one-off notification says when protection stops during Focus Mode.
+ * Focus's one notification: an alert when protection stops while Focus Mode is on.
  */
 object FocusNotifications {
-    private const val CHANNEL = "focus_session"
-    private const val ID = 4201
     private const val ALERT_CHANNEL = "protection_alerts"
     private const val ALERT_ID = 4202
 
@@ -32,39 +28,10 @@ object FocusNotifications {
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
 
-    fun showSession(context: Context, endAt: Long, minutes: Int) {
-        if (!canPost(context)) return
-        ensureChannel(context)
-        val open = PendingIntent.getActivity(
-            context, 0,
-            Intent(context, SplashActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
-        val notification = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_focus)
-            .setColor(context.paletteContext().themeColor(R.attr.fxBrand))
-            .setContentTitle(context.getString(R.string.session_notification_title, minutes))
-            .setContentText(context.getString(R.string.session_notification_text))
-            .setWhen(endAt)
-            .setShowWhen(true)
-            .setUsesChronometer(true)
-            .setChronometerCountDown(true)
-            .setTimeoutAfter((endAt - System.currentTimeMillis()).coerceAtLeast(1000L))
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setSilent(true)
-            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-            .setContentIntent(open)
-            .build()
-        try {
-            NotificationManagerCompat.from(context).notify(ID, notification)
-        } catch (_: SecurityException) {
-            // Permission revoked between canPost() and here; the session still runs.
-        }
-    }
-
-    fun cancelSession(context: Context) {
-        NotificationManagerCompat.from(context).cancel(ID)
+    /** Removes the countdown notification and channel that focus sessions used before. */
+    fun removeSessionLeftovers(context: Context) {
+        NotificationManagerCompat.from(context).cancel(4201)
+        context.getSystemService(NotificationManager::class.java).deleteNotificationChannel("focus_session")
     }
 
     /** Protection stopped while Focus Mode is on; tapping opens Focus to turn it back on. */
@@ -106,14 +73,4 @@ object FocusNotifications {
         NotificationManagerCompat.from(context).cancel(ALERT_ID)
     }
 
-    private fun ensureChannel(context: Context) {
-        val nm = context.getSystemService(NotificationManager::class.java)
-        if (nm.getNotificationChannel(CHANNEL) != null) return
-        nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.session_channel_name), NotificationManager.IMPORTANCE_LOW).apply {
-                description = context.getString(R.string.session_channel_description)
-                setShowBadge(false)
-            }
-        )
-    }
 }

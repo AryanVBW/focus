@@ -170,8 +170,7 @@ class GuardController(
         lastEvalAt[pkg] = now
         if (incident != null || now < (suppressUntil[pkg] ?: 0L)) return
 
-        focusState.finalizeIfEnded(now)
-        val focus = focusState.isActive(now)
+        val focus = focusState.isOn
         if (!settings.guardEnabled && !focus) {
             if (visits.isNotEmpty()) {
                 visits.clear()

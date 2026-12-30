@@ -12,12 +12,6 @@
         tools:layout="@layout/fragment_home" />
 
     <fragment
-        android:id="@+id/navigation_timer"
-        android:name="com.aryanvbw.focus.ui.timer.TimerFragment"
-        android:label="@string/nav_focus"
-        tools:layout="@layout/fragment_timer" />
-
-    <fragment
         android:id="@+id/navigation_block"
         android:name="com.aryanvbw.focus.ui.block.BlockFragment"
         android:label="@string/nav_block"

@@ -1,6 +1,8 @@
 package com.aryanvbw.focus.session
 
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -34,20 +36,25 @@ class FocusMathTest {
     }
 
     @Test
-    fun `stored lengths snap to an offered length`() {
-        assertEquals(25, FocusMath.nearestLength(25))
-        assertEquals(25, FocusMath.nearestLength(30)) // older builds offered 30
-        assertEquals(15, FocusMath.nearestLength(5))
-        assertEquals(15, FocusMath.nearestLength(20)) // tie goes to the shorter length
-        assertEquals(90, FocusMath.nearestLength(180))
-        FocusMath.SESSION_LENGTHS.forEach { assertEquals(it, FocusMath.nearestLength(it)) }
+    fun `focus time is split across local days`() {
+        val zone = ZoneId.of("Asia/Kolkata")
+        fun at(day: Int, hour: Int, minute: Int) =
+            LocalDateTime.of(2026, 12, day, hour, minute).atZone(zone).toInstant().toEpochMilli()
+
+        // Within one day.
+        assertEquals(mapOf(today to 90 * 60_000L), FocusMath.splitByDay(at(24, 10, 0), at(24, 11, 30), zone))
+        // Across midnight: each side counts on its own day.
+        assertEquals(
+            mapOf(today.minusDays(1) to 30 * 60_000L, today to 15 * 60_000L),
+            FocusMath.splitByDay(at(23, 23, 30), at(24, 0, 15), zone),
+        )
+        // Nothing to count, or a clock that moved backwards.
+        assertEquals(emptyMap<LocalDate, Long>(), FocusMath.splitByDay(at(24, 10, 0), at(24, 10, 0), zone))
+        assertEquals(emptyMap<LocalDate, Long>(), FocusMath.splitByDay(at(24, 10, 0), at(24, 9, 0), zone))
     }
 
     @Test
-    fun `clock and duration formats`() {
-        assertEquals("25:00", FocusMath.clock(25 * 60_000L))
-        assertEquals("00:01", FocusMath.clock(400))
-        assertEquals("1:05:00", FocusMath.clock(65 * 60_000L))
+    fun `duration format`() {
         assertEquals("45m", FocusMath.duration(45))
         assertEquals("2h 05m", FocusMath.duration(125))
         assertEquals("0m", FocusMath.duration(0))

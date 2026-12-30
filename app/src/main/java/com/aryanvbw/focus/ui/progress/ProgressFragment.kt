@@ -76,7 +76,6 @@ class ProgressFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val data = withContext(Dispatchers.IO) {
                 val focus = FocusState(ctx)
-                focus.finalizeIfEnded()
                 val today = FocusState.date(System.currentTimeMillis())
                 val days = FocusMath.lastDays(today)
                 val stats = BlockStats(ctx)

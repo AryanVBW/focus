@@ -115,7 +115,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Hero -->
+        <!-- Hero: the mark itself is the Focus Mode switch -->
         <LinearLayout
             android:id="@+id/hero"
             android:layout_width="match_parent"
@@ -125,23 +125,23 @@
             android:gravity="center_horizontal"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
-            android:paddingTop="24dp"
-            android:paddingBottom="20dp">
+            android:paddingBottom="22dp">
 
+            <!-- The padding leaves room around the mark for its waves and lightning -->
             <com.aryanvbw.focus.ui.components.FocusLogoView
                 android:id="@+id/logo"
-                android:layout_width="172dp"
-                android:layout_height="172dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
+                android:layout_width="match_parent"
+                android:layout_height="284dp"
                 android:clickable="true"
                 android:contentDescription="@string/home_logo_desc"
-                android:focusable="true" />
+                android:focusable="true"
+                android:padding="50dp"
+                android:stateListAnimator="@animator/press_scale" />
 
             <TextView
                 android:id="@+id/tv_focus_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:textAppearance="@style/TextAppearance.Focus.Title" />
 
             <TextView
@@ -153,32 +153,6 @@
                 android:minLines="2"
                 android:textAppearance="@style/TextAppearance.Focus.BodySmall"
                 android:textColor="?attr/fxAccent200" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_session"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:maxLines="1"
-                    android:text="@string/home_start_session" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_focus_toggle"
-                    style="@style/Widget.Focus.Button.Tonal"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="@color/frost"
-                    android:maxLines="1"
-                    android:text="@string/home_focus_on" />
-            </LinearLayout>
         </LinearLayout>
 
         <!-- Today -->

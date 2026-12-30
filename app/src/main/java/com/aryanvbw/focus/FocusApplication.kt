@@ -3,6 +3,8 @@ package com.aryanvbw.focus
 import android.app.Application
 import com.aryanvbw.focus.guard.GuardSettings
 import com.aryanvbw.focus.privacy.PrivacyData
+import com.aryanvbw.focus.session.FocusNotifications
+import com.aryanvbw.focus.session.FocusState
 import com.aryanvbw.focus.util.AppSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +19,8 @@ class FocusApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         AppSettings(this).clearLegacyFocusMode()
+        FocusState(this).migrateFromSessions()
+        FocusNotifications.removeSessionLeftovers(this)
         GuardSettings(this).migrateLegacy(this)
         background.launch {
             // After the migration above has copied what it needs out of the old settings.

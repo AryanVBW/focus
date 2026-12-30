@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Focus is an Android app that backs the user out of distracting surfaces (Instagram Reels, YouTube Shorts, Stories, WhatsApp Status, Snapchat Spotlight, short-video websites) using Android's Accessibility Service, while the rest of each app keeps working. **Focus Mode** (switched on by hand or by a timed focus session) blocks every surface, closes the apps the user picked and turns passes off.
+Focus is an Android app that backs the user out of distracting surfaces (Instagram Reels, YouTube Shorts, Stories, WhatsApp Status, Snapchat Spotlight, short-video websites) using Android's Accessibility Service, while the rest of each app keeps working. **Focus Mode** (switched on and off by tapping the mark on Home) blocks every surface, closes the apps the user picked and turns passes off.
 
 Package: `com.aryanvbw.focus` | Min SDK 26 | Target and compile SDK 37 (Android 17) | Kotlin + Java 17 | Views + ViewBinding (no Compose)
 
@@ -17,7 +17,7 @@ Build: AGP 9.5 with built-in Kotlin (no `kotlin-android` plugin), Kotlin 2.5, KS
 ./gradlew assembleRelease        # Build release APK (requires keystore.properties)
 ./gradlew bundleRelease          # Build AAB for Play Store
 ./gradlew lintDebug              # Lint (baseline: app/lint-baseline.xml)
-./gradlew testDebugUnitTest      # Unit tests (guard engine and session math: app/src/test)
+./gradlew testDebugUnitTest      # Unit tests (guard engine, focus time math, privacy, themes: app/src/test)
 ./gradlew connectedAndroidTest   # Instrumentation tests
 ```
 
@@ -39,11 +39,11 @@ All blocking goes through the rule-driven guard in `guard/`. `service/FocusAcces
 
 Research behind the selectors and the roadmap: `docs/research/`. Feature audit and what the redesign fixed: `docs/audit/feature-audit.md`.
 
-### Focus Mode and sessions
+### Focus Mode
 
-- **`session/FocusState`** (prefs `focus_state`) is the single source of truth: Focus Mode is on while `manual_on` is set or a session's end time is in the future. Sessions are finalized lazily (`finalizeIfEnded`) by the UI and the guard, so no alarm or service is needed. Completed minutes and counts are stored per local day (`min_<date>`, `count_<date>`) for Progress and the streak (`FocusMath`).
-- **`session/FocusNotifications`**: one low-importance notification per session, with a system chronometer countdown and a timeout at the end.
-- **`util/AppSettings`** (default prefs): first run, onboarding and the default session length only.
+- **`session/FocusState`** (prefs `focus_state`) is the single source of truth: one switch (`setOn`), toggled by tapping the mark on Home. There are no timed sessions. The time it is on is added per local day (`ms_<date>`, split at midnight by `FocusMath.splitByDay`) for Progress and the streak; `min_<date>` holds sessions recorded by earlier versions, which `migrateFromSessions` closes on first start.
+- **`session/FocusNotifications`**: one alert when protection stops while Focus Mode is on.
+- **`util/AppSettings`** (default prefs): first run, onboarding and the theme only.
 
 ### Privacy (`privacy/`)
 
@@ -63,7 +63,7 @@ Research behind the selectors and the roadmap: `docs/research/`. Feature audit a
 
 ### UI and navigation
 
-Entry: `SplashActivity` (logo intro, tap to skip) → `OnboardingActivity` (first run, 3 pages) → `MainActivity`. Bottom navigation has 5 tabs (`res/navigation/mobile_navigation.xml`): Home, Focus (`ui/timer`), Block, Progress, Settings. Detail screens without the bar: the accessibility disclosure (`AccessibilityPermissionFragment`) and Apps to close (`ui/settings/BlockedAppsFragment`).
+Entry: `SplashActivity` (logo intro, tap to skip) → `OnboardingActivity` (first run, 3 pages) → `MainActivity`. Bottom navigation has 4 tabs (`res/navigation/mobile_navigation.xml`): Home, Block, Progress, Settings. Detail screens without the bar: the accessibility disclosure (`AccessibilityPermissionFragment`) and Apps to close (`ui/settings/BlockedAppsFragment`).
 
 ### Design system
 
@@ -71,7 +71,7 @@ Entry: `SplashActivity` (logo intro, tap to skip) → `OnboardingActivity` (firs
 - **Dark only.** `Theme.Focus` (Material 3 Dark); there is no `values-night`. Colour reasoning: `docs/design/colour.md`.
 - **Type.** Inter 400/500/600/700 (`res/font/inter_*`) through `TextAppearance.Focus.*` (Display, Headline, Title, Subtitle, Body, BodySmall, Label, Button). Don't set a theme-level `fontFamily`, because it overrides the text appearances.
 - **Motion.** `ui/common/Ui.kt` provides `Motion` curves, `staggerIn`, `countUp`, `tick()` / `confirm()` haptics, `snack()` (anchored above the bottom bar) and `padForSystemBars` for edge-to-edge. Tabs use `MaterialFadeThrough`; buttons and cards use `animator/press_scale`.
-- **The mark.** `ui/components/FocusLogoView` draws the logo (rings, scope ticks, bullseye; no arrow) and runs all its animations: `playIntro`, `setActive` (lock on or release), `setIdle` (breathing glow and orbit), `heartbeat` (a lightning bolt that beats while Focus Mode is on, used on Home), `progress` (session ring), `startBreathing` (scroll pause guide) and `celebrate` (finished session). Loops stop when the view isn't visible or animations are off. The launcher and notification icons (`drawable/ic_launcher_*`, `ic_splash_*`, `ic_stat_focus`) use the same geometry.
+- **The mark.** `ui/components/FocusLogoView` draws the logo (rings, scope ticks, bullseye; no arrow) and runs all its animations: `playIntro`, `setActive` (lock on or release), `setIdle` (breathing glow and orbit), `electric` (Home's Focus Mode switch: a beating lightning bolt, waves and lightning arcs, drawn into the view padding) and `startBreathing` (scroll pause guide). Loops stop when the view isn't visible or animations are off. The launcher and notification icons (`drawable/ic_launcher_*`, `ic_splash_*`, `ic_stat_focus`) use the same geometry.
 - Charts are drawn by `ui/components/BarChartView` (no chart library).
 
 ## CI/CD
