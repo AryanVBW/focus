@@ -29,10 +29,13 @@ enum class Palette(
     /** Fixed colours for the swatch in the picker. */
     @ColorRes val swatchLight: Int,
     @ColorRes val swatchDeep: Int,
+    /** The activity-alias in the manifest that shows this palette's app icon. */
+    val launcherAlias: String,
 ) {
-    SAGE("sage", 0, R.style.Theme_Focus_Splash, R.string.palette_sage, R.string.palette_sage_summary, R.color.sage_300, R.color.sage_600),
-    KPOP("kpop", R.style.ThemeOverlay_Focus_KPop, R.style.Theme_Focus_Splash_KPop, R.string.palette_kpop, R.string.palette_kpop_summary, R.color.iris_300, R.color.iris_600),
-    SAND("sand", R.style.ThemeOverlay_Focus_Sand, R.style.Theme_Focus_Splash_Sand, R.string.palette_sand, R.string.palette_sand_summary, R.color.sand_300, R.color.sand_600);
+    SAGE("sage", 0, R.style.Theme_Focus_Splash, R.string.palette_sage, R.string.palette_sage_summary, R.color.sage_300, R.color.sage_600, "com.aryanvbw.focus.ui.SplashActivity"),
+    KPOP("kpop", R.style.ThemeOverlay_Focus_KPop, R.style.Theme_Focus_Splash_KPop, R.string.palette_kpop, R.string.palette_kpop_summary, R.color.iris_300, R.color.iris_600, "com.aryanvbw.focus.ui.LauncherKpop"),
+    SAND("sand", R.style.ThemeOverlay_Focus_Sand, R.style.Theme_Focus_Splash_Sand, R.string.palette_sand, R.string.palette_sand_summary, R.color.sand_300, R.color.sand_600, "com.aryanvbw.focus.ui.LauncherSand"),
+    CRIMSON("crimson", R.style.ThemeOverlay_Focus_Crimson, R.style.Theme_Focus_Splash_Crimson, R.string.palette_crimson, R.string.palette_crimson_summary, R.color.crimson_400, R.color.crimson_700, "com.aryanvbw.focus.ui.LauncherCrimson");
 
     companion object {
         val DEFAULT = SAGE

@@ -14,4 +14,4 @@
     android:notificationTimeout="100"
     android:canRetrieveWindowContent="true"
     android:isAccessibilityTool="false"
-    android:settingsActivity="com.aryanvbw.focus.ui.SplashActivity" />
+    android:settingsActivity="com.aryanvbw.focus.ui.LaunchActivity" />

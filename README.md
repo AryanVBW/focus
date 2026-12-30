@@ -68,7 +68,7 @@ When you need to concentrate, tap the Focus logo on Home. The mark locks on and 
 - **Rules as data**: every supported surface is described in [`guard_rules.json`](app/src/main/assets/guard_rules.json), so a broken selector after an app update is a small JSON fix
 - **Progress**: what was blocked and your focus time over the last 7 days, by kind and by app, plus your streak
 - **Block card**: a short card says what was blocked, with a pass button when passes are allowed
-- **Three calm themes**: Sage (default, muted green), K-pop (violet) and Sand (warm tan), chosen in Settings › Appearance ([why these colours](docs/design/colour.md)); the Inter typeface, and an animated logo that is the Focus Mode switch and breathes with you during a scroll pause
+- **Four themes**: Sage (default, muted green), K-pop (violet), Sand (warm tan) and Crimson (matte deep red), chosen in Settings › Appearance ([why these colours](docs/design/colour.md)). The app icon follows the theme. The Inter typeface, and an animated logo that is the Focus Mode switch and breathes with you during a scroll pause
 
 ## 📱 How It Works
 
@@ -131,7 +131,7 @@ See [Deployment Documentation](.github/DEPLOYMENT_QUICK_REFERENCE.md) for detail
 
 ## 👏 Acknowledgments
 
-- The Focus mark is a target with scope ticks and a bullseye, drawn in the chosen theme's colour. In the app it is animated: it locks on when Focus Mode starts, and a lightning bolt beats in the middle while it is on.
+- The Focus mark is a target with scope ticks and a bullseye, drawn in the chosen theme's colour. In the app it is animated: it locks on when Focus Mode starts, and while it is on a lightning bolt beats in the middle with waves and lightning around it. Settings › Appearance › Moving logo stops the movement.
 - The [Inter](https://github.com/rsms/inter) typeface by The Inter Project Authors, used under the SIL Open Font License 1.1 ([licence](app/src/main/assets/licenses/Inter-OFL.txt))
 - Thanks to all the users who provided feedback and helped improve the app
 

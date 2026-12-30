@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Raw colour ramps for the three themes. Screens never use these directly: they use the
+  Raw colour ramps for the themes. Screens never use these directly: they use the
   ?attr/fx... tokens, which themes.xml points at one of these ramps. The only exceptions are
   the launcher icon, the Android 12+ system splash and the theme picker's swatches.
 
@@ -88,6 +88,33 @@
     <color name="clay_850">#25211D</color>
     <color name="clay_900">#1E1A17</color>
     <color name="clay_950">#171310</color>
+
+    <!-- Crimson: a deep red with the gloss taken out (matte) -->
+    <color name="crimson_50">#FAEFEE</color>
+    <color name="crimson_100">#F6DBD9</color>
+    <color name="crimson_200">#F2B5B2</color>
+    <color name="crimson_300">#ED7470</color>
+    <color name="crimson_400">#DD5655</color>
+    <color name="crimson_500">#C84243</color>
+    <color name="crimson_600">#B53437</color>
+    <color name="crimson_700">#932D30</color>
+    <color name="crimson_800">#6B2627</color>
+    <color name="crimson_900">#471D1D</color>
+    <color name="crimson_950">#331716</color>
+
+    <!-- Crimson neutrals: charcoal with a trace of red -->
+    <color name="garnet_100">#EDE8E7</color>
+    <color name="garnet_200">#DBD6D5</color>
+    <color name="garnet_300">#C1BCBC</color>
+    <color name="garnet_400">#AEA6A5</color>
+    <color name="garnet_450">#9A9291</color>
+    <color name="garnet_500">#706868</color>
+    <color name="garnet_600">#514949</color>
+    <color name="garnet_700">#3C3534</color>
+    <color name="garnet_800">#302828</color>
+    <color name="garnet_850">#27201F</color>
+    <color name="garnet_900">#201919</color>
+    <color name="garnet_950">#191312</color>
 
     <color name="white">#FFFFFFFF</color>
     <color name="ripple_light">#1FFFFFFF</color>

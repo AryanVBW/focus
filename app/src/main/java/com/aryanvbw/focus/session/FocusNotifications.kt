@@ -12,7 +12,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.aryanvbw.focus.R
-import com.aryanvbw.focus.ui.SplashActivity
+import com.aryanvbw.focus.ui.LaunchActivity
 import com.aryanvbw.focus.ui.theme.paletteContext
 import com.aryanvbw.focus.ui.theme.themeColor
 
@@ -50,7 +50,7 @@ object FocusNotifications {
         }
         val open = PendingIntent.getActivity(
             context, 1,
-            Intent(context, SplashActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            Intent(context, LaunchActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification = NotificationCompat.Builder(context, ALERT_CHANNEL)

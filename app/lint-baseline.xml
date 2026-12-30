@@ -26,10 +26,10 @@
     <issue
         id="CustomSplashScreen"
         message="The application should not provide its own launch screen"
-        errorLine1="class SplashActivity : AppCompatActivity() {"
+        errorLine1="class LaunchActivity : AppCompatActivity() {"
         errorLine2="      ~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/aryanvbw/focus/ui/SplashActivity.kt"
+            file="src/main/java/com/aryanvbw/focus/ui/LaunchActivity.kt"
             line="16"
             column="7"/>
     </issue>

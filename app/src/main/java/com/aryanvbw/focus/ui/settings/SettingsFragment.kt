@@ -119,6 +119,7 @@ class SettingsFragment : Fragment() {
 
         section(R.string.settings_section_appearance) {
             row(R.drawable.ic_palette, R.string.settings_theme, getString(app.palette.title), value = true) { chooseTheme() }
+            toggle(R.drawable.ic_motion, R.string.settings_motion, R.string.settings_motion_summary, app.animateLogo) { app.animateLogo = it }
         }
 
         section(R.string.settings_section_focus) {

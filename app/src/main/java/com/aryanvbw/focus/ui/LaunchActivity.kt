@@ -16,7 +16,7 @@ import com.aryanvbw.focus.ui.theme.applyPalette
 import com.aryanvbw.focus.util.AppSettings
 
 /** Plays the logo intro, then hands off to onboarding (first run) or the app. Tap to skip. */
-class SplashActivity : AppCompatActivity() {
+class LaunchActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySplashBinding
     private val handler = Handler(Looper.getMainLooper())

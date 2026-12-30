@@ -7,6 +7,8 @@ import androidx.preference.PreferenceManager
 import com.aryanvbw.focus.data.AppDatabase
 import com.aryanvbw.focus.guard.GuardSettings
 import com.aryanvbw.focus.session.FocusState
+import com.aryanvbw.focus.ui.theme.LauncherIcon
+import com.aryanvbw.focus.ui.theme.Palette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -23,7 +25,7 @@ object PrivacyData {
 
     /** Keys older versions kept in the default preferences that this version still reads. */
     private val CURRENT_DEFAULT_KEYS = setOf(
-        "first_time_user", "onboarding_completed", "legacy_focus_mode_cleared", "palette",
+        "first_time_user", "onboarding_completed", "legacy_focus_mode_cleared", "palette", "animate_logo",
     )
 
     /** Removes history older than the chosen window. Runs at most once a day unless [force]. */
@@ -81,6 +83,9 @@ object PrivacyData {
      * preference, revokes runtime permissions, cancels notifications and stops the app (which
      * also switches its accessibility service off). Returns false if Android refused.
      */
-    fun eraseEverything(context: Context): Boolean =
-        context.getSystemService(ActivityManager::class.java)?.clearApplicationUserData() == true
+    fun eraseEverything(context: Context): Boolean {
+        // The icon choice lives in Android's package settings, which clearing data leaves alone.
+        LauncherIcon.show(context, Palette.DEFAULT)
+        return context.getSystemService(ActivityManager::class.java)?.clearApplicationUserData() == true
+    }
 }

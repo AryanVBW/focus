@@ -14,6 +14,7 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.os.Build
+import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -34,8 +35,9 @@ import kotlin.math.sin
  * - [setActive]: "lock on" (ticks snap in, shockwave, glow) or "release" (rings go quiet).
  * - [setIdle]: slow breathing glow and an orbiting dashed ring while protection is on.
  * - [electric]: while active, a lightning bolt beats in the centre, waves spread from the mark
- *   and short lightning arcs flash around it on each beat (Home's Focus Mode switch). With
- *   animations turned off, the waves and lightning are drawn still.
+ *   and lightning arcs crackle around it on each beat (Home's Focus Mode switch). It runs on
+ *   its own frame clock, so it moves even when the phone's animations are off; with [moves]
+ *   false it holds one still frame.
  * - [startBreathing]: a paced inhale/exhale guide, for the scroll nudge.
  *
  * Geometry lives in a 100 x 100 box centred inside the padding. Waves and lightning reach into
@@ -74,10 +76,19 @@ class FocusLogoView @JvmOverloads constructor(
     var electric: Boolean = false
         set(value) {
             field = value
-            val wasRunning = orbitAnim != null || beatAnim != null
+            val wasRunning = orbitAnim != null || moving
             stopIdleLoops()
             if (wasRunning) startIdleLoops()
             invalidate()
+        }
+
+    /** Whether the [electric] mark moves. The user can turn this off in Settings. */
+    var moves: Boolean = true
+        set(value) {
+            if (field == value) return
+            field = value
+            stopIdleLoops()
+            if (idleWanted && isActive) startIdleLoops()
         }
 
     var hapticsOnImpact: Boolean = true
@@ -87,15 +98,16 @@ class FocusLogoView @JvmOverloads constructor(
 
     private val brand = context.themeColor(R.attr.fxAccent500)
     private val brandLight = context.themeColor(R.attr.fxAccent300)
-    private val brandDeep = context.themeColor(R.attr.fxAccent700)
     private val muted = context.themeColor(R.attr.fxNeutral600)
     private val mutedLight = context.themeColor(R.attr.fxNeutral500)
     private val highlight = context.themeColor(R.attr.fxAccent50)
+    private val markStart = context.themeColor(R.attr.fxMarkStart)
+    private val markEnd = context.themeColor(R.attr.fxMarkEnd)
 
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
-        shader = LinearGradient(12f, 12f, 88f, 88f, brandLight, brandDeep, Shader.TileMode.CLAMP)
+        shader = LinearGradient(12f, 12f, 88f, 88f, markStart, markEnd, Shader.TileMode.CLAMP)
     }
     private val mutedRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -154,7 +166,17 @@ class FocusLogoView @JvmOverloads constructor(
     private var intro: Animator? = null
     private var stateAnim: Animator? = null
     private var glowAnim: ValueAnimator? = null
-    private var beatAnim: ValueAnimator? = null
+    private var motionStart = 0L
+    private var moving = false
+    private var crackle = 0 // steps a few times per flash, so the arcs jump like electricity
+    private val motionFrame = object : Runnable {
+        override fun run() {
+            if (!moving) return
+            beatAt(SystemClock.uptimeMillis() - motionStart)
+            invalidate()
+            postOnAnimation(this)
+        }
+    }
     private var orbitAnim: ValueAnimator? = null
     private var breathAnim: Animator? = null
     private var breathStep: Runnable? = null // paces the breathing when animations are off
@@ -424,9 +446,9 @@ class FocusLogoView @JvmOverloads constructor(
             for (step in 0..ARC_STEPS) {
                 val t = step / ARC_STEPS.toFloat()
                 val r = ARC_FROM + (ARC_TO - ARC_FROM) * t
-                // zig-zag across the radius, a little different for every arc and beat
+                // zig-zag across the radius, different for every arc and crackle step
                 val side = if (step == 0 || step == ARC_STEPS) 0f
-                else (if (step % 2 == 0) -1f else 1f) * (2.2f + ((beatCount * 7 + k * 3 + step) % 3))
+                else (if (step % 2 == 0) -1f else 1f) * (1.6f + ((crackle * 5 + k * 3 + step * 2) % 4))
                 val x = 50f + dx * r - dy * side
                 val y = 50f + dy * r + dx * side
                 if (step == 0) arcPath.moveTo(x, y) else arcPath.lineTo(x, y)
@@ -486,33 +508,44 @@ class FocusLogoView @JvmOverloads constructor(
     }
 
     private fun startIdleLoops() {
-        // With animations turned off (accessibility or battery saver) nothing moves. The
-        // electric mark holds one frame of waves and lightning, so "on" still looks different.
-        if (!ValueAnimator.areAnimatorsEnabled()) {
-            if (electric) {
-                wavePhase = STILL_WAVE_PHASE
-                flash = STILL_FLASH
-                invalidate()
-            }
+        if (electric) {
+            startMotion()
             return
         }
-        if (electric) {
-            if (beatAnim == null) beatAnim = loop(BEAT_MS, LinearInterpolator()) { p ->
-                beat = pulse(p, 0f, 0.16f) + 0.55f * pulse(p, 0.22f, 0.14f) // lub-dub
-                flash = if (p < FLASH_SPAN) 1f - p / FLASH_SPAN else 0f
-                wavePhase = beatCount + p
-                glow = 0.3f + 0.7f * beat
-            }.also { anim ->
-                anim.addListener(object : AnimatorListenerAdapter() {
-                    override fun onAnimationRepeat(animation: Animator) { beatCount++ }
-                })
-            }
-        } else if (glowAnim == null) {
-            glowAnim = loop(2600, EASE_IN_OUT, ValueAnimator.REVERSE) { glow = it }
-        }
+        // With animations turned off (accessibility or battery saver) the mark stays still.
+        if (!ValueAnimator.areAnimatorsEnabled()) return
+        if (glowAnim == null) glowAnim = loop(2600, EASE_IN_OUT, ValueAnimator.REVERSE) { glow = it }
         if (orbitAnim == null) {
             orbitAnim = loop(24_000, LinearInterpolator()) { orbitAngle = 360f * it }
         }
+    }
+
+    /**
+     * Waves, heartbeat and lightning, timed by the clock. A ValueAnimator would stop with the
+     * phone's animation setting; this one only stops when the user turns [moves] off.
+     */
+    private fun startMotion() {
+        if (!moves) {
+            // One frame of waves and lightning, so "on" still looks different.
+            wavePhase = STILL_WAVE_PHASE
+            flash = STILL_FLASH
+            invalidate()
+            return
+        }
+        if (moving) return
+        moving = true
+        motionStart = SystemClock.uptimeMillis()
+        motionFrame.run()
+    }
+
+    private fun beatAt(elapsed: Long) {
+        val p = (elapsed % BEAT_MS) / BEAT_MS.toFloat()
+        beatCount = (elapsed / BEAT_MS).toInt()
+        beat = pulse(p, 0f, 0.16f) + 0.55f * pulse(p, 0.22f, 0.14f) // lub-dub
+        flash = if (p < FLASH_SPAN) 1f - p / FLASH_SPAN else 0f
+        crackle = (elapsed / CRACKLE_MS).toInt()
+        wavePhase = (elapsed % (2 * BEAT_MS)) / BEAT_MS.toFloat()
+        glow = 0.3f + 0.7f * beat
     }
 
     private fun loop(
@@ -532,12 +565,13 @@ class FocusLogoView @JvmOverloads constructor(
     private fun stopIdleLoops() {
         glowAnim?.cancel()
         glowAnim = null
-        beatAnim?.cancel()
-        beatAnim = null
+        moving = false
+        removeCallbacks(motionFrame)
         orbitAnim?.cancel()
         orbitAnim = null
         beat = 0f
         flash = 0f
+        crackle = 0
         wavePhase = -1f
         if (!isActive) glow = 0f
         invalidate()
@@ -595,7 +629,8 @@ class FocusLogoView @JvmOverloads constructor(
         private const val TICK_LEN = 6.5f
         private const val TICK_HALF = 3.6f
         private const val BEAT_MS = 1600L
-        private const val FLASH_SPAN = 0.36f
+        private const val FLASH_SPAN = 0.45f
+        private const val CRACKLE_MS = 80L
         private const val WAVE_FROM = 42f
         private const val WAVE_TO = 76f
         private const val ARC_FROM = 43f

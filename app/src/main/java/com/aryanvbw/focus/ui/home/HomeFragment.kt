@@ -29,6 +29,7 @@ import com.aryanvbw.focus.ui.common.countUp
 import com.aryanvbw.focus.ui.common.staggerIn
 import com.aryanvbw.focus.ui.common.tick
 import com.aryanvbw.focus.ui.theme.themeColor
+import com.aryanvbw.focus.util.AppSettings
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.chip.Chip
 import com.google.android.material.transition.MaterialFadeThrough
@@ -94,6 +95,7 @@ class HomeFragment : Fragment() {
         binding.cardLast.setOnClickListener { openTab(R.id.navigation_progress) }
 
         binding.logo.electric = true // bolt, waves and lightning while Focus Mode is on
+        binding.logo.moves = AppSettings(requireContext()).animateLogo
         binding.logo.setIdle(true)
         binding.logo.setActive(focus.isOn, animate = false)
         if (savedInstanceState == null) staggerIn(binding.content)
@@ -102,6 +104,7 @@ class HomeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         renderHeader()
+        binding.logo.moves = AppSettings(requireContext()).animateLogo
         renderFocus(animate = false)
         renderStats()
         renderBlocking()

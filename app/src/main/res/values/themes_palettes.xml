@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The three palettes. Sage is the default and lives in the base theme; K-pop and Sand are
+  The palettes. Sage is the default and lives in the base theme; the others are
   overlays applied on top of it (ui/theme/Palette.kt). Each must set every attribute.
 -->
 <resources>
@@ -37,6 +37,8 @@
         <item name="fxHeroStart">#233024</item>
         <item name="fxHeroStroke">#269DBEA2</item>
         <item name="fxOverlay">#F21B1C17</item>
+        <item name="fxMarkStart">@color/sage_300</item>
+        <item name="fxMarkEnd">@color/sage_700</item>
     </style>
 
     <!-- K-pop: the Iris violet on cool grey -->
@@ -72,6 +74,8 @@
         <item name="fxHeroStart">#2A2363</item>
         <item name="fxHeroStroke">#33A99FFF</item>
         <item name="fxOverlay">#F2111119</item>
+        <item name="fxMarkStart">@color/iris_300</item>
+        <item name="fxMarkEnd">@color/iris_700</item>
     </style>
 
     <!-- Sand: warm tan on brown-grey, soft for evenings -->
@@ -107,5 +111,44 @@
         <item name="fxHeroStart">#34291C</item>
         <item name="fxHeroStroke">#26CDAF8A</item>
         <item name="fxOverlay">#F21E1A17</item>
+        <item name="fxMarkStart">@color/sand_300</item>
+        <item name="fxMarkEnd">@color/sand_700</item>
+    </style>
+
+    <!-- Crimson: matte deep red on charcoal -->
+    <style name="ThemeOverlay.Focus.Crimson" parent="">
+        <item name="fxAccent50">@color/crimson_50</item>
+        <item name="fxAccent100">@color/crimson_100</item>
+        <item name="fxAccent200">@color/crimson_200</item>
+        <item name="fxAccent300">@color/crimson_300</item>
+        <item name="fxAccent400">@color/crimson_400</item>
+        <item name="fxAccent500">@color/crimson_500</item>
+        <item name="fxAccent600">@color/crimson_600</item>
+        <item name="fxAccent700">@color/crimson_700</item>
+        <item name="fxAccent800">@color/crimson_800</item>
+        <item name="fxAccent900">@color/crimson_900</item>
+        <item name="fxAccent950">@color/crimson_950</item>
+        <item name="fxNeutral100">@color/garnet_100</item>
+        <item name="fxNeutral200">@color/garnet_200</item>
+        <item name="fxNeutral300">@color/garnet_300</item>
+        <item name="fxNeutral400">@color/garnet_400</item>
+        <item name="fxNeutral450">@color/garnet_450</item>
+        <item name="fxNeutral500">@color/garnet_500</item>
+        <item name="fxNeutral600">@color/garnet_600</item>
+        <item name="fxNeutral700">@color/garnet_700</item>
+        <item name="fxNeutral800">@color/garnet_800</item>
+        <item name="fxNeutral850">@color/garnet_850</item>
+        <item name="fxNeutral900">@color/garnet_900</item>
+        <item name="fxNeutral950">@color/garnet_950</item>
+        <item name="fxBrand">@color/crimson_500</item>
+        <item name="fxButton">@color/crimson_600</item>
+        <item name="fxOnButton">@color/white</item>
+        <item name="fxGlow">#2E1716</item>
+        <item name="fxGlowFade">#00191312</item>
+        <item name="fxHeroStart">#341D1C</item>
+        <item name="fxHeroStroke">#26ED7470</item>
+        <item name="fxOverlay">#F2201919</item>
+        <item name="fxMarkStart">@color/crimson_500</item>
+        <item name="fxMarkEnd">@color/crimson_600</item>
     </style>
 </resources>

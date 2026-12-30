@@ -17,6 +17,7 @@ import com.aryanvbw.focus.guard.Protection
 import com.aryanvbw.focus.privacy.AppLock
 import com.aryanvbw.focus.privacy.ScreenPrivacy
 import com.aryanvbw.focus.ui.common.Motion
+import com.aryanvbw.focus.ui.theme.LauncherIcon
 import com.aryanvbw.focus.ui.theme.applyPalette
 import com.aryanvbw.focus.util.AppSettings
 
@@ -103,7 +104,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) AppLock.markLeft()
+        if (isChangingConfigurations) return
+        AppLock.markLeft()
+        // The app icon follows the theme. It changes on the way out: Android closes Focus if a
+        // launcher entry is disabled while LaunchActivity is still in the task.
+        LauncherIcon.show(this, AppSettings(this).palette)
     }
 
     private fun lockShown() = binding.appLock.root.visibility == View.VISIBLE

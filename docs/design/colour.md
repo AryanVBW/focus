@@ -26,6 +26,7 @@ So the lever we lean on is **low saturation**, with hue as a gentle second choic
 | **Sage** (default) | muted green | warm olive-grey | Low saturation, a low-arousal hue family, and warm neutrals so it does not feel cold. Soft buttons with dark text and a barely visible glow. |
 | **K-pop** | the original violet | cool grey | Purple reads as more energetic ("empowering" in the review). Kept for those who like it. |
 | **Sand** | warm tan | warm brown-grey | A soft warm option for evenings. No claim about sleep. |
+| **Crimson** | matte deep red | charcoal with a trace of red | Added on request. Red is the more arousing end of the scale, so it is never the default; the gloss and the gradient are taken out to keep it calm. |
 
-All three use the same lightness steps, so text is equally readable;
+All four use close lightness steps, so text is equally readable;
 `PaletteContrastTest` checks WCAG contrast for each one.

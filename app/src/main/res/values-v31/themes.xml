@@ -21,4 +21,10 @@
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_sand</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@color/clay_950</item>
     </style>
+    <style name="Theme.Focus.Splash.Crimson">
+        <item name="android:navigationBarColor">@color/garnet_950</item>
+        <item name="android:windowSplashScreenBackground">@color/garnet_950</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_crimson</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/garnet_950</item>
+    </style>
 </resources>

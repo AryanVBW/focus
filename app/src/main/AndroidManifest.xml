@@ -42,15 +42,66 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Focus">
 
+        <!-- Exported for the settings link on Android's accessibility page. relinquishTaskIdentity
+             hands the task over to the next screen: otherwise the task stays tied to the launcher
+             alias that opened it, and Android closes it when LauncherIcon disables that alias. -->
         <activity
-            android:name=".ui.SplashActivity"
+            android:name=".ui.LaunchActivity"
             android:exported="true"
-            android:theme="@style/Theme.Focus.Splash">
+            android:relinquishTaskIdentity="true"
+            android:theme="@style/Theme.Focus.Splash" />
+
+        <!-- One launcher entry per theme, so the app icon follows the theme (LauncherIcon).
+             Exactly one is enabled. Sage keeps the name of the old launcher activity, so home
+             screen icons from earlier versions keep working. -->
+        <activity-alias
+            android:name=".ui.SplashActivity"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher"
+            android:targetActivity=".ui.LaunchActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".ui.LauncherKpop"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_kpop"
+            android:roundIcon="@mipmap/ic_launcher_kpop"
+            android:targetActivity=".ui.LaunchActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".ui.LauncherSand"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_sand"
+            android:roundIcon="@mipmap/ic_launcher_sand"
+            android:targetActivity=".ui.LaunchActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".ui.LauncherCrimson"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_crimson"
+            android:roundIcon="@mipmap/ic_launcher_crimson"
+            android:targetActivity=".ui.LaunchActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <activity
             android:name=".ui.onboarding.OnboardingActivity"

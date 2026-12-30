@@ -39,6 +39,9 @@
     <attr name="fxHeroStart" format="color" />
     <attr name="fxHeroStroke" format="color" />
     <attr name="fxOverlay" format="color" />
+    <!-- The two ends of the gradient on the mark's rings; close together reads as matte -->
+    <attr name="fxMarkStart" format="color" />
+    <attr name="fxMarkEnd" format="color" />
 
     <!-- Semantic tokens, defined once in Theme.Focus from the ramps above -->
     <attr name="fxBg" format="color" />

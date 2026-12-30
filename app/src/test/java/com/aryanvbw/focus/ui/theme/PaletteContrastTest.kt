@@ -40,6 +40,7 @@ class PaletteContrastTest {
         Palette.SAGE to emptyMap(),
         Palette.KPOP to style("values/themes_palettes.xml", "ThemeOverlay.Focus.KPop"),
         Palette.SAND to style("values/themes_palettes.xml", "ThemeOverlay.Focus.Sand"),
+        Palette.CRIMSON to style("values/themes_palettes.xml", "ThemeOverlay.Focus.Crimson"),
     )
 
     private fun resolve(theme: Map<String, String>, value: String): String = when {
@@ -64,7 +65,8 @@ class PaletteContrastTest {
 
     @Test
     fun `every palette overrides every colour the default sets`() {
-        for (palette in listOf(Palette.KPOP, Palette.SAND)) {
+        assertEquals(Palette.entries.toSet(), overlays.keys)
+        for (palette in Palette.entries - Palette.DEFAULT) {
             assertEquals("$palette is missing colours", base.keys, overlays.getValue(palette).keys)
         }
     }
@@ -97,6 +99,20 @@ class PaletteContrastTest {
             }
         }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
+    }
+
+    @Test
+    fun `each theme has its own app icon and only the default one starts enabled`() {
+        val aliases = elements(
+            listOf(File("src/main/AndroidManifest.xml"), File("app/src/main/AndroidManifest.xml")).first { it.exists() },
+            "activity-alias",
+        ).associateBy { "com.aryanvbw.focus" + it.getAttribute("android:name") }
+        assertEquals(Palette.entries.map { it.launcherAlias }.toSet(), aliases.keys)
+        for (palette in Palette.entries) {
+            val enabled = aliases.getValue(palette.launcherAlias).getAttribute("android:enabled")
+            assertEquals("$palette", (palette == Palette.DEFAULT).toString(), enabled)
+        }
+        assertEquals(aliases.size, aliases.values.map { it.getAttribute("android:icon") }.toSet().size)
     }
 
     @Test

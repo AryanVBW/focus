@@ -129,6 +129,10 @@
     <string name="palette_kpop_summary">The violet Focus started with</string>
     <string name="palette_sand">Sand</string>
     <string name="palette_sand_summary">Warm and soft, for evenings</string>
+    <string name="palette_crimson">Crimson</string>
+    <string name="palette_crimson_summary">Deep red with a matte finish</string>
+    <string name="settings_motion">Moving logo</string>
+    <string name="settings_motion_summary">Waves and lightning move while Focus Mode is on</string>
 
     <!-- Apps list -->
     <string name="apps_title">Apps to close</string>

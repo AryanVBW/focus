@@ -105,6 +105,7 @@
     <!-- System splash variants for the other palettes (values-v31 sets their colours) -->
     <style name="Theme.Focus.Splash.KPop" />
     <style name="Theme.Focus.Splash.Sand" />
+    <style name="Theme.Focus.Splash.Crimson" />
 
     <style name="Widget.Focus.TextView" parent="android:Widget.TextView">
         <item name="android:textAppearance">@style/TextAppearance.Focus.Body</item>
