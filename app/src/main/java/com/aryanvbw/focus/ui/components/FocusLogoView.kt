@@ -34,7 +34,8 @@ import kotlin.math.sin
  * - [setActive]: "lock on" (ticks snap in, shockwave, glow) or "release" (rings go quiet).
  * - [setIdle]: slow breathing glow and an orbiting dashed ring while protection is on.
  * - [electric]: while active, a lightning bolt beats in the centre, waves spread from the mark
- *   and short lightning arcs flash around it on each beat (Home's Focus Mode switch).
+ *   and short lightning arcs flash around it on each beat (Home's Focus Mode switch). With
+ *   animations turned off, the waves and lightning are drawn still.
  * - [startBreathing]: a paced inhale/exhale guide, for the scroll nudge.
  *
  * Geometry lives in a 100 x 100 box centred inside the padding. Waves and lightning reach into
@@ -156,6 +157,7 @@ class FocusLogoView @JvmOverloads constructor(
     private var beatAnim: ValueAnimator? = null
     private var orbitAnim: ValueAnimator? = null
     private var breathAnim: Animator? = null
+    private var breathStep: Runnable? = null // paces the breathing when animations are off
     private var idleWanted = false
 
     init {
@@ -245,6 +247,11 @@ class FocusLogoView @JvmOverloads constructor(
     fun startBreathing(inhaleMs: Long = 4000, exhaleMs: Long = 5000, onPhase: (Boolean) -> Unit = {}) {
         stopBreathing()
         showOrbit = false
+        // With animations off an animator ends at once, and restarting it would spin every frame.
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            stepBreath(true, inhaleMs, exhaleMs, onPhase)
+            return
+        }
         val inhale = ValueAnimator.ofFloat(0.84f, 1f).apply {
             duration = inhaleMs
             interpolator = EASE_IN_OUT
@@ -272,10 +279,23 @@ class FocusLogoView @JvmOverloads constructor(
     }
 
     fun stopBreathing() {
+        breathStep?.let(::removeCallbacks)
+        breathStep = null
         breathAnim?.cancel()
         breathAnim = null
         breath = 1f
         invalidate()
+    }
+
+    /** One phase of the guide without motion: the circle steps to its size and waits there. */
+    private fun stepBreath(inhale: Boolean, inhaleMs: Long, exhaleMs: Long, onPhase: (Boolean) -> Unit) {
+        breath = if (inhale) 1f else 0.84f
+        glow = if (inhale) 1f else 0f
+        invalidate()
+        onPhase(inhale)
+        val next = Runnable { stepBreath(!inhale, inhaleMs, exhaleMs, onPhase) }
+        breathStep = next
+        postDelayed(next, if (inhale) inhaleMs else exhaleMs)
     }
 
     // ------------------------------------------------------------------ drawing
@@ -466,8 +486,16 @@ class FocusLogoView @JvmOverloads constructor(
     }
 
     private fun startIdleLoops() {
-        // With animations turned off (accessibility or battery saver) the mark stays still.
-        if (!ValueAnimator.areAnimatorsEnabled()) return
+        // With animations turned off (accessibility or battery saver) nothing moves. The
+        // electric mark holds one frame of waves and lightning, so "on" still looks different.
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            if (electric) {
+                wavePhase = STILL_WAVE_PHASE
+                flash = STILL_FLASH
+                invalidate()
+            }
+            return
+        }
         if (electric) {
             if (beatAnim == null) beatAnim = loop(BEAT_MS, LinearInterpolator()) { p ->
                 beat = pulse(p, 0f, 0.16f) + 0.55f * pulse(p, 0.22f, 0.14f) // lub-dub
@@ -553,7 +581,7 @@ class FocusLogoView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         intro?.cancel()
         stateAnim?.cancel()
-        breathAnim?.cancel()
+        stopBreathing()
         stopIdleLoops()
         super.onDetachedFromWindow()
     }
@@ -573,6 +601,8 @@ class FocusLogoView @JvmOverloads constructor(
         private const val ARC_FROM = 43f
         private const val ARC_TO = 64f
         private const val ARC_STEPS = 4
+        private const val STILL_WAVE_PHASE = 0.2f
+        private const val STILL_FLASH = 0.8f
 
         private val EASE_OUT = PathInterpolator(0.2f, 0f, 0f, 1f)
         private val EASE_IN_OUT = PathInterpolator(0.45f, 0f, 0.25f, 1f)

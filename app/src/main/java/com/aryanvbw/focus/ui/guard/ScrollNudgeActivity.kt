@@ -45,6 +45,8 @@ class ScrollNudgeActivity : AppCompatActivity() {
             override fun handleOnBackPressed() = answer(pkg, keepScrolling = true)
         })
 
+        // Before the breathing starts: it would otherwise cancel the first "breathe in" label.
+        if (savedInstanceState == null) staggerIn(binding.root, startDelay = 120, step = 70)
         binding.logo.hapticsOnImpact = false
         binding.logo.startBreathing { inhale ->
             val label = if (inhale) R.string.nudge_breathe_in else R.string.nudge_breathe_out
@@ -53,7 +55,6 @@ class ScrollNudgeActivity : AppCompatActivity() {
                 binding.tvBreath.animate().alpha(1f).setDuration(320).setInterpolator(Motion.standard).start()
             }.start()
         }
-        if (savedInstanceState == null) staggerIn(binding.root, startDelay = 120, step = 70)
     }
 
     private fun answer(pkg: String, keepScrolling: Boolean) {
